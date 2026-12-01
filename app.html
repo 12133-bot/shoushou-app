@@ -2650,6 +2650,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     return null;
   })();
   var CLOUD_SHA = '';
+  var CLOUD_REV = 0;
 
   function cloudOn() { return !!CLOUD; }
   function b64enc(str) {
@@ -2670,6 +2671,46 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     };
   }
 
+  function cloudKey() {
+    var secret = CLOUD && CLOUD.secret;
+    if (!secret) return Promise.resolve(null);
+    var enc = new TextEncoder().encode(secret);
+    return crypto.subtle.digest('SHA-256', enc).then(function (h) {
+      return crypto.subtle.importKey('raw', h, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function b64ToBuf(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var buf = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return buf;
+  }
+  function bufToB64(buf) {
+    var bytes = new Uint8Array(buf), s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  function cloudDecryptText(txt) {
+    var obj;
+    try { obj = JSON.parse(txt); } catch (e) { return Promise.resolve(txt); }
+    if (!obj || obj.v !== 1 || !obj.ct || !obj.iv) return Promise.resolve(txt);
+    return cloudKey().then(function (key) {
+      if (!key) throw new Error('数据是加密的，但网址里没有密钥');
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(obj.iv) }, key,
+        b64ToBuf(obj.ct));
+    }).then(function (buf) { return new TextDecoder().decode(buf); });
+  }
+  function cloudEncryptText(txt) {
+    return cloudKey().then(function (key) {
+      if (!key) return txt;
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key,
+        new TextEncoder().encode(txt)).then(function (ct) {
+        return JSON.stringify({ v: 1, iv: bufToB64(iv), ct: bufToB64(ct) });
+      });
+    });
+  }
+
   function cloudPull() {
     var u = cloudContentsUrl() + '?ref=' + encodeURIComponent(CLOUD.branch || 'main') +
       '&_=' + Date.now();
@@ -2684,9 +2725,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         CLOUD_SHA = j.sha || '';
         var txt = j.content ? b64dec(j.content) : '';
         if (!txt) return null;
-        var obj = JSON.parse(txt);
-        obj.savedAt = CLOUD_SHA;      // 复用现有版本比较
-        return obj;
+        return cloudDecryptText(txt).then(function (plain) {
+          var obj = JSON.parse(plain);
+          CLOUD_REV = obj.rev || 0;
+          obj.savedAt = CLOUD_SHA;
+          return obj;
+        });
       });
   }
 
@@ -2696,13 +2740,15 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       savedAt: new Date().toISOString(),
       records: state.records,
       models: state.modelBook,
-      settings: state.settings
+      settings: state.settings,
+      rev: (CLOUD_REV || 0) + 1
     };
     var body = {
       message: '同步 ' + new Date().toLocaleString('zh-CN'),
-      content: b64enc(JSON.stringify(payload)),
+      content: '',
       branch: CLOUD.branch || 'main'
     };
+    var encP = cloudEncryptText(JSON.stringify(payload));
     function put(sha) {
       if (sha) body.sha = sha;
       return fetch(cloudContentsUrl(), {
@@ -2715,14 +2761,41 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         body: JSON.stringify(body)
       });
     }
+    var payloadRev = (CLOUD_REV || 0) + 1;
+    var guard = force ? Promise.resolve(true) : fetch(cloudContentsUrl(), { headers: cloudHeaders(), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.content) return true;      // 云端还没有文件，可以直接推
+        try {
+          var txt = b64dec(j.content);
+          var obj = JSON.parse(txt);
+          var remoteRev = obj.rev || 0;
+          if (remoteRev > (CLOUD_REV || 0)) {
+            // 云端比本地新 → 拿密文再解一次，确认
+            return cloudDecryptText(txt).then(function (plain) {
+              var p2 = JSON.parse(plain);
+              if ((p2.rev || 0) > (CLOUD_REV || 0)) return false;
+              return true;
+            });
+          }
+          return true;
+        } catch (e) { return true; }   // 解析不了就别拦
+      })
+      .catch(function () { return true; });
     var ready = (force || !CLOUD_SHA)
       ? fetch(cloudContentsUrl(), { headers: cloudHeaders(), cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) { return (j && j.sha) || ''; })
           .catch(function () { return ''; })
       : Promise.resolve(CLOUD_SHA);
-    return ready.then(function (sha) {
-      return put(sha);
+    return Promise.all([guard, ready, encP]).then(function (arr) {
+      if (arr[0] === false) {
+        needPush = true;
+        handleConflict({ count: '?' });
+        return 'conflict';
+      }
+      body.content = b64enc(arr[1]);
+      return put(arr[0]);
     }).then(function (r) {
       if (r.status === 409) {
         needPush = true;
@@ -2734,6 +2807,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).then(function (j) {
       if (j === 'conflict') return 'conflict';
       CLOUD_SHA = (j && j.content && j.content.sha) || CLOUD_SHA;
+      CLOUD_REV = payloadRev;
       needPush = false;
       setSyncKey(CLOUD_SHA);
       setSyncState('ok', '已同步');
@@ -2774,7 +2848,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   function apiPull() {
-    if (cloudOn()) return cloudPull().catch(function () { return null; });
+    if (cloudOn()) {
+      return cloudPull().catch(function (e) {
+        return { __cloudError: (e && e.message) || '网络错误' };
+      });
+    }
     if (!API_BASE) return Promise.resolve(null);
     return fetch(apiUrl('/data?_=' + Date.now()), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -2843,6 +2921,17 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }
     toast('同步冲突：请看顶部的提示');
   }
+  function showCloudTip(html) {
+    var bar = $('#cloudTip');
+    if (!bar) return;
+    $('#cloudTipText').innerHTML = html;
+    bar.hidden = false;
+  }
+  function hideCloudTip() {
+    var bar = $('#cloudTip');
+    if (bar) bar.hidden = true;
+  }
+
   function hideConflictBar() {
     var bar = $('#conflictBar');
     if (bar) bar.hidden = true;
@@ -2883,11 +2972,27 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     syncing = true;
     return apiPull().then(function (srv) {
       syncing = false;
-      if (!srv) { setSyncState('local', '仅本机'); return false; }
+      if (srv && srv.__cloudError) {
+        setSyncState('local', '云端连不上');
+        if (!silent) toast('连不上云端：' + srv.__cloudError);
+        showCloudTip('云端连不上（' + srv.__cloudError + '）<br>' +
+          '你的数据还在云端，没有丢。检查网络后点重试。');
+        return false;
+      }
+      if (!srv) { setSyncState('local', cloudOn() ? '云端无数据' : '仅本机'); return false; }
       if (!srv.records || !srv.records.length) {
+        // 云端为空：不要拿空数据覆盖，先提示
+        if (cloudOn()) {
+          setSyncState('local', '云端无数据');
+          showCloudTip('云端还没有数据。<br>' +
+            '如果是第一次用，去电脑上「更多 → 云同步与提醒 → 立即同步」传一次；' +
+            '如果本来有数据，说明拉取异常，不要在这里新建记录。');
+          return false;
+        }
         apiPush();
         return false;
       }
+      hideCloudTip();
       var ids = srv.savedAt || '';
       if (ids && ids === getSyncKey()) { setSyncState('ok', '已同步'); return false; }
       applyServerData(srv);
