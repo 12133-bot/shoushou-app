@@ -1,11 +1,15 @@
-/* 收售利润表 PWA：壳缓存 + 导航网络优先（保证每次打开尽量是最新版） */
-const CACHE = 'ss-profit-shell-v1';
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+/* 收售利润表 PWA：只缓存页面壳，导航网络优先（每次尽量拿最新版） */
+const CACHE = 'ss-profit-shell-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(SHELL).catch(function () {});
+      return Promise.all(SHELL.map(function (u) {
+        return fetch(u, { cache: 'no-store' }).then(function (r) {
+          if (r && r.ok) return c.put(u, r.clone());
+        }).catch(function () {});
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
@@ -29,11 +33,15 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then(function (r) {
-        const cp = r.clone();
-        caches.open(CACHE).then(function (c) { c.put('/index.html', cp); });
+        if (r && r.ok) {
+          const cp = r.clone();
+          caches.open(CACHE).then(function (c) { c.put('/', cp); });
+        }
         return r;
       }).catch(function () {
-        return caches.match('/index.html');
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match('/');
+        });
       })
     );
     return;
