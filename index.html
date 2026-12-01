@@ -988,7 +988,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 }
 .antitle .sub{font-size:11.5px;font-weight:400;color:var(--txt-3)}
 .anwrap{overflow-x:auto}
-.antable{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.antable{width:100%;min-width:0;table-layout:auto;border-collapse:separate;border-spacing:0;font-size:12.5px}
 .antable th{
   text-align:left;font-weight:500;color:var(--txt-3);font-size:11.5px;
   padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;
@@ -1046,7 +1046,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .togglemini{margin-left:0}
   .ankpis{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 12px 2px}
   .anblock{padding:2px 12px 14px}
-  .antable{font-size:12px}
+  .antable{display:table;min-width:0;table-layout:auto;font-size:12px}
 }
 
 .sub{color:var(--txt-3)}
@@ -4774,7 +4774,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       var idle = x.lastSold ? (daysBetween(x.lastSold, today) || 0) : (x.oldest || 999);
       var level = 0;
       if (idle >= 90 || (x.sold === 0 && x.oldest >= 60) || (rate < 0.15 && x.oldest >= 45)) level = 2;
-      else if (idle >= 45 || x.oldest >= 60 || rate < 0.30) level = 1;
+      else if (x.oldest >= 30 && (idle >= 45 || x.oldest >= 60 || rate < 0.30)) level = 1;
       if (!level) return;
       slow.push({ k: k, stock: x.stock, cost: x.cost, oldest: x.oldest,
         sold90: x.sold90, rate: rate, idle: idle, level: level });
