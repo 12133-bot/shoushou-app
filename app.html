@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="收售利润表">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>收售利润表</title>
 <script>
   try {
@@ -2399,6 +2401,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           </ul>
           <p>「更多 → 云同步与提醒」能看云端状态、手动同步、上传本机截图；
             截图多了会显示「N 张未引用」，点「清理旧截图」把没被任何记录引用的删掉，避免仓库越积越大。</p>
+          <p><b>每日巡检</b>：电脑服务每 6 小时对比一次「本机 vs 云端」的条数、利润和截图，
+            对不上会推微信提醒；云状态里能看上次巡检结果，也能点「立即巡检」手动查。</p>
           <p><b>云端历史</b>：「更多 → 历史版本」里，上半部分是电脑本机快照，
             下面「云端历史」是每次同步自动留的云端版本。点「查看」先看这一版有几条、利润多少，
             再决定要不要「恢复」。<b>手机上也能看、也能恢复</b>（手机不需要电脑开机）。</p>
@@ -2437,6 +2441,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 想取消就双击 <code>取消开机自启.bat</code></li>
             <li><b>本机服务有口令</b>：外部网站读不到也写不了本机数据；
                 服务重启或换浏览器后，旧页面若显示「仅本机」，刷新一下即可</li>
+            <li><b>局域网密码（可选）</b>：双击 <code>设置局域网密码.bat</code> 设一个，
+                同一 Wi-Fi 下别的设备打开要先输密码；本机（127.0.0.1 / file://）不用输。
+                取消就双击 <code>取消局域网密码.bat</code></li>
+            <li><b>装到手机桌面</b>：手机浏览器菜单里选「添加到主屏幕」，
+                以后像 App 一样打开；https 下会缓存页面壳，断网也能打开看上次的数据。
+                电脑 127.0.0.1 打开也支持安装</li>
             <li><b>同一个 Wi-Fi</b>：电脑上运行 <code>手机打开-启动服务.bat</code>，
                 手机开 <code>http://电脑IP:8080</code></li>
             <li><b>在外面 / 电脑没开</b>：手机打开带密钥的云端网址（见「手机扫码打开」），
@@ -3236,6 +3246,22 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         box.innerHTML = '<div class="cloudextra">云端读取失败：' + esc(e && e.message ? e.message : e) + '</div>';
       });
   }
+  function runServerCheck(btn) {
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '巡检中…';
+    fetch(apiUrl('/cloud/check'), { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { toast('巡检失败：' + ((j && j.error) || '未知错误')); }
+        else if (j.issues && j.issues.length) { toast('巡检发现 ' + j.issues.length + ' 个问题'); }
+        else { toast('巡检正常：本机 ' + j.local.count + ' 条 · 云端 ' + j.remote.count + ' 条'); }
+        loadCloudInfo();
+      })
+      .catch(function () { toast('巡检失败：本机服务没响应'); })
+      .then(function () { btn.disabled = false; btn.textContent = old; });
+  }
+
   function cleanupServerShots(btn, count) {
     ask({
       title: '清理云端旧截图？',
@@ -6121,6 +6147,15 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           var lastText = last.at ? (last.at + ' · ' + (last.msg || ''))
             : (st.lastPush ? ('上次 ' + st.lastPush) : '还没同步过');
           rows.push(cloudKV('最近同步', esc(lastText), last.ok === false ? 'bad' : ''));
+          var chk = j.check || {};
+          var chkText = '还没巡检', chkCls = '';
+          if (chk.checkedAt) {
+            if (!chk.ok) { chkText = '失败：' + (chk.error || '未知错误') + ' · ' + chk.checkedAt; chkCls = 'bad'; }
+            else if (chk.issues && chk.issues.length) {
+              chkText = chk.issues.length + ' 个问题 · ' + chk.checkedAt; chkCls = 'bad';
+            } else { chkText = '正常 · ' + chk.checkedAt; chkCls = 'ok'; }
+          }
+          rows.push(cloudKV('每日巡检', esc(chkText), chkCls));
           rows.push('<div id="cloudRemote"><div class="cloudextra">正在读取云端数据…</div></div>');
         }
         rows.push(cloudKV('微信推送', j.pushplus ? 'token 已填' : '还没填 PushPlus token',
@@ -6129,6 +6164,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           ? '<div class="cloudacts">' +
             '<button type="button" class="btn sm" data-cloud-act="history">云端历史…</button>' +
             '<button type="button" class="btn sm" data-cloud-act="shots">上传本机截图</button>' +
+            '<button type="button" class="btn sm" data-cloud-act="check">立即巡检</button>' +
             '</div>'
           : '';
         var tip = j.configured
@@ -7891,6 +7927,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           cleanupServerShots(ab, ab.getAttribute('data-count'));
         } else if (act === 'clean-client') {
           cloudCleanupShots(ab, ab.getAttribute('data-count'));
+        } else if (act === 'check') {
+          runServerCheck(ab);
         }
       });
       if ($('#cloudSyncBtn')) {
@@ -8508,6 +8546,17 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   } else {
     boot();
   }
+
+  // PWA：https 或本机 localhost 才注册（局域网 http / file:// 不支持 Service Worker）
+  try {
+    var _pwaHost = location.hostname;
+    if ('serviceWorker' in navigator &&
+        (location.protocol === 'https:' || _pwaHost === 'localhost' || _pwaHost === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
