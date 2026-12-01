@@ -2642,6 +2642,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     saveLocalOnly();
     setSaveState('已保存 · ' + clock());
     if (!API_BASE) return;
+    // 先把“本机有改动”记到本地：万一推送失败 / 页面被关掉，下次打开能提醒，不会被云端直接覆盖
+    setDirty(true);
+    needPush = true;
     apiPush();
   }
   function setSaveState(text, isErr) {
@@ -2657,6 +2660,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (p === 'file:') return 'http://127.0.0.1:8080/api';
     return '';
   })();
+  // 本机 API 口令（构建时注入；公开的手机版为空，手机云端模式用不到本机 API）
+  var API_TOKEN = '';
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
 
@@ -2830,6 +2835,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     return Promise.all([guard, ready, encP]).then(function (arr) {
       if (arr[0] === false) {
         needPush = true;
+        setDirty(true);
         handleConflict({ count: '?' });
         return 'conflict';
       }
@@ -2839,6 +2845,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (r === 'conflict') return 'conflict';
       if (r.status === 409) {
         needPush = true;
+        setDirty(true);
         handleConflict({ count: '?' });
         return 'conflict';
       }
@@ -2849,12 +2856,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       CLOUD_SHA = (j && j.content && j.content.sha) || CLOUD_SHA;
       CLOUD_REV = payloadRev;
       needPush = false;
+      setDirty(false);
       setSyncKey(CLOUD_SHA);
       setSyncState('ok', '已同步');
       hideConflictBar();
       return 'ok';
     }).catch(function () {
       needPush = true;
+      setDirty(true);
       setSyncState('local', '仅本机');
       return 'fail';
     });
@@ -3264,12 +3273,27 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   var SYNC_KEY = 'ss_last_sync';
+  var DIRTY_KEY = 'ss_profit_dirty';
   var MODELS_KEY = 'ss_models';
   var syncing = false;
-  var needPush = false;
   var syncKind = 'busy';
 
-  function apiUrl(p) { return API_BASE + p; }
+  function getDirty() {
+    try { return localStorage.getItem(DIRTY_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setDirty(v) {
+    try {
+      if (v) localStorage.setItem(DIRTY_KEY, '1');
+      else localStorage.removeItem(DIRTY_KEY);
+    } catch (e) {}
+  }
+  var needPush = getDirty();
+
+  function apiUrl(p) {
+    var u = API_BASE + p;
+    if (API_TOKEN) u += (p.indexOf('?') >= 0 ? '&' : '?') + 't=' + encodeURIComponent(API_TOKEN);
+    return u;
+  }
 
   function getSyncKey() {
     try { return localStorage.getItem(SYNC_KEY) || ''; } catch (e) { return ''; }
@@ -3332,21 +3356,25 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).then(function (res) {
       if (res.conflict) {
         needPush = true;
+        setDirty(true);
         handleConflict(res.info);
         return 'conflict';
       }
       if (res.ok) {
         needPush = false;
+        setDirty(false);
         setSyncKey(res.savedAt || payload.savedAt);
         setSyncState('ok', '已同步');
         hideConflictBar();
         return 'ok';
       }
       needPush = true;
+      setDirty(true);
       setSyncState('local', '仅本机');
       return 'fail';
     }).catch(function () {
       needPush = true;
+      setDirty(true);
       setSyncState('local', '仅本机');
       return 'fail';
     });
@@ -3357,8 +3385,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var bar = $('#conflictBar');
     if (bar) {
       if ($('#conflictText')) {
-        $('#conflictText').innerHTML = '<b>服务器上有更新的数据</b>（' +
-          ((info && info.count != null) ? info.count : '?') + ' 条），可能是另一台设备改的。';
+        var n = (info && info.count != null) ? info.count : '?';
+        if (info && info.localDirty) {
+          $('#conflictText').innerHTML = '<b>本机有改动还没同步，云端也有更新</b>（' + n +
+            ' 条）。<br>「拉取最新」会丢掉本机改动；「用本机覆盖」会把本机改动推上去。';
+        } else {
+          $('#conflictText').innerHTML = '<b>服务器上有更新的数据</b>（' + n +
+            ' 条），可能是另一台设备改的。';
+        }
       }
       bar.hidden = false;
     }
@@ -3389,7 +3423,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).catch(function () {});
   }
   function shotRemoteUrl(id) {
-    if (cloudOn()) return '';   // 云端模式只同步文字，截图留在本机
+    if (cloudOn()) return '';   // 云端模式走 loadShotUrl（解密 GitHub 上的截图）
     return API_BASE ? apiUrl('/shot/' + id) : '';
   }
 
@@ -3403,11 +3437,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       };
     }
     setSyncKey(srv.savedAt || '');
+    needPush = false;
+    setDirty(false);
     saveLocalOnly();
   }
 
   // 从服务器拉一次；服务器空就把本地推上去
-  function syncPull(silent) {
+  // force=true：用户明确选了「拉取最新」，才允许覆盖本机未推送的改动
+  function syncPull(silent, force) {
     if (!API_BASE || syncing) return Promise.resolve(false);
     if (state.editing || !$('#modal').hidden || !$('#ask').hidden || !$('#mmDlg').hidden) {
       return Promise.resolve(false);
@@ -3440,6 +3477,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (ids && ids === getSyncKey()) {
         setSyncState('ok', '已同步');
         if (needPush) apiPush();     // 上次推送失败过，趁现在补推一次
+        return false;
+      }
+      // 本机有没推上去的改动：先别拿云端覆盖，交给用户选
+      if (needPush && !force) {
+        handleConflict({ count: srv.records.length, localDirty: true });
         return false;
       }
       applyServerData(srv);
@@ -7922,7 +7964,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       });
       if ($('#conflictPull')) $('#conflictPull').addEventListener('click', function () {
         hideConflictBar();
-        syncPull(false).then(function () { toast('已拉取服务器上的最新数据'); });
+        syncPull(false, true).then(function (ok) {
+          toast(ok ? '已拉取服务器上的最新数据' : '拉取失败或没有更新');
+        });
       });
       if ($('#conflictForce')) $('#conflictForce').addEventListener('click', function () {
         apiPush(true).then(function (k) {
