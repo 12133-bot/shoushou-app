@@ -5610,7 +5610,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var repo = ($('#dsRepo').value || '').trim();
     var path = ($('#dsPath').value || '').trim() || 'data/data.json';
     var token = ($('#dsToken').value || '').trim();
-    return { repo: repo, path: path, token: token, branch: 'main' };
+    // 分支和密钥沿用当前配置：手填只改仓库/路径/token，不能把 secret 弄丢
+    var old = null;
+    try { old = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null'); } catch (e) {}
+    var branch = (old && old.branch) || (CLOUD && CLOUD.branch) || 'main';
+    var secret = (CLOUD && CLOUD.secret) || (old && old.secret) || '';
+    return { repo: repo, path: path, token: token, branch: branch, secret: secret };
   }
   function dsTest() {
     var c = dsConfigFromForm();
@@ -5619,7 +5624,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     tip.textContent = '测试中…';
     tip.className = 'dstip';
     fetch('https://api.github.com/repos/' + c.repo + '/contents/' + encodeURI(c.path) +
-          '?ref=main&_=' + Date.now(), {
+          '?ref=' + encodeURIComponent(c.branch || 'main') + '&_=' + Date.now(), {
       headers: {
         'Authorization': 'Bearer ' + c.token,
         'Accept': 'application/vnd.github+json',
