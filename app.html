@@ -2484,7 +2484,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 取消就双击 <code>取消局域网密码.bat</code></li>
             <li><b>装到手机桌面</b>：手机浏览器菜单里选「添加到主屏幕」，
                 以后像 App 一样打开；https 下会缓存页面壳，断网也能打开看上次的数据。
-                电脑 127.0.0.1 打开也支持安装</li>
+                如果桌面图标打开是空的，会出现「连接云端账本」，把完整手机网址粘贴进去一次即可</li>
             <li><b>同一个 Wi-Fi</b>：电脑上运行 <code>手机打开-启动服务.bat</code>，
                 手机开 <code>http://电脑IP:8080</code></li>
             <li><b>在外面 / 电脑没开</b>：手机打开带密钥的云端网址（见「手机扫码打开」），
@@ -2862,6 +2862,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       }).then(function (obj) {
         if (!obj || !obj.repo || !obj.token) return;
         try {
+          var saved = null;
+          try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+          if (!saved || !saved.records || !saved.records.length) {
+            localStorage.removeItem('ss_profit_dirty');
+          }
+          localStorage.removeItem('ss_last_sync');
           localStorage.setItem(CLOUD_KEY, JSON.stringify(obj));
           if (localStorage.getItem(CLOUD_KEY)) location.reload();
         } catch (e) {}
