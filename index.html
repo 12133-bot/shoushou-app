@@ -1528,7 +1528,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           <button data-act="health">数据体检…</button>
           <button data-act="rule">回款规则…</button>
           <button data-act="cloud">云同步与提醒…</button>
-          <button data-act="datasource">数据源：本机 / 云端…</button>
+          <button data-act="datasource" id="dsBtn">数据源：本机 / 云端…</button>
           <button data-act="qr">手机扫码打开…</button>
           <hr>
           <button data-act="exportCsv">导出表格（CSV）</button>
@@ -2438,8 +2438,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
               <b>每天</b>检查有没有该回款但没标已回款的</li>
           </ul>
           <p>「更多 → 云同步与提醒」能看云端状态、手动同步、上传本机截图；
-            截图多了会显示「N 张未引用」，点「清理旧截图」把没被任何记录引用的删掉，避免仓库越积越大。</p>
-          <p><b>每日巡检</b>：电脑服务每 6 小时对比一次「本机 vs 云端」的条数、利润和截图，
+            截图多了会显示「N 张未引用」，点「清理旧截图」把没被任何记录引用的删掉；
+            电脑服务每天也会自动清一次（新图先保护 24 小时），避免仓库越积越大。</p>
+          <p><b>每日巡检</b>：电脑服务每 24 小时对比一次「本机 vs 云端」的条数、利润和截图，
             对不上会推微信提醒；云状态里能看上次巡检结果，也能点「立即巡检」手动查。</p>
           <p><b>云端历史</b>：「更多 → 历史版本」里，上半部分是电脑本机快照，
             下面「云端历史」是每次同步自动留的云端版本。点「查看」先看这一版有几条、利润多少，
@@ -5441,6 +5442,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     for (i = 0; i < subs.length; i++) {
       subs[i].classList.toggle('active', subs[i].getAttribute('data-group') === state.group);
     }
+    // 手机端云端是自动的，隐藏「数据源」入口，避免误切丢配置
+    if ($('#dsBtn')) $('#dsBtn').style.display = isNarrow() ? 'none' : '';
   }
   function setView(v) {
     if (state.selecting) {
@@ -8645,7 +8648,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     document.addEventListener('scroll', function () {
       if (state.editing) closeEditor(true);
     }, true);
-    window.addEventListener('resize', function () { if (state.editing) closeEditor(true); });
+    window.addEventListener('resize', function () {
+    if (state.editing) closeEditor(true);
+    applyViewChrome();
+  });
   }
 
   /* ---------------- 启动 ---------------- */
