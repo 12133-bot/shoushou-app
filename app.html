@@ -530,6 +530,17 @@ tr.grp.open .gname{color:var(--accent)}
 }
 .lgrp .gmeta b{color:var(--txt-2);font-weight:650}
 
+/* 扫码弹窗 */
+.qrdlg-card{width:min(360px,100%)}
+.qrbody{padding:16px 18px 20px;text-align:center}
+.qrimg{width:200px;height:200px;display:block;margin:0 auto 12px;border-radius:10px;background:#fff;padding:6px}
+.qrtip{font-size:12.5px;color:var(--txt-2);line-height:1.7;margin-bottom:10px}
+.qrurl{
+  font-size:11px;color:var(--txt-3);word-break:break-all;line-height:1.5;
+  background:var(--card-2);border-radius:8px;padding:8px 10px;margin-bottom:10px;
+  max-height:64px;overflow:auto;text-align:left;
+}
+
 /* 数据源弹窗 */
 .dsbox{margin:8px 0 4px;padding:12px;border-radius:10px;background:var(--card-2);border:1px solid var(--line-2)}
 .dsfield{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -1452,6 +1463,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           <button data-act="rule">回款规则…</button>
           <button data-act="cloud">云同步与提醒…</button>
           <button data-act="datasource">数据源：本机 / 云端…</button>
+          <button data-act="qr">手机扫码打开…</button>
           <hr>
           <button data-act="exportCsv">导出表格（CSV）</button>
           <button data-act="exportJson">导出备份（JSON）</button>
@@ -1924,6 +1936,22 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     <div class="verbody" id="healthBody">检查中…</div>
     <div class="modal-foot">
       <button type="button" class="btn" data-health-close="1">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="qrDlg" hidden>
+  <div class="modal-mask" data-qr-close="1"></div>
+  <div class="modal-card qrdlg-card">
+    <div class="modal-head">
+      <h2>手机扫码打开</h2>
+      <button type="button" class="icon" data-qr-close="1" title="关闭">✕</button>
+    </div>
+    <div class="qrbody">
+      <img id="phoneQr" class="qrimg" src="" alt="手机扫码">
+      <div class="qrtip">用手机相机 / 微信扫一扫<br>打开后数据自动同步，不用填任何东西</div>
+      <div class="qrurl" id="phoneUrl"></div>
+      <button type="button" class="btn sm" id="qrCopy">复制网址</button>
     </div>
   </div>
 </div>
@@ -2597,6 +2625,23 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   })();
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
+
+  // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
+  var HASH_CONF = (function () {
+    try {
+      var m = /[#&]c=([A-Za-z0-9\-_=]+)/.exec(location.hash || '');
+      if (!m) return null;
+      var raw = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (raw.length % 4) raw += '=';
+      var obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      if (obj && obj.repo && obj.token) return obj;
+    } catch (e) {}
+    return null;
+  })();
+  if (HASH_CONF) {
+    try { localStorage.setItem(CLOUD_KEY, JSON.stringify(HASH_CONF)); } catch (e) {}
+  }
+
   var CLOUD = (function () {
     try {
       var c = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
@@ -4961,6 +5006,32 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
   }
 
+  /* ---------------- 手机扫码 ---------------- */
+  function openQr() {
+    pushLayer();
+    $('#qrDlg').hidden = false;
+  }
+  function closeQr() {
+    dropLayer();
+    $('#qrDlg').hidden = true;
+  }
+  function copyPhoneUrl() {
+    var t = $('#phoneUrl');
+    if (!t) return;
+    var txt = t.textContent || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('网址已复制'); },
+        function () { toast('复制失败，手动选中复制'); });
+    } else {
+      var r = document.createRange();
+      r.selectNodeContents(t);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      try { document.execCommand('copy'); toast('网址已复制'); } catch (e) { toast('手动选中复制'); }
+    }
+  }
+
   /* ---------------- 数据源切换（本机 / 云端） ---------------- */
   function openDataSource() {
     pushLayer();
@@ -5308,7 +5379,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   function topLayerOpen() {
     return !$('#ask').hidden || !$('#mmDlg').hidden || !$('#verDlg').hidden ||
-           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden ||
+           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden ||
            !$('#lightbox').hidden || !$('#guide').hidden || !$('#modal').hidden;
   }
   function pushLayer() {
@@ -5330,6 +5401,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (!$('#ruleDlg').hidden) { closeRule(); return true; }
     if (!$('#sellDlg').hidden) { closeSell(); return true; }
     if (!$('#cloudDlg').hidden) { closeCloud(); return true; }
+    if (!$('#qrDlg').hidden) { closeQr(); return true; }
     if (!$('#dsDlg').hidden) { closeDataSource(); return true; }
     if (!$('#shareDlg').hidden) { closeShare(); return true; }
     if (!$('#helpDlg').hidden) { closeHelp(); return true; }
@@ -6759,6 +6831,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (rb) restoreVersion(rb.getAttribute('data-restore'));
       });
     }
+    if ($('#qrDlg')) {
+      $('#qrDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-qr-close]')) { closeQr(); return; }
+      });
+      if ($('#qrCopy')) $('#qrCopy').addEventListener('click', copyPhoneUrl);
+    }
     if ($('#dsDlg')) {
       $('#dsDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-ds-close]')) { closeDataSource(); return; }
@@ -7097,6 +7175,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       else if (act === 'rule') openRule();
       else if (act === 'cloud') openCloud();
       else if (act === 'datasource') openDataSource();
+      else if (act === 'qr') openQr();
       else if (act === 'models') setView('models');
       else if (act === 'exportCsv') exportCsv();
       else if (act === 'exportJson') exportJson();
@@ -7262,6 +7341,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (!$('#ruleDlg').hidden) { closeRule(); return; }
         if (!$('#sellDlg').hidden) { closeSell(); return; }
         if (!$('#cloudDlg').hidden) { closeCloud(); return; }
+        if (!$('#qrDlg').hidden) { closeQr(); return; }
         if (!$('#dsDlg').hidden) { closeDataSource(); return; }
         if (!$('#shareDlg').hidden) { closeShare(); return; }
         if (!$('#helpDlg').hidden) { closeHelp(); return; }
