@@ -979,6 +979,38 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 .reptable .rp span{position:relative;z-index:1;font-variant-numeric:tabular-nums}
 .reptable tfoot td{font-weight:650;background:var(--card-2);border-top:1px solid var(--line)}
 
+/* 经营分析 */
+.ankpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:16px 16px 4px}
+.anblock{padding:4px 16px 16px}
+.antitle{
+  display:flex;align-items:baseline;gap:8px;margin:14px 0 8px;
+  font-size:12.5px;font-weight:650;color:var(--txt-2);
+}
+.antitle .sub{font-size:11.5px;font-weight:400;color:var(--txt-3)}
+.anwrap{overflow-x:auto}
+.antable{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.antable th{
+  text-align:left;font-weight:500;color:var(--txt-3);font-size:11.5px;
+  padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.antable th.num,.antable td.num{text-align:right}
+.antable td{
+  padding:7px 8px;border-bottom:1px solid var(--line-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.antable td.num{font-variant-numeric:tabular-nums}
+.antable td.bad{color:var(--red);font-weight:650}
+.antable td.warn{color:var(--amber);font-weight:650}
+.antable .bad{color:var(--red);font-weight:650}
+.antable .warn{color:var(--amber);font-weight:650}
+.antable td .anbar{
+  display:inline-block;height:5px;border-radius:3px;background:var(--green);
+  vertical-align:middle;margin-right:6px;opacity:.5;
+}
+.antable td.neg .anbar{background:var(--red)}
+.antable tr:last-child td{border-bottom:0}
+.anempty{padding:22px 8px;text-align:center;color:var(--txt-3);font-size:12.5px}
+
 /* 库存账龄 */
 .agehead{
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;
@@ -1012,6 +1044,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .agecards{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
   .agehead{padding:12px;gap:8px}
   .togglemini{margin-left:0}
+  .ankpis{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 12px 2px}
+  .anblock{padding:2px 12px 14px}
+  .antable{font-size:12px}
 }
 
 .sub{color:var(--txt-3)}
@@ -1656,6 +1691,44 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         <tfoot id="repFoot"></tfoot>
       </table>
     </div>
+
+    <div class="sechead">经营分析 · 当前筛选范围</div>
+    <div class="ankpis" id="anKpis"></div>
+    <div class="anblock">
+      <div class="antitle">月度利润趋势 <span class="sub">近 12 个月 · 按卖出日期</span></div>
+      <div class="repchart" id="anTrend"></div>
+    </div>
+    <div class="anblock">
+      <div class="antitle">平台毛利对比</div>
+      <div class="anwrap">
+        <table class="antable">
+          <thead><tr><th>平台</th><th class="num">卖出</th><th class="num">实际收入</th>
+            <th class="num">利润</th><th class="num">利润率</th><th class="num">利润占比</th></tr></thead>
+          <tbody id="anPlatBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="anblock">
+      <div class="antitle">型号毛利 TOP 8</div>
+      <div class="anwrap">
+        <table class="antable">
+          <thead><tr><th>型号</th><th class="num">卖出</th><th class="num">实际收入</th>
+            <th class="num">利润</th><th class="num">利润率</th><th class="num">利润占比</th></tr></thead>
+          <tbody id="anModelBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="anblock">
+      <div class="antitle">滞销预警 <span class="sub">按型号 · 90 天动销率</span></div>
+      <div class="anwrap">
+        <table class="antable">
+          <thead><tr><th>型号</th><th class="num">库存</th><th class="num">占用资金</th>
+            <th class="num">最久账龄</th><th class="num">90 天卖出</th><th class="num">动销率</th>
+            <th>状态</th></tr></thead>
+          <tbody id="anSlowBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <div class="card statpanel" id="agePanel" hidden>
@@ -2213,7 +2286,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 <b>点某一件会跳到明细</b>里那条记录，自动展开、滚过去并闪一下高亮，方便直接去卖。
                 右上角「超 30 天 / 超 60 天」只显示超过这个天数的货</li>
             <li><b>报表</b>：周期可选 年 / 季度 / 月 / 日，口径可选「按买入」或「按卖出」。
-                <b>按卖出才是"这段时间赚了多少"</b>，上面有趋势柱状图，利润列还有可视化长条</li>
+                <b>按卖出才是"这段时间赚了多少"</b>，上面有趋势柱状图，利润列还有可视化长条。
+                下面「经营分析」还会给：近 12 个月利润趋势、平台毛利对比、型号毛利 TOP、
+                <b>平均周转天数 / 年化周转次数</b>、库存占用，以及按型号的<b>滞销预警</b>
+                （90 天动销率 + 最久账龄，分「关注 / 高风险」）</li>
             <li>备注：<b>按月份</b>看的是买入月份，<b>按成交月</b>看的是卖出月份（卖出日期要填）</li>
           </ul>
         </section>
@@ -2321,7 +2397,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
               <b>每周一</b>发上周情况、<b>每月 1 号</b>发上月月报、
               <b>每天</b>检查有没有该回款但没标已回款的</li>
           </ul>
-          <p>「更多 → 云同步与提醒」能看云端状态、手动同步、上传本机截图。</p>
+          <p>「更多 → 云同步与提醒」能看云端状态、手动同步、上传本机截图；
+            截图多了会显示「N 张未引用」，点「清理旧截图」把没被任何记录引用的删掉，避免仓库越积越大。</p>
           <p><b>云端历史</b>：「更多 → 历史版本」里，上半部分是电脑本机快照，
             下面「云端历史」是每次同步自动留的云端版本。点「查看」先看这一版有几条、利润多少，
             再决定要不要「恢复」。<b>手机上也能看、也能恢复</b>（手机不需要电脑开机）。</p>
@@ -2370,6 +2447,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 <b>● 有冲突</b>（红，需要你选）</li>
             <li>出现冲突说明另一台设备也改过：可以选「拉取最新」或「用本机覆盖」，
                 <b>不会自动覆盖你的数据</b>；本机有没推上去的改动时也会先问你</li>
+            <li>电脑页面开着也会自己更新：每 30 秒查一次服务端版本，手机改完不用切窗口/刷新</li>
             <li class="hwarn">云端模式需要网址里带密钥（<code>#c=</code> 后面那一串），
                 换手机 / 清缓存后重新扫电脑上的二维码即可。</li>
           </ul>
@@ -3078,17 +3156,22 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     body.innerHTML = '<div class="verloading">正在读取云端状态…</div>';
     var pullP = cloudPull().catch(function (e) { return { __err: (e && e.message) || '连不上' }; });
     var commitP = cloudCommits(1).catch(function () { return []; });
-    Promise.all([pullP, commitP]).then(function (arr) {
-      var obj = arr[0], list = arr[1] || [];
+    var shotP = cloudListShots().catch(function () { return []; });
+    Promise.all([pullP, commitP, shotP]).then(function (arr) {
+      var obj = arr[0], list = arr[1] || [], shots = arr[2] || [];
       var rows = [];
       rows.push(cloudKV('数据源', '云端 · ' + esc(CLOUD.repo)));
       rows.push(cloudKV('分支 / 文件', esc((CLOUD.branch || 'main') + ' · ' + (CLOUD.path || 'data/data.json'))));
+      var recs = (obj && obj.records) || [];
+      var refs = {};
+      recs.forEach(function (r) { if (r.shotId) refs[r.shotId] = 1; });
+      var orphans = shots.filter(function (id) { return !refs[id]; }).length;
       if (obj && obj.__err) {
         rows.push(cloudKV('状态', '连不上云端（' + esc(obj.__err) + '）', 'bad'));
       } else if (!obj) {
         rows.push(cloudKV('状态', '云端还没有数据', 'bad'));
       } else {
-        var recs = obj.records || [], profit = 0;
+        var profit = 0;
         recs.forEach(function (r) { profit += Number(r.profit) || 0; });
         rows.push(cloudKV('状态', '已连接，数据正常', 'ok'));
         rows.push(cloudKV('云端数据', esc(recs.length + ' 条 · 利润 ¥' + fmtMoney(round(profit, 3)))));
@@ -3107,13 +3190,17 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       rows.push(cloudKV('本机同步', localText, localCls));
       rows.push(cloudKV('数据密钥', CLOUD.secret ? '已配置（AES-256-GCM 加密）' : '没配置，云端是明文',
         CLOUD.secret ? 'ok' : 'bad'));
-      rows.push(cloudKV('截图', CLOUD.secret ? '跨设备同步已开启' : '缺密钥，截图不能同步',
-        CLOUD.secret ? 'ok' : 'bad'));
-      body.innerHTML = rows.join('') +
-        '<div class="cloudacts">' +
+      var shotText = CLOUD.secret
+        ? (shots.length ? (shots.length + ' 张' + (orphans ? ' · ' + orphans + ' 张未引用' : ' · 全部在用')) : '还没有截图')
+        : '缺密钥，截图不能同步';
+      rows.push(cloudKV('截图', shotText, orphans ? '' : (CLOUD.secret ? 'ok' : 'bad')));
+      var acts = '<div class="cloudacts">' +
         '<button type="button" class="btn sm" data-cloud-act="pull">立即拉取</button>' +
         '<button type="button" class="btn sm" data-cloud-act="history">云端历史…</button>' +
-        '</div>' +
+        (orphans ? '<button type="button" class="btn sm" data-cloud-act="clean-client" data-count="' +
+          orphans + '">清理旧截图（' + orphans + '）</button>' : '') +
+        '</div>';
+      body.innerHTML = rows.join('') + acts +
         '<div class="cloudnote">手机和电脑共用这一份云端数据：<br>' +
         '· 每次保存自动加密上传；电脑每 60 秒检查并自动拉取<br>' +
         '· 截图也加密存在同一个私有仓库里，任意设备都能看<br>' +
@@ -3133,16 +3220,46 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           return;
         }
         var c = j.commit || {};
+        var shotText = (j.shots || 0) + ' 张' + (j.orphans ? ' · ' + j.orphans + ' 张未引用' : ' · 全部在用');
+        var extra = '';
+        if (j.orphans) {
+          extra = '<div class="cloudacts"><button type="button" class="btn sm" data-cloud-act="clean" data-count="' +
+            j.orphans + '">清理未引用截图（' + j.orphans + '）</button></div>';
+        }
         box.innerHTML = cloudKV('云端数据', esc(j.count + ' 条 · 利润 ¥' + fmtMoney(j.profit))) +
           cloudKV('云版本', esc('rev ' + j.rev + ((c.short || j.sha) ? ' · ' + String(c.short || j.sha).slice(0, 7) : '') +
             (j.size ? ' · ' + cloudSizeText(j.size) : ''))) +
           cloudKV('最近提交', esc(c.date ? verTimeText(c.date) + ' · ' + commitLabel(c.message) : '读取不到')) +
-          cloudKV('云端截图', esc((j.shots || 0) + ' 张'));
+          cloudKV('云端截图', esc(shotText)) + extra;
       })
       .catch(function (e) {
         box.innerHTML = '<div class="cloudextra">云端读取失败：' + esc(e && e.message ? e.message : e) + '</div>';
       });
   }
+  function cleanupServerShots(btn, count) {
+    ask({
+      title: '清理云端旧截图？',
+      body: '会删除云端 <b>' + (count || '若干') + '</b> 张没有被任何记录引用的截图。<br>' +
+        '正在用的截图不会动；删了之后不能再恢复。',
+      yes: '清理',
+      no: '取消'
+    }).then(function (ok) {
+      if (!ok) return;
+      var old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '清理中…';
+      fetch(apiUrl('/cloud/shots/cleanup'), { method: 'POST' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) toast('已清理 ' + j.deleted + ' 张' + (j.failed ? '，失败 ' + j.failed + ' 张' : ''));
+          else toast('清理失败：' + ((j && j.error) || '未知错误'));
+          loadCloudInfo();
+        })
+        .catch(function () { toast('清理失败：本机服务没响应'); })
+        .then(function () { btn.disabled = false; btn.textContent = old; });
+    });
+  }
+
   function syncShotsToCloud(btn) {
     var old = btn.textContent;
     btn.disabled = true;
@@ -3252,6 +3369,75 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       return false;
     });
   }
+  function cloudListShots() {
+    if (!cloudOn()) return Promise.resolve([]);
+    var u = cloudContentsBase('shots') + '?ref=' + encodeURIComponent(CLOUD.branch || 'main') + '&_=' + Date.now();
+    return fetch(u, { headers: cloudHeaders(), cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return [];
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (list) {
+      return (Array.isArray(list) ? list : []).filter(function (x) {
+        return x.name && /\.bin$/.test(x.name);
+      }).map(function (x) { return x.name.slice(0, -4); });
+    });
+  }
+  function cloudDeleteShot(id) {
+    var u = cloudContentsBase(cloudShotAbsPath(id));
+    return fetch(u + '?ref=' + encodeURIComponent(CLOUD.branch || 'main') + '&_=' + Date.now(),
+      { headers: cloudHeaders(), cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.sha) return false;
+        var h = cloudHeaders();
+        h['Content-Type'] = 'application/json';
+        return fetch(u, {
+          method: 'DELETE',
+          headers: h,
+          body: JSON.stringify({ message: '清理截图 ' + id, sha: j.sha, branch: CLOUD.branch || 'main' })
+        }).then(function (r) { return r.ok; });
+      });
+  }
+  function cloudCleanupShots(btn, count) {
+    if (!cloudOn()) return;
+    ask({
+      title: '清理云端旧截图？',
+      body: '会删除云端 <b>' + (count || '若干') + '</b> 张没有被任何记录引用的截图。<br>' +
+        '正在用的截图不会动；删了之后不能再恢复。',
+      yes: '清理',
+      no: '取消'
+    }).then(function (ok) {
+      if (!ok) return;
+      var old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '清理中…';
+      Promise.all([cloudPull(), cloudListShots()]).then(function (arr) {
+        var obj = arr[0], shots = arr[1] || [];
+        var refs = {};
+        ((obj && obj.records) || []).forEach(function (r) { if (r.shotId) refs[r.shotId] = 1; });
+        var orphans = shots.filter(function (id) { return !refs[id]; });
+        if (!orphans.length) { toast('没有需要清理的截图'); return; }
+        var chain = Promise.resolve(), done = 0, failed = 0;
+        orphans.forEach(function (id) {
+          chain = chain.then(function () {
+            return cloudDeleteShot(id).then(function (ok2) {
+              if (ok2) done++; else failed++;
+            }).catch(function () { failed++; });
+          });
+        });
+        return chain.then(function () {
+          toast('已清理 ' + done + ' 张' + (failed ? '，失败 ' + failed + ' 张' : ''));
+          loadCloudInfo();
+        });
+      }).catch(function (e) {
+        toast('清理失败：' + (e && e.message ? e.message : e));
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = old;
+      });
+    });
+  }
+
   function loadShotUrl(id) {
     if (!id) return Promise.resolve('');
     return shotGet(id).then(function (u) { return u || ''; }, function () { return ''; })
@@ -3510,13 +3696,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (!j || !j.ok) { setSyncState('local', '仅本机'); return; }
         if (syncKind === 'conflict') return;
         if (needPush) { apiPush(); return; }
+        // 电脑端自动跟随：服务端数据变了（手机改完/云端拉下来），页面悄悄同步
+        if (j.savedAt && j.savedAt !== getSyncKey()) {
+          syncPull(true);
+          return;
+        }
         setSyncState('ok', '已同步');
       })
       .catch(function () {
         if (syncKind !== 'conflict') setSyncState('local', '仅本机');
       });
   }
-  window.setInterval(pingServer, 45000);
+  window.setInterval(pingServer, 30000);
 
   var SHOT_DB = 'ss_shots_v1', SHOT_STORE = 'shots';
   var idbP = null;
@@ -4491,8 +4682,199 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).join('');
   }
 
-  function renderReport(rows) {
+  /* ---------------- 经营分析（趋势 / 毛利 / 周转 / 滞销） ---------------- */
+  function daysBetween(a, b) {
+    var t0 = Date.parse(String(a || '').slice(0, 10) + 'T00:00:00');
+    var t1 = Date.parse(String(b || '').slice(0, 10) + 'T00:00:00');
+    if (!isFinite(t0) || !isFinite(t1)) return null;
+    return Math.round((t1 - t0) / 86400000);
+  }
+  function anKpi(label, value, sub, warn) {
+    return '<div class="agecard' + (warn ? ' warn' : '') + '">' +
+      '<div class="k">' + esc(label) + '</div>' +
+      '<div class="v">' + value + '</div>' +
+      '<div class="d">' + esc(sub || '') + '</div></div>';
+  }
+
+  function renderAnalysis(rows) {
     rows = rows || filtered();
+    var sold = rows.filter(isSold);
+    var stock = rows.filter(function (r) { return !isSold(r); });
+    var today = todayISO();
+
+    // 近 12 个月利润
+    var now = new Date(), months = [], mi = {};
+    for (var i = 11; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      var key = d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+      var m = { key: key, label: (d.getMonth() + 1) + '月', n: 0, income: 0, profit: 0 };
+      months.push(m);
+      mi[key] = m;
+    }
+    sold.forEach(function (r) {
+      var sd = String(r.sellDate || '');
+      if (!/^\d{4}-\d{2}/.test(sd)) return;
+      var mm = mi[sd.slice(0, 7)];
+      if (!mm) return;
+      mm.n += qtyOf(r);
+      mm.income += num(r.income) || 0;
+      mm.profit += num(r.profit) || 0;
+    });
+    var trendProfit = 0, trendN = 0;
+    months.forEach(function (m) { trendProfit += m.profit; trendN += m.n; });
+
+    // 资金周转
+    var holdSum = 0, holdN = 0;
+    sold.forEach(function (r) {
+      var days = daysBetween(r.date, r.sellDate);
+      if (days != null && days >= 0) { holdSum += days; holdN++; }
+    });
+    var avgHold = holdN ? round(holdSum / holdN, 1) : null;
+    var turns = (avgHold && avgHold > 0) ? round(365 / avgHold, 1) : null;
+
+    // 库存
+    var stockCost = 0, ageSum = 0, ageN = 0, oldQty = 0;
+    stock.forEach(function (r) {
+      stockCost += num(r.buyAmount) || 0;
+      var a = ageOfRec(r, today);
+      if (a != null) {
+        ageSum += a;
+        ageN++;
+        if (a >= 60) oldQty += qtyOf(r);
+      }
+    });
+    var stockAge = ageN ? round(ageSum / ageN, 1) : null;
+
+    // 型号 + 滞销
+    var mm = {};
+    rows.forEach(function (r) {
+      var k = modelKeyOf(r);
+      if (!mm[k]) mm[k] = { k: k, stock: 0, cost: 0, oldest: 0, sold: 0, sold90: 0, lastSold: '' };
+      var x = mm[k];
+      if (isSold(r)) {
+        var q = qtyOf(r);
+        x.sold += q;
+        if (r.sellDate) {
+          if (r.sellDate > x.lastSold) x.lastSold = r.sellDate;
+          var ds = daysBetween(r.sellDate, today);
+          if (ds != null && ds >= 0 && ds <= 90) x.sold90 += q;
+        }
+      } else {
+        x.stock += qtyOf(r);
+        x.cost += num(r.buyAmount) || 0;
+        var ag = ageOfRec(r, today);
+        if (ag != null && ag > x.oldest) x.oldest = ag;
+      }
+    });
+    var slow = [];
+    Object.keys(mm).forEach(function (k) {
+      var x = mm[k];
+      if (!x.stock) return;
+      var rate = (x.sold90 + x.stock) > 0 ? x.sold90 / (x.sold90 + x.stock) : 0;
+      var idle = x.lastSold ? (daysBetween(x.lastSold, today) || 0) : (x.oldest || 999);
+      var level = 0;
+      if (idle >= 90 || (x.sold === 0 && x.oldest >= 60) || (rate < 0.15 && x.oldest >= 45)) level = 2;
+      else if (idle >= 45 || x.oldest >= 60 || rate < 0.30) level = 1;
+      if (!level) return;
+      slow.push({ k: k, stock: x.stock, cost: x.cost, oldest: x.oldest,
+        sold90: x.sold90, rate: rate, idle: idle, level: level });
+    });
+    slow.sort(function (a, b) { return b.level - a.level || b.cost - a.cost; });
+
+    // KPI 卡
+    if ($('#anKpis')) {
+      $('#anKpis').innerHTML =
+        anKpi('近 12 月利润', '¥' + fmtMoney(round(trendProfit, 3)), '卖出 ' + trendN + ' 件') +
+        anKpi('平均周转', avgHold == null ? '—' : avgHold + ' 天',
+          avgHold == null ? '缺少买入/卖出日期' : '买入→卖出平均天数') +
+        anKpi('年化周转', turns == null ? '—' : turns + ' 次', '按平均持有天数估算') +
+        anKpi('库存占用', '¥' + fmtMoney(round(stockCost, 2)),
+          stock.length + ' 件 · 平均账龄 ' + (stockAge == null ? '—' : stockAge + ' 天') +
+          (oldQty ? ' · 超60天 ' + oldQty + ' 件' : ''), oldQty > 0);
+    }
+
+    // 月度趋势
+    var box = $('#anTrend');
+    if (box) {
+      var maxV = 0;
+      months.forEach(function (m) { if (Math.abs(m.profit) > maxV) maxV = Math.abs(m.profit); });
+      if (!maxV) {
+        box.innerHTML = '<div class="anempty">近 12 个月还没有卖出记录</div>';
+      } else {
+        box.innerHTML = months.map(function (m) {
+          var h = Math.max(3, Math.round(Math.abs(m.profit) / maxV * 72));
+          var tip = m.label + ' · 利润 ¥' + fmtMoney(round(m.profit, 3)) + ' · 卖出 ' + m.n + ' 件';
+          return '<div class="rc' + (m.profit < 0 ? ' neg' : '') + '" title="' + esc(tip) + '">' +
+            '<i class="rcbar" style="height:' + h + 'px"></i>' +
+            '<span class="rclab">' + esc(m.label) + '</span></div>';
+        }).join('');
+      }
+    }
+
+    // 平台 / 型号分组
+    function groupBy(keyFn, limit) {
+      var map = {}, order = [];
+      sold.forEach(function (r) {
+        var k = keyFn(r);
+        if (!map[k]) { map[k] = { k: k, n: 0, income: 0, profit: 0 }; order.push(k); }
+        var o = map[k];
+        o.n += qtyOf(r);
+        o.income += num(r.income) || 0;
+        o.profit += num(r.profit) || 0;
+      });
+      var list = order.map(function (k) { return map[k]; });
+      list.sort(function (a, b) { return b.profit - a.profit; });
+      return limit ? list.slice(0, limit) : list;
+    }
+    var totalProfit = 0;
+    sold.forEach(function (r) { totalProfit += num(r.profit) || 0; });
+    function groupHTML(list) {
+      if (!list.length) return '<tr><td colspan="6" class="anempty">当前范围没有已卖出记录</td></tr>';
+      var maxP = 0;
+      list.forEach(function (o) { if (Math.abs(o.profit) > maxP) maxP = Math.abs(o.profit); });
+      return list.map(function (o) {
+        var margin = o.income > 0 ? o.profit / o.income * 100 : null;
+        var share = totalProfit > 0 ? o.profit / totalProfit * 100 : null;
+        var w = maxP > 0 ? Math.max(2, Math.round(Math.abs(o.profit) / maxP * 70)) : 0;
+        return '<tr><td>' + esc(o.k) + '</td>' +
+          '<td class="num">' + o.n + '</td>' +
+          '<td class="num">¥' + fmtMoney(round(o.income, 2)) + '</td>' +
+          '<td class="num' + (o.profit < 0 ? ' bad' : '') + '">' +
+            '<i class="anbar" style="width:' + w + 'px"></i>' + fmtMoney(round(o.profit, 3)) + '</td>' +
+          '<td class="num">' + (margin == null ? '—' : margin.toFixed(1) + '%') + '</td>' +
+          '<td class="num">' + (share == null ? '—' : share.toFixed(1) + '%') + '</td></tr>';
+      }).join('');
+    }
+    if ($('#anPlatBody')) {
+      $('#anPlatBody').innerHTML = groupHTML(groupBy(function (r) {
+        return (r.platform || '').trim() || '（未填平台）';
+      }));
+    }
+    if ($('#anModelBody')) {
+      $('#anModelBody').innerHTML = groupHTML(groupBy(function (r) { return modelKeyOf(r); }, 8));
+    }
+
+    // 滞销预警
+    var sb = $('#anSlowBody');
+    if (sb) {
+      if (!slow.length) {
+        sb.innerHTML = '<tr><td colspan="7" class="anempty">没有明显滞销的型号</td></tr>';
+      } else {
+        sb.innerHTML = slow.slice(0, 8).map(function (s) {
+          var tag = s.level >= 2 ? '<span class="bad">高风险</span>' : '<span class="warn">关注</span>';
+          return '<tr><td>' + esc(s.k) + '</td>' +
+            '<td class="num">' + s.stock + '</td>' +
+            '<td class="num">¥' + fmtMoney(round(s.cost, 2)) + '</td>' +
+            '<td class="num">' + (s.oldest ? s.oldest + ' 天' : '—') + '</td>' +
+            '<td class="num">' + s.sold90 + '</td>' +
+            '<td class="num">' + Math.round(s.rate * 100) + '%</td>' +
+            '<td>' + tag + '</td></tr>';
+        }).join('');
+      }
+    }
+  }
+
+  function renderReport(rows) {    rows = rows || filtered();
     var buy = repBasis === 'buy';
     var map = new Map();
     var miss = 0, used = 0;
@@ -4577,6 +4959,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         '<tr><td colspan="6" class="stat-empty">这个范围内没有数据</td></tr>';
     }
     if ($('#repFoot')) $('#repFoot').innerHTML = list.length ? foot : '';
+    renderAnalysis(rows);
   }
 
   /* ---------------- 库存账龄 ---------------- */
@@ -7504,6 +7887,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           window.setTimeout(openVersions, 350);
         } else if (act === 'shots') {
           syncShotsToCloud(ab);
+        } else if (act === 'clean') {
+          cleanupServerShots(ab, ab.getAttribute('data-count'));
+        } else if (act === 'clean-client') {
+          cloudCleanupShots(ab, ab.getAttribute('data-count'));
         }
       });
       if ($('#cloudSyncBtn')) {
