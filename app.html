@@ -2814,7 +2814,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       var raw = m[1].replace(/-/g, '+').replace(/_/g, '/');
       while (raw.length % 4) raw += '=';
       var obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
-      if (obj && obj.repo && obj.token) return obj;
+      if (obj && obj.repo && obj.token && obj.secret) return obj;
     } catch (e) {}
     return null;
   })();
@@ -2826,7 +2826,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   var CLOUD = (function () {
     try {
       var c = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
-      if (c && c.repo && c.token) return c;
+      if (c && c.repo && c.token && c.secret) return c;
     } catch (e) {}
     return null;
   })();
@@ -2860,7 +2860,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       }).then(function (r) {
         return r ? r.json() : null;
       }).then(function (obj) {
-        if (!obj || !obj.repo || !obj.token) return;
+        if (!obj || !obj.repo || !obj.token || !obj.secret) return;
         try {
           var saved = null;
           try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
