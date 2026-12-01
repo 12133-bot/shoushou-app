@@ -3637,10 +3637,6 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       body: dataUrl
     }).catch(function () {});
   }
-  function shotRemoteUrl(id) {
-    if (cloudOn()) return '';   // 云端模式走 loadShotUrl（解密 GitHub 上的截图）
-    return API_BASE ? apiUrl('/shot/' + id) : '';
-  }
 
   function applyServerData(srv) {
     state.records = srv.records.map(normalize);
@@ -4759,9 +4755,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var turns = (avgHold && avgHold > 0) ? round(365 / avgHold, 1) : null;
 
     // 库存
-    var stockCost = 0, ageSum = 0, ageN = 0, oldQty = 0;
+    var stockCost = 0, ageSum = 0, ageN = 0, oldQty = 0, stockQty = 0;
     stock.forEach(function (r) {
       stockCost += num(r.buyAmount) || 0;
+      stockQty += qtyOf(r);
       var a = ageOfRec(r, today);
       if (a != null) {
         ageSum += a;
@@ -4815,7 +4812,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           avgHold == null ? '缺少买入/卖出日期' : '买入→卖出平均天数') +
         anKpi('年化周转', turns == null ? '—' : turns + ' 次', '按平均持有天数估算') +
         anKpi('库存占用', '¥' + fmtMoney(round(stockCost, 2)),
-          stock.length + ' 件 · 平均账龄 ' + (stockAge == null ? '—' : stockAge + ' 天') +
+          stockQty + ' 件 · 平均账龄 ' + (stockAge == null ? '—' : stockAge + ' 天') +
           (oldQty ? ' · 超60天 ' + oldQty + ' 件' : ''), oldQty > 0);
     }
 
