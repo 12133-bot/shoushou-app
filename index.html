@@ -5682,10 +5682,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         rows.push(cloudKV('状态', j.configured ? '已配置' : '未配置', j.configured ? 'ok' : ''));
         if (j.configured) {
           rows.push(cloudKV('仓库', esc(j.repo || '')));
-          rows.push(cloudKV('数据路径', esc(j.path || '')));
+          rows.push(cloudKV('分支 / 文件', esc((j.branch || 'main') + ' · ' + (j.path || ''))));
           var last = j.last || {};
-          rows.push(cloudKV('最近同步', esc((last.at ? last.at + ' · ' : '') + (last.msg || '还没同步过')),
-            last.ok === false ? 'bad' : ''));
+          var st = j.state || {};
+          var lastText = last.at ? (last.at + ' · ' + (last.msg || ''))
+            : (st.lastPush ? ('上次 ' + st.lastPush) : '还没同步过');
+          rows.push(cloudKV('最近同步', esc(lastText), last.ok === false ? 'bad' : ''));
           rows.push('<div id="cloudRemote"><div class="cloudextra">正在读取云端数据…</div></div>');
         }
         rows.push(cloudKV('微信推送', j.pushplus ? 'token 已填' : '还没填 PushPlus token',
