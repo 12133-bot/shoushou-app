@@ -792,6 +792,28 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 .verrow button:hover{border-color:var(--accent);color:var(--accent)}
 .verrow.cur .vtime{font-weight:650;color:var(--accent)}
 
+/* 云端历史 / 云状态 */
+.versec{
+  display:flex;align-items:center;gap:8px;margin:14px 4px 2px;
+  font-size:12px;font-weight:650;color:var(--txt-3);
+}
+.versec::after{content:"";flex:1 1 auto;height:1px;background:var(--line-2)}
+.verrow .vmsg{
+  color:var(--txt-3);font-size:12px;min-width:0;overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;flex:1 1 auto;
+}
+.verrow .vcount{margin-left:auto;flex:none}
+.verrow .vcount.ok{color:var(--green)}
+.verrow .vcount.bad{color:var(--red)}
+.verrow button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.verrow button.primary:hover{color:#fff;opacity:.9}
+.verrow.cloud .vtime{color:var(--txt)}
+.verloading{padding:14px 4px;color:var(--txt-3);font-size:12.5px;line-height:1.7}
+.vererr{padding:14px 4px;color:var(--red);font-size:12.5px;line-height:1.7}
+.cloudacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.cloudacts .btn{height:30px;padding:0 12px;font-size:12.5px}
+.cloudextra{margin-top:6px;font-size:12px;color:var(--txt-3);line-height:1.7}
+
 /* 数据体检 */
 .healthdlg-card{width:min(560px,100%)}
 .hgroup{margin-bottom:16px}
@@ -1984,7 +2006,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         <b>什么时候用哪个？</b><br>
         · 电脑上用：保持「本机」，数据在电脑，局域网手机也能连<br>
         · 手机在外面用：切到「云端」，直接读写 GitHub 上的数据，电脑不用开<br>
-        · 云端模式只同步文字数据，<b>截图留在本机</b><br>
+        · 云端模式同步文字和截图，截图加密后存在同一个私有仓库<br>
         · 两台设备同时改会提示冲突，选「拉取最新」或「用本机覆盖」
       </div>
     </div>
@@ -2289,14 +2311,20 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
         <section id="h-cloud">
           <h3>云同步与微信提醒</h3>
-          <p>配好之后有两件事：</p>
+          <p>配好之后有四件事：</p>
           <ul>
-            <li>电脑上每次保存，数据<b>自动同步到 GitHub 私有仓库</b>，多一份云备份</li>
+            <li>电脑上每次保存，数据<b>自动加密同步到 GitHub 私有仓库</b>，多一份云备份</li>
+            <li><b>手机不用连电脑</b>：打开 <code>shoushou-app.pages.dev</code> 的带密钥网址，
+              直接读写云端这份数据（AES-256-GCM 加密）</li>
+            <li><b>截图跨设备</b>：截图也加密传到同一个私有仓库，电脑拍的手机能看，手机拍的电脑能看</li>
             <li>每天北京时间 09:00 由 GitHub 自动推送到微信（<b>电脑关着也发</b>）：
               <b>每周一</b>发上周情况、<b>每月 1 号</b>发上月月报、
               <b>每天</b>检查有没有该回款但没标已回款的</li>
           </ul>
-          <p>「更多 → 云同步与提醒」能看状态、手动同步。</p>
+          <p>「更多 → 云同步与提醒」能看云端状态、手动同步、上传本机截图。</p>
+          <p><b>云端历史</b>：「更多 → 历史版本」里，上半部分是电脑本机快照，
+            下面「云端历史」是每次同步自动留的云端版本。点「查看」先看这一版有几条、利润多少，
+            再决定要不要「恢复」。<b>手机上也能看、也能恢复</b>（手机不需要电脑开机）。</p>
           <div class=hnote><b>已经配置好了：</b>仓库 12133-bot/shoushou-ledger（私有），
             每天北京时间 09:00 由 GitHub 自动推送，电脑关着也发。
             <br>⚠ 这台电脑打不开 github.com（网络限制），但同步和推送都正常，只是看不到 GitHub 网页。</div>
@@ -2312,7 +2340,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           <ul>
             <li>数据存在两个地方：<b>这台电脑上的服务</b>（data.json）+ 浏览器本地，互为备份</li>
             <li><b>更多 → 导出备份</b>：导出完整 JSON（含截图）；导入可以整份替换，也可以只追加新记录</li>
-            <li><b>更多 → 历史版本</b>：每次保存都会自动留一份，保留最近 40 个。
+            <li><b>更多 → 历史版本</b>：每次保存都会自动留一份本机快照，保留最近 40 个；
+                下面还有<b>云端历史</b>（每次同步自动留一版，手机也能看）。
                 <b>改错了、删错了，挑一个时间点「恢复」即可</b></li>
             <li><b>异地备份</b>：把目录写进 <code>extra_backup_dir.txt</code>（每行一个，去掉行首 #），
                 服务每天自动复制一份到那里。建议填 U 盘或网盘同步文件夹，
@@ -2328,15 +2357,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 以后开机登录就自动在后台起服务，不用每次手动开。
                 服务挂了也会自动重启（守护进程每 15 秒检查一次，日志在 <code>服务日志.txt</code>）。
                 想取消就双击 <code>取消开机自启.bat</code></li>
-            <li>电脑上运行 <code>手机打开-启动服务.bat</code>，手机上开 <code>http://电脑IP:8080</code>，
-                两边就是同一份数据，改完自动同步</li>
+            <li><b>同一个 Wi-Fi</b>：电脑上运行 <code>手机打开-启动服务.bat</code>，
+                手机开 <code>http://电脑IP:8080</code></li>
+            <li><b>在外面 / 电脑没开</b>：手机打开带密钥的云端网址（见「手机扫码打开」），
+                直接读写 GitHub 上的加密数据；电脑下次开机 60 秒内自动拉下来</li>
             <li>顶栏状态点：
                 <b>● 已同步</b>（绿，数据一致）/
-                <b>● 仅本机</b>（黄，连不上服务）/
+                <b>● 仅本机</b>（黄，连不上）/
                 <b>● 有冲突</b>（红，需要你选）</li>
             <li>出现冲突说明另一台设备也改过：可以选「拉取最新」或「用本机覆盖」，
                 <b>不会自动覆盖你的数据</b></li>
-            <li class="hwarn">电脑关机或不在同一 Wi-Fi，手机就打不开。要外网使用需要另搭公网服务。</li>
+            <li class="hwarn">云端模式需要网址里带密钥（<code>#c=</code> 后面那一串），
+                换手机 / 清缓存后重新扫电脑上的二维码即可。</li>
           </ul>
         </section>
 
@@ -2351,7 +2383,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 时间久了用「更多 → 历史版本」</li>
             <li><b>页面打不开 / 一直转圈</b>：本机服务没起来，双击 <code>手机打开-启动服务.bat</code> 再试。
                 电脑上请用 Edge 打开</li>
-            <li><b>数据好像少了几条</b>：更多 → 历史版本，挑一个时间点恢复</li>
+            <li><b>历史版本</b>：更多 → 历史版本；电脑看本机快照，手机看云端历史，都能先查看再恢复。</li>
+            <li><b>截图在另一台设备看不到</b>：截图会自动加密传到云端，第一次打开会多等 1~2 秒；
+                如果一直加载不出来，去「更多 → 云同步与提醒 → 上传本机截图」补传一次。</li>
             <li><b>弹窗关不掉</b>：按 <code>Esc</code>，或者手机按返回键（返回键只关弹窗，不退出页面）</li>
             <li><b>某条利润对不上</b>：更多 → 数据体检，会告诉你是哪条、差多少</li>
             <li><b>批量时勾选框看不到</b>：先点「批量」才会出现勾选框；手机端勾选框在每张卡片左上角</li>
@@ -2651,6 +2685,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   })();
   var CLOUD_SHA = '';
   var CLOUD_REV = 0;
+  var CLOUD_SIZE = 0;
 
   function cloudOn() { return !!CLOUD; }
   function b64enc(str) {
@@ -2662,6 +2697,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   function cloudContentsUrl() {
     return 'https://api.github.com/repos/' + CLOUD.repo + '/contents/' +
       encodeURI(CLOUD.path || 'data/data.json');
+  }
+  function cloudContentsRefUrl() {
+    return cloudContentsUrl() + '?ref=' + encodeURIComponent(CLOUD.branch || 'main') + '&_=' + Date.now();
   }
   function cloudHeaders() {
     return {
@@ -2723,6 +2761,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       .then(function (j) {
         if (!j) return null;
         CLOUD_SHA = j.sha || '';
+        CLOUD_SIZE = j.size || 0;
         var txt = j.content ? b64dec(j.content) : '';
         if (!txt) return null;
         return cloudDecryptText(txt).then(function (plain) {
@@ -2762,7 +2801,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       });
     }
     var payloadRev = (CLOUD_REV || 0) + 1;
-    var guard = force ? Promise.resolve(true) : fetch(cloudContentsUrl(), { headers: cloudHeaders(), cache: 'no-store' })
+    var guard = force ? Promise.resolve(true) : fetch(cloudContentsRefUrl(), { headers: cloudHeaders(), cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.content) return true;      // 云端还没有文件，可以直接推
@@ -2783,7 +2822,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       })
       .catch(function () { return true; });
     var ready = (force || !CLOUD_SHA)
-      ? fetch(cloudContentsUrl(), { headers: cloudHeaders(), cache: 'no-store' })
+      ? fetch(cloudContentsRefUrl(), { headers: cloudHeaders(), cache: 'no-store' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) { return (j && j.sha) || ''; })
           .catch(function () { return ''; })
@@ -2794,9 +2833,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         handleConflict({ count: '?' });
         return 'conflict';
       }
-      body.content = b64enc(arr[1]);
-      return put(arr[0]);
+      body.content = b64enc(arr[2]);
+      return put(arr[1]);
     }).then(function (r) {
+      if (r === 'conflict') return 'conflict';
       if (r.status === 409) {
         needPush = true;
         handleConflict({ count: '?' });
@@ -2817,6 +2857,409 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       needPush = true;
       setSyncState('local', '仅本机');
       return 'fail';
+    });
+  }
+
+  /* ---------------- 云端历史版本（手机直接读 GitHub） ---------------- */
+  var CLOUD_COMMITS = {};
+  var CLOUD_HISTORY_LIMIT = 30;
+
+  function normCommit(c) {
+    var cm = (c && c.commit) || {};
+    var au = cm.author || cm.committer || {};
+    return {
+      sha: (c && c.sha) || '',
+      short: ((c && c.sha) || '').slice(0, 7),
+      date: au.date || '',
+      message: (cm.message || '').trim()
+    };
+  }
+  function verTimeText(iso) {
+    var d = new Date(iso);
+    if (!d || isNaN(d.getTime())) return iso || '';
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function cloudContentsBase(p) {
+    return 'https://api.github.com/repos/' + CLOUD.repo + '/contents/' + encodeURI(p);
+  }
+  function cloudCommits(limit) {
+    if (!cloudOn()) return Promise.resolve([]);
+    var u = 'https://api.github.com/repos/' + CLOUD.repo + '/commits?path=' +
+      encodeURIComponent(CLOUD.path || 'data/data.json') + '&sha=' +
+      encodeURIComponent(CLOUD.branch || 'main') + '&per_page=' + (limit || 30) +
+      '&_=' + Date.now();
+    return fetch(u, { headers: cloudHeaders(), cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (list) {
+      return (list || []).map(normCommit);
+    });
+  }
+  function cloudCommitData(sha) {
+    var u = cloudContentsBase(CLOUD.path || 'data/data.json') +
+      '?ref=' + encodeURIComponent(sha) + '&_=' + Date.now();
+    return fetch(u, { headers: cloudHeaders(), cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.content) throw new Error('这个版本里没有数据');
+      return cloudDecryptText(b64dec(j.content));
+    }).then(function (txt) { return JSON.parse(txt); });
+  }
+  function cloudCommitPreview(sha) {
+    return cloudCommitData(sha).then(function (obj) {
+      var recs = obj.records || [], profit = 0;
+      recs.forEach(function (r) { profit += Number(r.profit) || 0; });
+      return { count: recs.length, profit: round(profit, 3), savedAt: obj.savedAt || '' };
+    });
+  }
+  function applyCloudData(obj) {
+    state.records = (obj.records || []).map(normalize);
+    state.modelBook = normBook(obj.models || []);
+    if (obj.settings && typeof obj.settings === 'object') {
+      state.settings = {
+        settleMode: obj.settings.settleMode || 'dewu7',
+        settleDays: (typeof obj.settings.settleDays === 'number') ? obj.settings.settleDays : 10
+      };
+    }
+    renderFilters();
+    render();
+  }
+
+  function fetchCommitPreview(sha, source) {
+    if (source === 'server') {
+      return fetch(apiUrl('/cloud/commit?sha=' + encodeURIComponent(sha) + '&_=' + Date.now()),
+        { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || '读取失败');
+        return j.preview;
+      });
+    }
+    return cloudCommitPreview(sha);
+  }
+  function commitLabel(msg) {
+    var m = String(msg || '').trim();
+    if (/^restore\s/i.test(m)) {
+      var sha = m.split(/\s+/)[1] || '';
+      return '从云端恢复' + (sha ? ' ' + sha : '');
+    }
+    if (/^sync\s/i.test(m)) {
+      if (/manual/i.test(m)) return '手动同步';
+      if (/restore/i.test(m)) return '恢复后同步';
+      if (/setup/i.test(m)) return '初始化';
+      return '自动同步';
+    }
+    if (/^同步/.test(m)) return '同步';
+    if (/^截图\s/.test(m)) return '上传截图';
+    return m.length > 26 ? m.slice(0, 26) + '…' : m;
+  }
+  function cloudHistoryRowHTML(c) {
+    CLOUD_COMMITS[c.sha] = c;
+    return '<div class="verrow cloud" data-crow="' + esc(c.sha) + '">' +
+      '<span class="vtime">' + esc(verTimeText(c.date)) + '</span>' +
+      '<span class="vmsg" title="' + esc(c.message) + '">' + esc(commitLabel(c.message)) + '</span>' +
+      '<button type="button" data-cview="' + esc(c.sha) + '">查看</button>' +
+      '</div>';
+  }
+  function loadCloudHistoryInto(box, source) {
+    if (!box) return;
+    box.innerHTML = '<div class="verloading">读取云端历史…</div>';
+    var p;
+    if (source === 'server') {
+      p = fetch(apiUrl('/cloud/commits?limit=' + CLOUD_HISTORY_LIMIT + '&_=' + Date.now()),
+        { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || '读取失败');
+        return (j.commits || []).map(normCommit);
+      });
+    } else {
+      p = cloudCommits(CLOUD_HISTORY_LIMIT);
+    }
+    p.then(function (list) {
+      if (!list || !list.length) {
+        box.innerHTML = '<div class="verloading">云端还没有历史版本</div>';
+        return;
+      }
+      box.innerHTML = list.map(cloudHistoryRowHTML).join('');
+    }).catch(function (e) {
+      box.innerHTML = '<div class="vererr">云端历史读取失败：' + esc(e && e.message ? e.message : e) +
+        '<br>检查手机网络 / GitHub 是否被屏蔽。</div>';
+    });
+  }
+
+  function previewCloudCommit(sha) {
+    var row = document.querySelector('.verrow[data-crow="' + sha + '"]');
+    if (!row || row.getAttribute('data-loading')) return;
+    row.setAttribute('data-loading', '1');
+    var c = CLOUD_COMMITS[sha] || {};
+    var source = cloudOn() ? 'client' : 'server';
+    row.innerHTML = '<span class="vtime">' + esc(verTimeText(c.date)) + '</span>' +
+      '<span class="vmsg">读取这个版本…</span>';
+    fetchCommitPreview(sha, source).then(function (p) {
+      row.innerHTML = '<span class="vtime">' + esc(verTimeText(c.date)) + '</span>' +
+        '<span class="vcount ok">' + p.count + ' 条 · ¥' + fmtMoney(p.profit) + '</span>' +
+        '<button type="button" data-crestore="' + esc(sha) + '">恢复</button>';
+    }).catch(function (e) {
+      row.innerHTML = '<span class="vtime">' + esc(verTimeText(c.date)) + '</span>' +
+        '<span class="vcount bad">读取失败</span>' +
+        '<button type="button" data-cview="' + esc(sha) + '">重试</button>';
+      CLOUD_COMMITS[sha] = c;
+      row.removeAttribute('data-loading');
+    });
+  }
+  function askRestoreCloud(sha) {
+    var c = CLOUD_COMMITS[sha] || {};
+    ask({
+      title: '恢复云端版本？',
+      body: '把数据恢复到 <b>' + esc(c.date ? verTimeText(c.date) : sha.slice(0, 7)) + '</b> 的云端版本。' +
+        '<br>当前数据会被替换；恢复会生成一个新的云端版本，旧的还能再恢复。',
+      yes: '恢复',
+      no: '取消'
+    }).then(function (ok) {
+      if (!ok) return;
+      if (cloudOn()) restoreCloudCommitClient(sha);
+      else restoreCloudCommitServer(sha);
+    });
+  }
+  function restoreCloudCommitClient(sha) {
+    cloudPull().then(function () {
+      return cloudCommitData(sha);
+    }).then(function (obj) {
+      applyCloudData(obj);
+      saveLocalOnly();
+      closeVersions();
+      toast('正在恢复并同步…');
+      return apiPush(true);
+    }).then(function (res) {
+      if (res === 'ok') toast('已恢复并同步到云端');
+      else toast('已恢复到本机，云同步稍后重试');
+    }).catch(function (e) {
+      toast('恢复失败：' + (e && e.message ? e.message : e));
+    });
+  }
+  function restoreCloudCommitServer(sha) {
+    fetch(apiUrl('/cloud/restore'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sha: sha })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || '恢复失败');
+      closeVersions();
+      return syncPull(false).then(function () {
+        toast('已恢复 ' + j.count + ' 条（云端 rev ' + j.rev + '）');
+      });
+    }).catch(function (e) {
+      toast('恢复失败：' + (e && e.message ? e.message : e));
+    });
+  }
+
+  /* ---------------- 云状态（手机不依赖本机服务） ---------------- */
+  function cloudKV(k, vhtml, cls) {
+    return '<div class="crow"><span class="ck">' + esc(k) + '</span><span class="cv' +
+      (cls ? ' ' + cls : '') + '">' + vhtml + '</span></div>';
+  }
+  function cloudSizeText(n) {
+    if (!n) return '';
+    return n >= 1024 * 1024 ? (Math.round(n / 1024 / 1024 * 10) / 10) + ' MB'
+      : (Math.round(n / 1024 * 10) / 10) + ' KB';
+  }
+  function loadCloudInfoClient() {
+    var body = $('#cloudBody');
+    body.innerHTML = '<div class="verloading">正在读取云端状态…</div>';
+    var pullP = cloudPull().catch(function (e) { return { __err: (e && e.message) || '连不上' }; });
+    var commitP = cloudCommits(1).catch(function () { return []; });
+    Promise.all([pullP, commitP]).then(function (arr) {
+      var obj = arr[0], list = arr[1] || [];
+      var rows = [];
+      rows.push(cloudKV('数据源', '云端 · ' + esc(CLOUD.repo)));
+      rows.push(cloudKV('分支 / 文件', esc((CLOUD.branch || 'main') + ' · ' + (CLOUD.path || 'data/data.json'))));
+      if (obj && obj.__err) {
+        rows.push(cloudKV('状态', '连不上云端（' + esc(obj.__err) + '）', 'bad'));
+      } else if (!obj) {
+        rows.push(cloudKV('状态', '云端还没有数据', 'bad'));
+      } else {
+        var recs = obj.records || [], profit = 0;
+        recs.forEach(function (r) { profit += Number(r.profit) || 0; });
+        rows.push(cloudKV('状态', '已连接，数据正常', 'ok'));
+        rows.push(cloudKV('云端数据', esc(recs.length + ' 条 · 利润 ¥' + fmtMoney(round(profit, 3)))));
+        rows.push(cloudKV('云版本', esc('rev ' + (obj.rev || 0) +
+          (CLOUD_SIZE ? ' · ' + cloudSizeText(CLOUD_SIZE) : ''))));
+      }
+      var last = list[0];
+      rows.push(cloudKV('最近提交', last
+        ? esc(verTimeText(last.date) + ' · ' + commitLabel(last.message))
+        : '读取不到（不影响同步）'));
+      var outdated = !!(CLOUD_SHA && getSyncKey() && CLOUD_SHA !== getSyncKey());
+      var localText = needPush ? '有改动还没同步，点「立即同步」'
+        : (outdated ? '云端有更新，点「立即拉取」'
+          : (syncKind === 'conflict' ? '有冲突' : '已同步'));
+      var localCls = needPush || outdated ? '' : (syncKind === 'conflict' ? 'bad' : 'ok');
+      rows.push(cloudKV('本机同步', localText, localCls));
+      rows.push(cloudKV('数据密钥', CLOUD.secret ? '已配置（AES-256-GCM 加密）' : '没配置，云端是明文',
+        CLOUD.secret ? 'ok' : 'bad'));
+      rows.push(cloudKV('截图', CLOUD.secret ? '跨设备同步已开启' : '缺密钥，截图不能同步',
+        CLOUD.secret ? 'ok' : 'bad'));
+      body.innerHTML = rows.join('') +
+        '<div class="cloudacts">' +
+        '<button type="button" class="btn sm" data-cloud-act="pull">立即拉取</button>' +
+        '<button type="button" class="btn sm" data-cloud-act="history">云端历史…</button>' +
+        '</div>' +
+        '<div class="cloudnote">手机和电脑共用这一份云端数据：<br>' +
+        '· 每次保存自动加密上传；电脑每 60 秒检查并自动拉取<br>' +
+        '· 截图也加密存在同一个私有仓库里，任意设备都能看<br>' +
+        '· 改坏了可以点「云端历史」，恢复到任意一次同步</div>';
+    }).catch(function (e) {
+      body.innerHTML = '<div class="vererr">读取云端状态失败：' + esc(e && e.message ? e.message : e) + '</div>';
+    });
+  }
+  function loadCloudRemoteServer() {
+    var box = $('#cloudRemote');
+    if (!box) return;
+    fetch(apiUrl('/cloud/remote?_=' + Date.now()), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) {
+          box.innerHTML = '<div class="cloudextra">云端读取失败：' + esc((j && j.error) || '未知错误') + '</div>';
+          return;
+        }
+        var c = j.commit || {};
+        box.innerHTML = cloudKV('云端数据', esc(j.count + ' 条 · 利润 ¥' + fmtMoney(j.profit))) +
+          cloudKV('云版本', esc('rev ' + j.rev + ((c.short || j.sha) ? ' · ' + String(c.short || j.sha).slice(0, 7) : '') +
+            (j.size ? ' · ' + cloudSizeText(j.size) : ''))) +
+          cloudKV('最近提交', esc(c.date ? verTimeText(c.date) + ' · ' + commitLabel(c.message) : '读取不到')) +
+          cloudKV('云端截图', esc((j.shots || 0) + ' 张'));
+      })
+      .catch(function (e) {
+        box.innerHTML = '<div class="cloudextra">云端读取失败：' + esc(e && e.message ? e.message : e) + '</div>';
+      });
+  }
+  function syncShotsToCloud(btn) {
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '上传中…';
+    fetch(apiUrl('/cloud/shots/sync'), { method: 'POST' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) toast('截图已同步：上传 ' + j.uploaded + ' 张，已有 ' + j.skipped + ' 张');
+        else toast('上传失败：' + ((j && j.error) || '未知错误'));
+        loadCloudInfo();
+      })
+      .catch(function () { toast('上传失败：本机服务没响应'); })
+      .then(function () { btn.disabled = false; btn.textContent = old; });
+  }
+
+  /* ---------------- 截图跨设备 ---------------- */
+  var CLOUD_SHOT_URLS = {};
+  var CLOUD_SHOT_LOADING = {};
+  function cloudShotAbsPath(id) { return 'shots/' + id + '.bin'; }
+  function dataUrlToBytes(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var bin = atob(parts[1] || '');
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    var s = '', chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(s);
+  }
+  function cloudShotGetUrl(id) {
+    if (!cloudOn()) return Promise.resolve('');
+    if (CLOUD_SHOT_URLS[id]) return Promise.resolve(CLOUD_SHOT_URLS[id]);
+    if (CLOUD_SHOT_LOADING[id]) return CLOUD_SHOT_LOADING[id];
+    var u = cloudContentsBase(cloudShotAbsPath(id)) + '?ref=' +
+      encodeURIComponent(CLOUD.branch || 'main') + '&_=' + Date.now();
+    var h = cloudHeaders();
+    h['Accept'] = 'application/vnd.github.raw';
+    var p = fetch(u, { headers: h, cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) {
+      if (!buf) return '';
+      var bytes = new Uint8Array(buf);
+      var enc = bytes[0] === 69 && bytes[1] === 78 && bytes[2] === 67 && bytes[3] === 49;
+      if (!enc) return URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      return cloudKey().then(function (key) {
+        if (!key) throw new Error('云端截图是加密的，但本机没有密钥');
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(4, 16) }, key, bytes.slice(16));
+      }).then(function (pt) {
+        return URL.createObjectURL(new Blob([new Uint8Array(pt)], { type: 'image/jpeg' }));
+      });
+    }).then(function (url) {
+      if (url) CLOUD_SHOT_URLS[id] = url;
+      delete CLOUD_SHOT_LOADING[id];
+      return url;
+    }).catch(function (e) {
+      delete CLOUD_SHOT_LOADING[id];
+      throw e;
+    });
+    CLOUD_SHOT_LOADING[id] = p;
+    return p;
+  }
+  function cloudShotUpload(id, dataUrl) {
+    if (!cloudOn() || !id || !dataUrl) return Promise.resolve(false);
+    var bytes = dataUrlToBytes(dataUrl);
+    var encP;
+    if (!CLOUD.secret) {
+      encP = Promise.resolve(bytes);
+    } else {
+      encP = cloudKey().then(function (key) {
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, bytes).then(function (ct) {
+          var out = new Uint8Array(16 + ct.byteLength);
+          out.set([69, 78, 67, 49], 0);
+          out.set(iv, 4);
+          out.set(new Uint8Array(ct), 16);
+          return out;
+        });
+      });
+    }
+    return encP.then(function (payload) {
+      var path = cloudShotAbsPath(id);
+      var u = 'https://api.github.com/repos/' + CLOUD.repo + '/contents/' + encodeURI(path);
+      var h = cloudHeaders();
+      return fetch(u + '?ref=' + encodeURIComponent(CLOUD.branch || 'main') + '&_=' + Date.now(),
+        { headers: h, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var hh = cloudHeaders();
+          hh['Content-Type'] = 'application/json';
+          var body = {
+            message: '截图 ' + id,
+            branch: CLOUD.branch || 'main',
+            content: bytesToB64(payload)
+          };
+          if (j && j.sha) body.sha = j.sha;
+          return fetch(u, { method: 'PUT', headers: hh, body: JSON.stringify(body) });
+        })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return true; });
+    }).catch(function (e) {
+      toast('截图上传云端失败：' + (e && e.message ? e.message : e));
+      return false;
+    });
+  }
+  function loadShotUrl(id) {
+    if (!id) return Promise.resolve('');
+    return shotGet(id).then(function (u) { return u || ''; }, function () { return ''; })
+      .then(function (local) {
+        if (local) return local;
+        if (cloudOn()) return cloudShotGetUrl(id).catch(function () { return ''; });
+        if (API_BASE) return apiUrl('/shot/' + id);
+        return '';
+      });
+  }
+  function urlToDataUrl(url) {
+    if (!url) return Promise.resolve('');
+    if (String(url).indexOf('data:') === 0) return Promise.resolve(url);
+    return fetch(url).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(fr.result); };
+        fr.onerror = function () { reject(fr.error); };
+        fr.readAsDataURL(b);
+      });
     });
   }
 
@@ -2994,7 +3437,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       }
       hideCloudTip();
       var ids = srv.savedAt || '';
-      if (ids && ids === getSyncKey()) { setSyncState('ok', '已同步'); return false; }
+      if (ids && ids === getSyncKey()) {
+        setSyncState('ok', '已同步');
+        if (needPush) apiPush();     // 上次推送失败过，趁现在补推一次
+        return false;
+      }
       applyServerData(srv);
       renderFilters();
       render();
@@ -3059,7 +3506,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
   }
   function shotPut(k, v) { return idbTx('readwrite', function (st) { return st.put(v, k); }); }
-  function shotGet(k) { return idbTx('readonly', function (st) { return st.get(k); }).then(function (r) { return r || ''; }); }
+  function shotGet(k) {
+    return idbTx('readonly', function (st) { return st.get(k); }).then(function (r) {
+      return typeof r === 'string' ? r : '';
+    });
+  }
   function shotDel(k) { return idbTx('readwrite', function (st) { return st.delete(k); }).catch(function () {}); }
   function newShotId() {
     return 'sh_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
@@ -5217,36 +5668,44 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   function loadCloudInfo() {
     var body = $('#cloudBody');
     if (!body) return;
+    if (cloudOn()) { loadCloudInfoClient(); return; }
+    if (!API_BASE) {
+      body.innerHTML = '<div class="cloudnote">这台设备既没连本机服务，也没配置云端。<br>' +
+        '去「更多 → 数据源：本机 / 云端」里切到云端。</div>';
+      return;
+    }
     body.innerHTML = '读取中…';
     fetch(apiUrl('/cloud?_=' + Date.now()), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var rows = [];
-        rows.push('<div class="crow"><span class="ck">状态</span><span class="cv' +
-          (j.configured ? ' ok' : '') + '">' +
-          (j.configured ? '已配置' : '未配置') + '</span></div>');
+        rows.push(cloudKV('状态', j.configured ? '已配置' : '未配置', j.configured ? 'ok' : ''));
         if (j.configured) {
-          rows.push('<div class="crow"><span class="ck">仓库</span><span class="cv">' +
-            esc(j.repo || '') + '</span></div>');
-          rows.push('<div class="crow"><span class="ck">数据路径</span><span class="cv">' +
-            esc(j.path || '') + '</span></div>');
+          rows.push(cloudKV('仓库', esc(j.repo || '')));
+          rows.push(cloudKV('数据路径', esc(j.path || '')));
           var last = j.last || {};
-          rows.push('<div class="crow"><span class="ck">最近同步</span><span class="cv' +
-            (last.ok === false ? ' bad' : '') + '">' +
-            esc((last.at ? last.at + ' · ' : '') + (last.msg || '还没同步过')) + '</span></div>');
+          rows.push(cloudKV('最近同步', esc((last.at ? last.at + ' · ' : '') + (last.msg || '还没同步过')),
+            last.ok === false ? 'bad' : ''));
+          rows.push('<div id="cloudRemote"><div class="cloudextra">正在读取云端数据…</div></div>');
         }
-        rows.push('<div class="crow"><span class="ck">微信推送</span><span class="cv' +
-          (j.pushplus ? ' ok' : '') + '">' +
-          (j.pushplus ? 'token 已填' : '还没填 PushPlus token') + '</span></div>');
+        rows.push(cloudKV('微信推送', j.pushplus ? 'token 已填' : '还没填 PushPlus token',
+          j.pushplus ? 'ok' : ''));
+        var acts = j.configured
+          ? '<div class="cloudacts">' +
+            '<button type="button" class="btn sm" data-cloud-act="history">云端历史…</button>' +
+            '<button type="button" class="btn sm" data-cloud-act="shots">上传本机截图</button>' +
+            '</div>'
+          : '';
         var tip = j.configured
-          ? '电脑上的改动会自动同步到云端；手机上看到的也是这份数据。' +
+          ? '电脑上的改动会自动加密同步到云端；手机看的是同一份数据。' +
+            '<br>截图也会加密传到云端，手机和电脑都能看。' +
             '<br>定时提醒由 GitHub Actions 每天北京 09:00 检查：周一发上周、每月 1 号发上月、每天查回款到期。'
           : '还没配置。做三件事：<br>' +
             '1）在 <b>cloud_config.json</b> 里填 <code>github.repo</code>、<code>github.token</code> 和 <code>pushplus</code>；<br>' +
             '2）电脑上运行 <code>python cloud.py test</code> 检查，再 <code>python cloud.py setup</code> 初始化；<br>' +
             '3）到 GitHub 仓库 Secrets 里加 <code>PUSHPLUS_TOKEN</code>，然后 Actions 手动跑一次。';
-        body.innerHTML = rows.join('') +
-          '<div class="cloudnote">' + tip + '</div>';
+        body.innerHTML = rows.join('') + acts + '<div class="cloudnote">' + tip + '</div>';
+        if (j.configured) loadCloudRemoteServer();
       })
       .catch(function () {
         body.innerHTML = '<div class="cloudnote">读不到云同步状态（本机服务没连上？）</div>';
@@ -5420,34 +5879,50 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }, 80);
   }
 
-  /* ---------------- 历史版本 ---------------- */
+  /* ---------------- 历史版本（本机快照 / 云端历史） ---------------- */
+  function versionsLocalHTML(list) {
+    if (!list.length) {
+      return '<div class="stat-empty">还没有本机历史版本（每次自动保存都会留一份）</div>';
+    }
+    return list.map(function (v, i) {
+      var t = new Date((v.mtime || 0) * 1000);
+      var hh = pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds());
+      var day = (t.getMonth() + 1) + '/' + t.getDate();
+      return '<div class="verrow' + (i === 0 ? ' cur' : '') + '">' +
+        '<span class="vtime">' + day + ' ' + hh + '</span>' +
+        '<span class="vcount">' + v.count + ' 条</span>' +
+        (i === 0
+          ? '<span style="color:var(--txt-3);font-size:12px">最新</span>'
+          : '<button type="button" data-restore="' + esc(v.file) + '">恢复</button>') +
+        '</div>';
+    }).join('');
+  }
   function openVersions() {
-    if (!API_BASE) { toast('需要连接本机服务才能查看历史版本'); return; }
+    var body = $('#verBody');
+    if (!cloudOn() && !API_BASE) {
+      toast('需要连接本机服务或云端才能查看历史版本');
+      return;
+    }
     pushLayer();
     $('#verDlg').hidden = false;
-    $('#verBody').textContent = '加载中…';
+    if (cloudOn()) {
+      body.innerHTML = '<div class="versec">云端历史 · 每次同步自动留一版</div><div id="verCloudBox"></div>';
+      loadCloudHistoryInto($('#verCloudBox'), 'client');
+      return;
+    }
+    body.textContent = '加载中…';
     fetch(apiUrl('/versions?_=' + Date.now()), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        var list = (j && j.versions) || [];
-        if (!list.length) {
-          $('#verBody').innerHTML = '<div class="stat-empty">还没有历史版本（每次自动保存都会留一份）</div>';
-          return;
-        }
-        $('#verBody').innerHTML = list.map(function (v, i) {
-          var t = new Date((v.mtime || 0) * 1000);
-          var hh = pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds());
-          var day = (t.getMonth() + 1) + '/' + t.getDate();
-          return '<div class="verrow' + (i === 0 ? ' cur' : '') + '">' +
-            '<span class="vtime">' + day + ' ' + hh + '</span>' +
-            '<span class="vcount">' + v.count + ' 条</span>' +
-            (i === 0
-              ? '<span style="color:var(--txt-3);font-size:12px">最新</span>'
-              : '<button type="button" data-restore="' + esc(v.file) + '">恢复</button>') +
-            '</div>';
-        }).join('');
+        body.innerHTML = versionsLocalHTML((j && j.versions) || []) +
+          '<div class="versec">云端历史 · 每次同步自动留一版</div><div id="verCloudBox"></div>';
+        loadCloudHistoryInto($('#verCloudBox'), 'server');
       })
-      .catch(function () { $('#verBody').textContent = '读取失败，检查服务是否在运行'; });
+      .catch(function () {
+        body.innerHTML = '<div class="vererr">本机历史读取失败，检查服务是否在运行</div>' +
+          '<div class="versec">云端历史</div><div id="verCloudBox"></div>';
+        loadCloudHistoryInto($('#verCloudBox'), 'server');
+      });
   }
   function closeVersions() {
     dropLayer();
@@ -5569,8 +6044,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     } else if (rec && rec.shotId) {
       pendingShotId = rec.shotId;
       (function (token) {
-        shotGet(rec.shotId).then(function (url) {
-          if (!url && API_BASE) url = shotRemoteUrl(rec.shotId);
+        loadShotUrl(rec.shotId).then(function (url) {
           if (url && shotLoadToken === token) {
             pendingShot = url;
             setShotPreview(url);
@@ -5818,7 +6292,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       var nid = newShotId();
       target.shotId = nid;
       delete target.shot;
-      shotPut(nid, pendingShot).then(function () { apiPutShot(nid, pendingShot); }).catch(function () {
+      shotPut(nid, pendingShot).then(function () {
+        apiPutShot(nid, pendingShot);            // 本机服务：存文件 + 后台上传云端
+        cloudShotUpload(nid, pendingShot);       // 手机/云端模式：直接传 GitHub
+      }).catch(function () {
         // 图库不可用就退回老做法，直接存进记录
         delete target.shotId;
         target.shot = pendingShot;
@@ -6371,8 +6848,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       return;
     }
     if (!rec.shotId) return;
-    shotGet(rec.shotId).then(function (url) {
-      if (!url && API_BASE) url = shotRemoteUrl(rec.shotId);
+    toast('正在读取截图…');
+    loadShotUrl(rec.shotId).then(function (url) {
       if (url) openLightbox(url);
       else toast('这张截图找不到了');
     }).catch(function () { toast('截图读取失败'); });
@@ -6422,13 +6899,16 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     toast('已导出 CSV');
   }
   function exportJson() {
-    // 导出时把图库里的截图临时内联进备份，保证备份是完整可迁移的
+    // 导出时把截图（本机图库 / 本机服务 / 云端）临时内联进备份，保证备份完整可迁移
     var list = state.records.map(function (r) { return Object.assign({}, r); });
     var chain = Promise.resolve();
     list.forEach(function (c) {
       if (c.shotId && !c.shot) {
         chain = chain.then(function () {
-          return shotGet(c.shotId).then(function (url) { if (url) c.shot = url; }).catch(function () {});
+          return loadShotUrl(c.shotId).then(function (url) {
+            if (!url) return;
+            return urlToDataUrl(url).then(function (d) { if (d) c.shot = d; });
+          }).catch(function () {});
         });
       }
     });
@@ -6932,6 +7412,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if ($('#verDlg')) {
       $('#verDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-ver-close]')) { closeVersions(); return; }
+        var cb = e.target.closest('[data-cview]');
+        if (cb) { previewCloudCommit(cb.getAttribute('data-cview')); return; }
+        var cr = e.target.closest('[data-crestore]');
+        if (cr) { askRestoreCloud(cr.getAttribute('data-crestore')); return; }
         var rb = e.target.closest('[data-restore]');
         if (rb) restoreVersion(rb.getAttribute('data-restore'));
       });
@@ -6953,6 +7437,22 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if ($('#cloudDlg')) {
       $('#cloudDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-cloud-close]')) { closeCloud(); return; }
+        var ab = e.target.closest('[data-cloud-act]');
+        if (!ab) return;
+        var act = ab.getAttribute('data-cloud-act');
+        if (act === 'pull') {
+          ab.disabled = true;
+          syncPull(false).then(function (ok) {
+            ab.disabled = false;
+            toast(ok ? '已拉到最新数据' : '云端没有更新，或连接失败');
+            loadCloudInfo();
+          });
+        } else if (act === 'history') {
+          closeCloud();
+          window.setTimeout(openVersions, 350);
+        } else if (act === 'shots') {
+          syncShotsToCloud(ab);
+        }
       });
       if ($('#cloudSyncBtn')) {
         $('#cloudSyncBtn').addEventListener('click', function () {
@@ -6960,14 +7460,29 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           b.disabled = true;
           var old = b.textContent;
           b.textContent = '同步中…';
+          var done = function (msg) {
+            toast(msg);
+            b.disabled = false;
+            b.textContent = old;
+          };
+          if (cloudOn()) {
+            apiPush(true).then(function (res) {
+              done(res === 'ok' ? '已同步到云端' : '同步失败，检查网络或冲突提示');
+              loadCloudInfo();
+            });
+            return;
+          }
           fetch(apiUrl('/cloud/sync'), { method: 'POST' })
             .then(function (r) { return r.json(); })
             .then(function (j) {
-              toast(j.ok ? ('已同步 ' + (j.msg || '')) : ('同步失败：' + (j.error || j.msg || '')));
+              done(j.ok ? ('已同步 ' + (j.msg || '')) : ('同步失败：' + (j.error || j.msg || '')));
               loadCloudInfo();
             })
-            .catch(function () { toast('同步失败：本机服务没响应'); })
-            .then(function () { b.disabled = false; b.textContent = old; });
+            .catch(function () {
+              b.disabled = false;
+              b.textContent = old;
+              toast('同步失败：本机服务没响应');
+            });
         });
       }
     }
@@ -7531,8 +8046,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     applyViewChrome();
     render();
     setSaveState(storageOk ? '数据已就绪' : '未保存', !storageOk);
-    // 只有第一次（用内置种子数据）才写一次；之后打开不重复写盘，避免数据大时启动变慢
-    if (storageOk && (usedSeed || rebFilled || sellFilled)) saveNow();
+    // 只有第一次（用内置种子数据）才写一次；云端模式不要推种子数据（会盖掉云端）
+    if (storageOk && (rebFilled || sellFilled || (usedSeed && !cloudOn()))) saveNow();
     PERF.boot = Date.now() - t0;
     renderMeta();
     checkBackupReminder();
