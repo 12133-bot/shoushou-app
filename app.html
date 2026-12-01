@@ -574,6 +574,11 @@ tr.grp.open .gname{color:var(--accent)}
   padding:1px 5px;border-radius:4px;background:var(--bg);
   border:1px solid var(--line-2);font-size:11.5px;
 }
+.setupinput{
+  width:100%;min-height:86px;padding:10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg);color:var(--txt);font:inherit;font-size:12px;resize:vertical;outline:none;
+}
+.setupinput:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 
 /* 快捷卖出 */
 .sellfoot #sReturn{margin-right:auto;color:var(--red);border-color:var(--line)}
@@ -815,6 +820,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 .cloudacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .cloudacts .btn{height:30px;padding:0 12px;font-size:12.5px}
 .cloudextra{margin-top:6px;font-size:12px;color:var(--txt-3);line-height:1.7}
+.cloudextra.bad{color:var(--red)}
+.cloudextra.ok{color:var(--green)}
 
 /* 数据体检 */
 .healthdlg-card{width:min(560px,100%)}
@@ -2091,6 +2098,37 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   </div>
 </div>
 
+<div class="modal" id="setupDlg" hidden>
+  <div class="modal-mask" data-setup-close="1"></div>
+  <div class="modal-card clouddlg-card">
+    <div class="modal-head">
+      <h2>连接云端账本</h2>
+      <button type="button" class="icon" data-setup-close="1" title="关闭">✕</button>
+    </div>
+    <div class="cloudbody">
+      <div class="crow"><span class="ck">现在</span>
+        <span class="cv">这台设备还没有云端配置，所以看不到数据</span></div>
+      <p class="cloudextra">在电脑上打开「更多 → 手机扫码打开」，复制完整网址
+        （<b>#c=</b> 后面那一大串也要带上），粘贴到下面：</p>
+      <textarea id="setupInput" class="setupinput" rows="4"
+        placeholder="https://shoushou-app.pages.dev/#c=..."></textarea>
+      <div class="cloudacts">
+        <button type="button" class="btn sm" id="setupPaste">从剪贴板粘贴</button>
+        <button type="button" class="btn sm primary" id="setupSave">连接</button>
+      </div>
+      <div class="cloudextra" id="setupTip"></div>
+      <div class="cloudnote">
+        · 从电脑扫码打开一次，再把本页「添加到主屏幕」，桌面图标也会带着配置<br>
+        · 如果是从旧书签打开的，换成最新的手机网址再添加一次<br>
+        · 粘贴后只保存在这台设备里，不会上传到任何地方
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-setup-close="1">先不用</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="cloudDlg" hidden>
   <div class="modal-mask" data-cloud-close="1"></div>
   <div class="modal-card clouddlg-card">
@@ -2591,8 +2629,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   var $ = function (s) { return document.querySelector(s); };
 
   // 出错时不要让页面静默卡死，直接把原因显示出来
+  var errShown = {};
   function showFatal(msg) {
     try {
+      msg = String(msg || '').trim();
+      // 跨域脚本报错只会给 "Script error."，没有可读信息，不打扰用户
+      if (!msg || /^Script error\.?$/i.test(msg)) return;
+      if (errShown[msg]) return;
+      errShown[msg] = 1;
       var b = document.getElementById('errBar');
       if (!b) return;
       b.textContent = '页面出错了：' + msg + '（点这里关闭；请把这句话截图发给开发者）';
@@ -2600,12 +2644,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     } catch (e) {}
   }
   window.addEventListener('error', function (e) {
+    // 图片/脚本加载失败也会触发 error，但不是 JS 异常，不弹红条
+    if (e && e.target && e.target !== window) return;
     var m = e && (e.message || (e.error && e.error.message));
+    try { if (e && e.filename) console.warn('[SS]', m, e.filename + ':' + e.lineno); } catch (e2) {}
     showFatal(m || '未知错误');
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e && e.reason;
-    showFatal((r && (r.message || String(r))) || '异步错误');
+    var m = (r && (r.message || String(r))) || '异步错误';
+    if (/^Script error\.?$/i.test(m)) return;
+    try { console.warn('[SS] unhandled', r); } catch (e2) {}
+    showFatal(m);
   });
   // 窄屏（手机/小平板）走卡片视图，编辑统一用弹窗，避免小屏上浮层输入框被键盘挡住
   function isNarrow() {
@@ -2770,6 +2820,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   })();
   if (HASH_CONF) {
     try { localStorage.setItem(CLOUD_KEY, JSON.stringify(HASH_CONF)); } catch (e) {}
+    rememberCloudConfig(HASH_CONF);
   }
 
   var CLOUD = (function () {
@@ -2778,6 +2829,44 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (c && c.repo && c.token) return c;
     } catch (e) {}
     return null;
+  })();
+
+  // 桌面图标的 start_url 会丢掉 #c=，所以把配置再存一份到 Cache Storage；
+  // 独立窗口启动时如果 localStorage 是空的，尝试从缓存恢复并重载一次。
+  function rememberCloudConfig(cfg) {
+    try {
+      if (!window.caches || location.protocol !== 'https:') return;
+      caches.open('ss_profit_cfg').then(function (c) {
+        return c.put('/cfg', new Response(JSON.stringify(cfg), {
+          headers: { 'Content-Type': 'application/json' }
+        }));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function forgetCloudConfig() {
+    try {
+      if (!window.caches) return;
+      caches.open('ss_profit_cfg').then(function (c) {
+        return c.delete('/cfg');
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  (function restoreCloudConfig() {
+    if (CLOUD || HASH_CONF) return;
+    try {
+      if (!window.caches || location.protocol !== 'https:') return;
+      caches.open('ss_profit_cfg').then(function (c) {
+        return c.match('/cfg');
+      }).then(function (r) {
+        return r ? r.json() : null;
+      }).then(function (obj) {
+        if (!obj || !obj.repo || !obj.token) return;
+        try {
+          localStorage.setItem(CLOUD_KEY, JSON.stringify(obj));
+          if (localStorage.getItem(CLOUD_KEY)) location.reload();
+        } catch (e) {}
+      }).catch(function () {});
+    } catch (e) {}
   })();
   var CLOUD_SHA = '';
   var CLOUD_REV = 0;
@@ -6101,14 +6190,85 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (!c.repo || !c.token) { toast('仓库和 token 都要填'); return; }
     try { localStorage.setItem(CLOUD_KEY, JSON.stringify(c)); } catch (e) {}
     try { localStorage.removeItem(SYNC_KEY); } catch (e) {}
+    rememberCloudConfig(c);
     toast('已切到云端，正在重载…');
     setTimeout(function () { location.reload(); }, 500);
   }
   function dsOff() {
     try { localStorage.removeItem(CLOUD_KEY); } catch (e) {}
     try { localStorage.removeItem(SYNC_KEY); } catch (e) {}
+    forgetCloudConfig();
     toast('已切回本机服务，正在重载…');
     setTimeout(function () { location.reload(); }, 500);
+  }
+
+  /* ---------------- 首次连接云端（桌面图标/换手机） ---------------- */
+  function openSetup() {
+    if (!$('#setupDlg')) return;
+    pushLayer();
+    $('#setupDlg').hidden = false;
+    if ($('#setupTip')) $('#setupTip').textContent = '';
+    window.setTimeout(function () {
+      if ($('#setupInput')) {
+        try { $('#setupInput').focus({ preventScroll: true }); } catch (e) {}
+      }
+    }, 40);
+  }
+  function closeSetup() {
+    dropLayer();
+    if ($('#setupDlg')) $('#setupDlg').hidden = true;
+  }
+  function parseCloudInput(text) {
+    var s = String(text || '').trim();
+    var m = /[#&]c=([A-Za-z0-9\-_=]+)/.exec(s);
+    var frag = m ? m[1] : s.replace(/^#?c=/, '').trim();
+    if (!/^[A-Za-z0-9\-_=]+$/.test(frag)) return null;
+    try {
+      var raw = frag.replace(/-/g, '+').replace(/_/g, '/');
+      while (raw.length % 4) raw += '=';
+      var obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      if (obj && obj.repo && obj.token) return obj;
+    } catch (e) {}
+    return null;
+  }
+  function saveSetup() {
+    var tip = $('#setupTip');
+    var obj = parseCloudInput($('#setupInput').value);
+    if (!obj) {
+      if (tip) { tip.textContent = '没认出网址：要包含 #c= 后面那一整串。'; tip.className = 'cloudextra bad'; }
+      return;
+    }
+    if (!obj.secret) {
+      if (tip) {
+        tip.textContent = '这个网址没有密钥，打不开加密的云端数据。去电脑上重新扫最新的二维码。';
+        tip.className = 'cloudextra bad';
+      }
+      return;
+    }
+    try {
+      localStorage.setItem(CLOUD_KEY, JSON.stringify(obj));
+      localStorage.removeItem('ss_last_sync');
+      localStorage.removeItem('ss_profit_dirty');
+    } catch (e) {
+      if (tip) { tip.textContent = '浏览器不允许保存配置，换个浏览器试试。'; tip.className = 'cloudextra bad'; }
+      return;
+    }
+    rememberCloudConfig(obj);
+    if (tip) { tip.textContent = '已保存，正在连接…'; tip.className = 'cloudextra ok'; }
+    location.reload();
+  }
+  function pasteSetup() {
+    var tip = $('#setupTip');
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      if (tip) tip.textContent = '这个浏览器不支持读剪贴板，请长按输入框手动粘贴。';
+      return;
+    }
+    navigator.clipboard.readText().then(function (t) {
+      if ($('#setupInput')) $('#setupInput').value = t;
+      if (tip) { tip.textContent = '已粘贴，点「连接」。'; tip.className = 'cloudextra'; }
+    }).catch(function () {
+      if (tip) tip.textContent = '读不到剪贴板，请长按输入框手动粘贴。';
+    });
   }
 
   /* ---------------- 云同步状态 ---------------- */
@@ -6427,7 +6587,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   function topLayerOpen() {
     return !$('#ask').hidden || !$('#mmDlg').hidden || !$('#verDlg').hidden ||
-           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden ||
+           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden || !$('#setupDlg').hidden ||
            !$('#lightbox').hidden || !$('#guide').hidden || !$('#modal').hidden;
   }
   function pushLayer() {
@@ -6449,6 +6609,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (!$('#ruleDlg').hidden) { closeRule(); return true; }
     if (!$('#sellDlg').hidden) { closeSell(); return true; }
     if (!$('#cloudDlg').hidden) { closeCloud(); return true; }
+    if (!$('#setupDlg').hidden) { closeSetup(); return true; }
     if (!$('#qrDlg').hidden) { closeQr(); return true; }
     if (!$('#dsDlg').hidden) { closeDataSource(); return true; }
     if (!$('#shareDlg').hidden) { closeShare(); return true; }
@@ -7902,6 +8063,13 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if ($('#dsSave')) $('#dsSave').addEventListener('click', dsSave);
       if ($('#dsOff')) $('#dsOff').addEventListener('click', dsOff);
     }
+    if ($('#setupDlg')) {
+      $('#setupDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-setup-close]')) { closeSetup(); return; }
+        if (e.target.closest('#setupSave')) { saveSetup(); return; }
+        if (e.target.closest('#setupPaste')) { pasteSetup(); return; }
+      });
+    }
     if ($('#cloudDlg')) {
       $('#cloudDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-cloud-close]')) { closeCloud(); return; }
@@ -8522,12 +8690,16 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     applyViewChrome();
     render();
     setSaveState(storageOk ? '数据已就绪' : '未保存', !storageOk);
-    // 只有第一次（用内置种子数据）才写一次；云端模式不要推种子数据（会盖掉云端）
-    if (storageOk && (rebFilled || sellFilled || (usedSeed && !cloudOn()))) saveNow();
+    // 只有第一次（用内置种子数据）才写一次；云端模式/public 页面不要推种子数据
+    var _localHost = location.protocol === 'file:' ||
+      location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+    if (storageOk && (rebFilled || sellFilled || (usedSeed && !cloudOn() && _localHost))) saveNow();
     PERF.boot = Date.now() - t0;
     renderMeta();
     checkBackupReminder();
-    if (!guideSeen()) openGuide();
+    var needSetup = !cloudOn() && !HASH_CONF && !state.records.length;
+    if (needSetup) openSetup();
+    else if (!guideSeen()) openGuide();
     setSyncState('busy', '连接中');
     syncPull(true);
     // 把老数据里内嵌的截图搬到本地图库（放后台，不挡启动）
