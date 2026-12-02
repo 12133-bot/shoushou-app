@@ -2844,6 +2844,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   var API_TOKEN = '';
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
+  // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
+  var ENC_CONFIG = {"v":1,"iv":"lZJ5BtulSJE1ZyoY","ct":"LTt//GNp033o65kiLoCb8MmAlWujDiVcPoVR5FPcEKIY88aBuDMELEKZLMoT+dhZ7HBjOEjquPqjinik+s+HHLIzA0Z6Us+6QnCA51nLuJTmZKjXaww0PGkG6sAGa1TtlSNL9pI3Ukd1h4YfmT7lFtUyqWqBIS7cdjgVUjK2RormkIdcjAVk6yjTflyhXtcv5U3BH/kjsFOr4sqEPuP1cncm59r/Ih36Tjb5obkdOpBV1aoACctlNwvGIlreNlwxP0wFzbGCXMlV3VqFWSm0C+sKjxyCb9KpaAymu2kofixdVBMy42a4BJRPYfO4o67An4RrdL+84iD4"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -2961,12 +2963,20 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
   function refreshRemoteConfig() {
     var key = getSyncKey();
-    if (!key || !window.crypto || !crypto.subtle || !window.fetch ||
-        !window.TextEncoder || !window.TextDecoder) return Promise.resolve(null);
-    return fetch('/config.enc?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      if (!r || !r.ok) return null;
-      return r.json();
-    }).then(function (env) {
+    if (!key || !window.crypto || !crypto.subtle || !window.TextEncoder ||
+        !window.TextDecoder) return Promise.resolve(null);
+    var envPromise;
+    var embedded = (typeof ENC_CONFIG !== 'undefined' && ENC_CONFIG) ? ENC_CONFIG : null;
+    if (embedded && embedded.v === 1 && embedded.iv && embedded.ct) {
+      envPromise = Promise.resolve(embedded);
+    } else if (window.fetch) {
+      envPromise = fetch('/config.enc?ts=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return (r && r.ok) ? r.json() : null; })
+        .catch(function () { return null; });
+    } else {
+      return Promise.resolve(null);
+    }
+    return envPromise.then(function (env) {
       if (!env || env.v !== 1 || !env.iv || !env.ct) return null;
       var enc = new TextEncoder().encode(key);
       return crypto.subtle.digest('SHA-256', enc).then(function (rawKey) {
