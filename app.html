@@ -2845,7 +2845,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"lZJ5BtulSJE1ZyoY","ct":"LTt//GNp033o65kiLoCb8MmAlWujDiVcPoVR5FPcEKIY88aBuDMELEKZLMoT+dhZ7HBjOEjquPqjinik+s+HHLIzA0Z6Us+6QnCA51nLuJTmZKjXaww0PGkG6sAGa1TtlSNL9pI3Ukd1h4YfmT7lFtUyqWqBIS7cdjgVUjK2RormkIdcjAVk6yjTflyhXtcv5U3BH/kjsFOr4sqEPuP1cncm59r/Ih36Tjb5obkdOpBV1aoACctlNwvGIlreNlwxP0wFzbGCXMlV3VqFWSm0C+sKjxyCb9KpaAymu2kofixdVBMy42a4BJRPYfO4o67An4RrdL+84iD4"};
+  var ENC_CONFIG = {"v":1,"iv":"6VsJ8BC/MXqC7ynz","ct":"nIcbmFlp43SbqTN1I+fj+zHIOfuUI8K+7GvM6Kg7fJF+uwUGbiuWaN35ZvJaeATvFac4vis50hQiwksRzgmsU2B8TnyZXNdz81QnR1yGyN+myXi/Dy+teAWPzRX56E723Ppxt66tFibbD6H143SKbKjRpJUZZeZg/ecnH1tW3hMF/ZwSy8ix1TpozFPdHMgxRtYOurlt1ifR2SWp/qtflwLnk7cMtmuVjgWBo/V3YhZz3zbgIHlYMtVBf7E8MKA6Z6myFzH0ypAYgcdKOezkA/4tGqXxns5QtYq7sHAhBb6mhXB/hUEZTefZVFwK2RtajjN+0liAe4nl"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -2865,21 +2865,21 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   /* 自动更新配对：网址带 #pair=<配对码> 时先存下来，再去公开页面取加密配置 */
-  var SYNC_KEY_STORE = 'ss_profit_sync_key';
+  var PAIR_KEY_STORE = 'ss_profit_pair_key';
   var HASH_PAIR = (function () {
     try {
       var m = /[#&]pair=([A-Za-z0-9\-_=]+)/.exec(location.hash || '');
       if (!m) return '';
-      try { localStorage.setItem(SYNC_KEY_STORE, m[1]); } catch (e) {}
+      try { localStorage.setItem(PAIR_KEY_STORE, m[1]); } catch (e) {}
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
       return m[1];
     } catch (e) { return ''; }
   })();
-  function getSyncKey() {
-    try { return (localStorage.getItem(SYNC_KEY_STORE) || '').trim(); } catch (e) { return ''; }
+  function getPairKey() {
+    try { return (localStorage.getItem(PAIR_KEY_STORE) || '').trim(); } catch (e) { return ''; }
   }
-  function setSyncKey(key) {
-    try { localStorage.setItem(SYNC_KEY_STORE, String(key || '').trim()); } catch (e) {}
+  function setPairKey(key) {
+    try { localStorage.setItem(PAIR_KEY_STORE, String(key || '').trim()); } catch (e) {}
   }
 
   var CLOUD = (function () {
@@ -2962,7 +2962,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     return changed;
   }
   function refreshRemoteConfig() {
-    var key = getSyncKey();
+    var key = getPairKey();
     if (!key || !window.crypto || !crypto.subtle || !window.TextEncoder ||
         !window.TextDecoder) return Promise.resolve(null);
     var envPromise;
@@ -2994,7 +2994,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).catch(function () { return null; });
   }
   function refreshConfigInBackground() {
-    if (!CLOUD || !getSyncKey()) return;
+    if (!CLOUD || !getPairKey()) return;
     refreshRemoteConfig().then(function (cfg) {
       if (!cfg) return;
       try { toast('云端配置已更新'); } catch (e) {}
@@ -3122,17 +3122,19 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (!j || !j.content) return true;      // 云端还没有文件，可以直接推
         try {
           var txt = b64dec(j.content);
-          var obj = JSON.parse(txt);
-          var remoteRev = obj.rev || 0;
-          if (remoteRev > (CLOUD_REV || 0)) {
-            // 云端比本地新 → 拿密文再解一次，确认
-            return cloudDecryptText(txt).then(function (plain) {
-              var p2 = JSON.parse(plain);
-              if ((p2.rev || 0) > (CLOUD_REV || 0)) return false;
-              return true;
+          return cloudDecryptText(txt).then(function (plain) {
+            var p2 = JSON.parse(plain);
+            // 云端有、本机没有的记录：说明本机是旧数据，绝不能用它覆盖云端
+            var localIds = {};
+            (state.records || []).forEach(function (r) { if (r && r.id) localIds[String(r.id)] = 1; });
+            var missing = 0;
+            (p2.records || []).forEach(function (r) {
+              if (r && r.id && !localIds[String(r.id)]) missing++;
             });
-          }
-          return true;
+            if (missing > 0) return false;
+            if ((p2.rev || 0) > (CLOUD_REV || 0)) return false;
+            return true;
+          }).catch(function () { return true; });
         } catch (e) { return true; }   // 解析不了就别拦
       })
       .catch(function () { return true; });
@@ -6367,15 +6369,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var tip = $('#setupTip');
     var raw = $('#setupInput') ? $('#setupInput').value : '';
     var pairKey = parsePairText(raw);
-    if (pairKey) setSyncKey(pairKey);
+    if (pairKey) setPairKey(pairKey);
     var obj = parseCloudInput(raw);
     if (!obj) {
       if (pairKey) {
         refreshRemoteConfig().then(function () {
           if (cloudOn()) {
-            closeSetup();
-            try { toast('配对成功，正在同步…'); } catch (e) {}
-            syncPull(true);
+            try {
+              localStorage.removeItem('ss_profit_dirty');
+              localStorage.removeItem('ss_last_sync');
+            } catch (e) {}
+            try { toast('配对成功，正在重载…'); } catch (e) {}
+            window.setTimeout(function () { location.reload(); }, 400);
           } else if (tip) {
             tip.textContent = '配对码已保存，但没取到配置；检查网络或电脑有没有重新发布。';
             tip.className = 'cloudextra bad';
@@ -6431,7 +6436,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     pushLayer();
     $('#pairDlg').hidden = false;
     if ($('#pairTip')) {
-      $('#pairTip').textContent = getSyncKey() ? '这台手机已经配对过，可以重新粘贴新配对码。' : '';
+      $('#pairTip').textContent = getPairKey() ? '这台手机已经配对过，可以重新粘贴新配对码。' : '';
       $('#pairTip').className = 'cloudextra';
     }
     window.setTimeout(function () {
@@ -6449,14 +6454,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (tip) { tip.textContent = '配对码不对：要包含 #pair= 后面那一串，或直接粘贴配对码。'; tip.className = 'cloudextra bad'; }
       return;
     }
-    setSyncKey(key);
+    setPairKey(key);
     closePair();
     if ($('#setupDlg') && !$('#setupDlg').hidden) closeSetup();
     try { toast('配对码已保存，正在获取最新配置…'); } catch (e) {}
     refreshRemoteConfig().then(function (cfg) {
       if (cloudOn()) {
-        try { toast('配对成功，以后换 token 不用重加图标'); } catch (e) {}
-        syncPull(true);
+        try {
+          localStorage.removeItem('ss_profit_dirty');
+          localStorage.removeItem('ss_last_sync');
+        } catch (e) {}
+        try { toast('配对成功，以后换 token 不用重加图标…'); } catch (e) {}
+        window.setTimeout(function () { location.reload(); }, 400);
       } else {
         try { toast('配对码已保存，但没取到配置；检查网络或电脑有没有重新发布'); } catch (e) {}
       }
@@ -8933,7 +8942,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   // 有配对码时，先取一次加密配置再启动（换 token 后手机自动跟上，不用重加图标）
   function startApp() {
-    var key = getSyncKey();
+    var key = getPairKey();
     if (key && window.crypto && crypto.subtle && window.fetch) {
       try {
         refreshRemoteConfig().then(function () { boot(); }).catch(function () { boot(); });
