@@ -2847,7 +2847,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"w+TVgdyGJ+JQJNZD","ct":"UacPewL/RBz8t/lE3/goLY8QAS6xyT7r+ExLNIcvVObt5DUFGwgrr5qdgTTLetUiAs/P0XPMp9230tSUyPIHHsV0r2R+qjgQe3eNNd97q/leKdMj5C+BFhK9VwK9RL+1Ggh4jUaQmpbCFTrbeBmYJ3HKt+ryiYEwBi0V8FgCIAevu0jEKIiU8JAUqjitdCFXIF+sNUf+g/h/YuJxSCMjK8rckoKiJoT5mh0N68b+F7igWPHq1iJzOxcKSM85W6h9Nl316UmxRJfy6CvueANH9lr+y4w7rKhrY5JuScAuX7BFGqhagbLoV/kL2aGj3JtuIXPTj13FPQSy"};
+  var ENC_CONFIG = {"v":1,"iv":"cIkx6aVNmO4Ma09P","ct":"mrg95qkwAEFaHUYNy/Yu0W90fUXBkyb0cCe9TEMsnEEoA5CnGwIRBFdLZvyThyjYhYMgf0ArGuZIdBSA8rcIAc3epzEdK+p98ofz1i12kOGCAdKjeLbhNPc51nrRcyFKCLuqZbCv2OGCXX59236ueZB992wJGCZ4mkU/9I8CgFe5e6p7sNq0kGzhMPk32+SZTXU/hWFkfvlEMGkVKKTxAkKlReBozj5j+859eG0bVx1QH1Ccrs0gyqg95qvp93hzko/cfey5pbq1YkkKSoix0G6sqWRH51ReXJ0g2gID99gIXF5IsYtE5QtD7MhteOwnf2Cg2gs3mtWF"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3873,7 +3873,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   // force=true：用户明确选了「拉取最新」，才允许覆盖本机未推送的改动
   function syncPull(silent, force) {
     if (!API_BASE || syncing) return Promise.resolve(false);
-    if (state.editing || !$('#modal').hidden || !$('#ask').hidden || !$('#mmDlg').hidden) {
+    if (state.editing || !$('#modal').hidden || !$('#ask').hidden || !$('#mmDlg').hidden ||
+        !$('#cloudDlg').hidden || !$('#setupDlg').hidden || !$('#pairDlg').hidden || !$('#qrDlg').hidden) {
       return Promise.resolve(false);
     }
     syncing = true;
@@ -3887,8 +3888,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         return false;
       }
       if (!srv) { setSyncState('local', cloudOn() ? '云端无数据' : '仅本机'); return false; }
-      if (!srv.records || !srv.records.length) {
-        // 云端为空：不要拿空数据覆盖，先提示
+      if ((!srv.records || !srv.records.length) && !srv.savedAt) {
+        // 真的没数据（不是用户把记录全删了）：不要拿空数据覆盖，先提示
         if (cloudOn()) {
           setSyncState('local', '云端无数据');
           showCloudTip('云端还没有数据。<br>' +
