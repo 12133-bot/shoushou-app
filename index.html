@@ -2486,6 +2486,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li><b>装到手机桌面</b>：手机浏览器菜单里选「添加到主屏幕」，
                 以后像 App 一样打开；https 下会缓存页面壳，断网也能打开看上次的数据。
                 如果桌面图标打开是空的，会出现「连接云端账本」，把完整手机网址粘贴进去一次即可</li>
+            <li><b>网页会自动更新</b>：发布新版本后，重新打开或切回页面会自动检查；
+                正在编辑时会提示「新版本已就绪」，下次打开生效，不用删图标重新添加。
+                只有换 token（换钥匙）时旧网址才会失效，需要重新扫码一次</li>
             <li><b>同一个 Wi-Fi</b>：电脑上运行 <code>手机打开-启动服务.bat</code>，
                 手机开 <code>http://电脑IP:8080</code></li>
             <li><b>在外面 / 电脑没开</b>：手机打开带密钥的云端网址（见「手机扫码打开」），
@@ -8733,8 +8736,33 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var _pwaHost = location.hostname;
     if ('serviceWorker' in navigator &&
         (location.protocol === 'https:' || _pwaHost === 'localhost' || _pwaHost === '127.0.0.1')) {
+      var _checkSW = function (reg) {
+        try { reg.update().catch(function () {}); } catch (e) {}
+      };
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('/sw.js').catch(function () {});
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(function (reg) {
+          _checkSW(reg);
+          // 回到前台/网络恢复时再查一次，尽量不用手动刷新
+          document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') _checkSW(reg);
+          });
+          window.addEventListener('online', function () { _checkSW(reg); });
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state !== 'installed' || !navigator.serviceWorker.controller) return;
+              // 新版本装好了：没在编辑、没开弹窗时自动刷新一次
+              var busy = state.editing || document.querySelector('.modal:not([hidden])');
+              if (!busy && !window.__ssUpdateReloaded) {
+                window.__ssUpdateReloaded = true;
+                location.reload();
+              } else {
+                try { toast('新版本已就绪，重新打开页面即可生效'); } catch (e) {}
+              }
+            });
+          });
+        }).catch(function () {});
       });
     }
   } catch (e) {}
