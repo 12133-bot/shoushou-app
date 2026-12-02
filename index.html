@@ -2845,7 +2845,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"6VsJ8BC/MXqC7ynz","ct":"nIcbmFlp43SbqTN1I+fj+zHIOfuUI8K+7GvM6Kg7fJF+uwUGbiuWaN35ZvJaeATvFac4vis50hQiwksRzgmsU2B8TnyZXNdz81QnR1yGyN+myXi/Dy+teAWPzRX56E723Ppxt66tFibbD6H143SKbKjRpJUZZeZg/ecnH1tW3hMF/ZwSy8ix1TpozFPdHMgxRtYOurlt1ifR2SWp/qtflwLnk7cMtmuVjgWBo/V3YhZz3zbgIHlYMtVBf7E8MKA6Z6myFzH0ypAYgcdKOezkA/4tGqXxns5QtYq7sHAhBb6mhXB/hUEZTefZVFwK2RtajjN+0liAe4nl"};
+  var ENC_CONFIG = {"v":1,"iv":"dPizDJwBjLbvz09E","ct":"p3MA87eUIDoUtZMWXgSBBDkwWFNuhee2PiFysqXvh+BMqo2+mwKguCuapx1iAMTbWMaa5009NQ7LSjMs+y3K1q4Fkh2Shq5ZqkGAsVml6RjR9a1Vx8sMQ4fEvnwNX9GHa/v8Cs2j0pyZRRV8TvoR71sevUVgBCRjmjl1W8RCahybMlNNnQxRCDx++B+ZfoGdMBRQB+PfZMraAjUq0L3CM1ChwAatIS/F0RDsPuop/5eT2HWq7/vUOQ+BCQBcCvs8wZWJ4lh8wCzYIXjXe2vg5F94MXUAGQygG9nlCkWq/zBWnmWhBPPPy3cbZi6jTHQRA7i4QmV9IIvP"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -8144,6 +8144,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (grp) { toggleGroup(grp); return; }
       // 批量选择模式：点整行就是勾选
       if (state.selecting) {
+        // 点复选框本身交给 change 事件，避免 checkbox 原生切换和这里再切一次互相抵消
+        if (e.target.closest('.rowcheck')) return;
         var srow = e.target.closest('.lrow[data-id]');
         if (!srow) return;
         e.preventDefault();
@@ -8179,6 +8181,19 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           startEdit(cell);
         }
       }
+    });
+
+    // 复选框自己变化时只同步状态（不要和整行点击各切一次）
+    $('#tbody').addEventListener('change', function (e) {
+      var cb = e.target.closest('.rowcheck');
+      if (!cb || !state.selecting) return;
+      var row = cb.closest('.lrow[data-id]');
+      if (!row) return;
+      var id = row.getAttribute('data-id');
+      if (cb.checked) state.selected[id] = 1;
+      else delete state.selected[id];
+      row.classList.toggle('checked', !!cb.checked);
+      updateSelBar();
     });
 
     $('#q').addEventListener('input', function (e) {
