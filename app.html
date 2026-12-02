@@ -542,6 +542,7 @@ tr.grp.open .gname{color:var(--accent)}
   background:var(--card-2);border-radius:8px;padding:8px 10px;margin-bottom:10px;
   max-height:64px;overflow:auto;text-align:left;
 }
+.qrpairs{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2)}
 
 /* 数据源弹窗 */
 .dsbox{margin:8px 0 4px;padding:12px;border-radius:10px;background:var(--card-2);border:1px solid var(--line-2)}
@@ -1529,6 +1530,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           <button data-act="rule">回款规则…</button>
           <button data-act="cloud">云同步与提醒…</button>
           <button data-act="datasource" id="dsBtn">数据源：本机 / 云端…</button>
+          <button data-act="pair">自动更新配对…</button>
           <button data-act="qr">手机扫码打开…</button>
           <hr>
           <button data-act="exportCsv">导出表格（CSV）</button>
@@ -2056,6 +2058,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       <div class="qrtip">用手机相机 / 微信扫一扫<br>打开后数据自动同步，不用填任何东西</div>
       <div class="qrurl" id="phoneUrl"></div>
       <button type="button" class="btn sm" id="qrCopy">复制网址</button>
+      <div class="qrpairs" id="pairBox" hidden>
+        <div class="qrtip">已经添加过图标的手机：<br>在 App 里「更多 → 自动更新配对」粘贴下面配对码，只填一次</div>
+        <div class="qrurl" id="pairCode"></div>
+        <button type="button" class="btn sm" id="pairCopy">复制配对码</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2109,22 +2116,48 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       <div class="crow"><span class="ck">现在</span>
         <span class="cv">这台设备还没有云端配置，所以看不到数据</span></div>
       <p class="cloudextra">在电脑上打开「更多 → 手机扫码打开」，复制完整网址
-        （<b>#c=</b> 后面那一大串也要带上），粘贴到下面：</p>
+        （<b>#pair=</b> 或 <b>#c=</b> 后面那一大串也要带上），粘贴到下面：</p>
       <textarea id="setupInput" class="setupinput" rows="4"
-        placeholder="https://shoushou-app.pages.dev/#c=..."></textarea>
+        placeholder="https://shoushou-app.pages.dev/#pair=..."></textarea>
       <div class="cloudacts">
         <button type="button" class="btn sm" id="setupPaste">从剪贴板粘贴</button>
         <button type="button" class="btn sm primary" id="setupSave">连接</button>
       </div>
       <div class="cloudextra" id="setupTip"></div>
       <div class="cloudnote">
-        · 从电脑扫码打开一次，再把本页「添加到主屏幕」，桌面图标也会带着配置<br>
-        · 如果是从旧书签打开的，换成最新的手机网址再添加一次<br>
+        · 从电脑扫码打开一次，再把本页「添加到主屏幕」，以后换 token 也不用重加<br>
+        · 已经装过旧图标的：也可以只粘贴电脑上的「配对码」<br>
         · 粘贴后只保存在这台设备里，不会上传到任何地方
       </div>
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" data-setup-close="1">先不用</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pairDlg" hidden>
+  <div class="modal-mask" data-pair-close="1"></div>
+  <div class="modal-card clouddlg-card">
+    <div class="modal-head">
+      <h2>自动更新配对</h2>
+      <button type="button" class="icon" data-pair-close="1" title="关闭">✕</button>
+    </div>
+    <div class="cloudbody">
+      <p class="cloudextra">把电脑「更多 → 手机扫码打开」里的配对码粘贴到这里。
+        配对一次后，电脑换 token，这台手机也会自动更新，不用再删图标重加。</p>
+      <input id="pairInput" class="setupinput" placeholder="配对码">
+      <div class="cloudacts">
+        <button type="button" class="btn sm primary" id="pairSave">保存配对码</button>
+      </div>
+      <div class="cloudextra" id="pairTip"></div>
+      <div class="cloudnote">
+        · 配对码相当于这台手机的更新钥匙，不要发到群里<br>
+        · 以后换 token 后，打开页面/切回前台会自动拉最新配置
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-pair-close="1">先不用</button>
     </div>
   </div>
 </div>
@@ -2500,8 +2533,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li>出现冲突说明另一台设备也改过：可以选「拉取最新」或「用本机覆盖」，
                 <b>不会自动覆盖你的数据</b>；本机有没推上去的改动时也会先问你</li>
             <li>电脑页面开着也会自己更新：每 30 秒查一次服务端版本，手机改完不用切窗口/刷新</li>
-            <li class="hwarn">云端模式需要网址里带密钥（<code>#c=</code> 后面那一串），
-                换手机 / 清缓存后重新扫电脑上的二维码即可。</li>
+            <li class="hwarn">云端模式需要网址带配置（现在主二维码是 <code>#pair=</code> 配对模式，
+                不再把 token 放进网址）。换手机 / 清缓存后重新扫电脑上的二维码即可；
+                已经装过图标的手机，在「更多 → 自动更新配对」粘贴配对码一次，
+                以后换 token 会自动更新，不用重加图标。</li>
           </ul>
         </section>
 
@@ -2827,6 +2862,24 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     rememberCloudConfig(HASH_CONF);
   }
 
+  /* 自动更新配对：网址带 #pair=<配对码> 时先存下来，再去公开页面取加密配置 */
+  var SYNC_KEY_STORE = 'ss_profit_sync_key';
+  var HASH_PAIR = (function () {
+    try {
+      var m = /[#&]pair=([A-Za-z0-9\-_=]+)/.exec(location.hash || '');
+      if (!m) return '';
+      try { localStorage.setItem(SYNC_KEY_STORE, m[1]); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      return m[1];
+    } catch (e) { return ''; }
+  })();
+  function getSyncKey() {
+    try { return (localStorage.getItem(SYNC_KEY_STORE) || '').trim(); } catch (e) { return ''; }
+  }
+  function setSyncKey(key) {
+    try { localStorage.setItem(SYNC_KEY_STORE, String(key || '').trim()); } catch (e) {}
+  }
+
   var CLOUD = (function () {
     try {
       var c = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
@@ -2881,6 +2934,63 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   var CLOUD_SHA = '';
   var CLOUD_REV = 0;
   var CLOUD_SIZE = 0;
+
+  function b64ToBytes(s) {
+    var raw = atob(String(s || ''));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function applyRemoteConfig(cfg) {
+    if (!cfg || !cfg.repo || !cfg.token || !cfg.secret) return false;
+    var changed = !CLOUD ||
+      CLOUD.repo !== cfg.repo || CLOUD.token !== cfg.token ||
+      CLOUD.secret !== cfg.secret || (CLOUD.path || '') !== (cfg.path || '') ||
+      (CLOUD.branch || '') !== (cfg.branch || '');
+    CLOUD = {
+      repo: cfg.repo, path: cfg.path || 'data/data.json',
+      branch: cfg.branch || 'main', token: cfg.token, secret: cfg.secret
+    };
+    try { localStorage.setItem(CLOUD_KEY, JSON.stringify(CLOUD)); } catch (e) {}
+    if (changed) {
+      CLOUD_SHA = '';
+      CLOUD_REV = 0;
+      rememberCloudConfig(CLOUD);
+    }
+    return changed;
+  }
+  function refreshRemoteConfig() {
+    var key = getSyncKey();
+    if (!key || !window.crypto || !crypto.subtle || !window.fetch ||
+        !window.TextEncoder || !window.TextDecoder) return Promise.resolve(null);
+    return fetch('/config.enc?ts=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r || !r.ok) return null;
+      return r.json();
+    }).then(function (env) {
+      if (!env || env.v !== 1 || !env.iv || !env.ct) return null;
+      var enc = new TextEncoder().encode(key);
+      return crypto.subtle.digest('SHA-256', enc).then(function (rawKey) {
+        return crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['decrypt']);
+      }).then(function (k) {
+        return crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: b64ToBytes(env.iv) }, k, b64ToBytes(env.ct));
+      }).then(function (plain) {
+        return JSON.parse(new TextDecoder().decode(plain));
+      });
+    }).then(function (cfg) {
+      if (!cfg || !cfg.repo || !cfg.token || !cfg.secret) return null;
+      var changed = applyRemoteConfig(cfg);
+      return changed ? cfg : null;
+    }).catch(function () { return null; });
+  }
+  function refreshConfigInBackground() {
+    if (!CLOUD || !getSyncKey()) return;
+    refreshRemoteConfig().then(function (cfg) {
+      if (!cfg) return;
+      try { toast('云端配置已更新'); } catch (e) {}
+      syncPull(true);
+    }).catch(function () {});
+  }
 
   function cloudOn() { return !!CLOUD; }
   function b64enc(str) {
@@ -6245,9 +6355,25 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
   function saveSetup() {
     var tip = $('#setupTip');
-    var obj = parseCloudInput($('#setupInput').value);
+    var raw = $('#setupInput') ? $('#setupInput').value : '';
+    var pairKey = parsePairText(raw);
+    if (pairKey) setSyncKey(pairKey);
+    var obj = parseCloudInput(raw);
     if (!obj) {
-      if (tip) { tip.textContent = '没认出网址：要包含 #c= 后面那一整串。'; tip.className = 'cloudextra bad'; }
+      if (pairKey) {
+        refreshRemoteConfig().then(function () {
+          if (cloudOn()) {
+            closeSetup();
+            try { toast('配对成功，正在同步…'); } catch (e) {}
+            syncPull(true);
+          } else if (tip) {
+            tip.textContent = '配对码已保存，但没取到配置；检查网络或电脑有没有重新发布。';
+            tip.className = 'cloudextra bad';
+          }
+        }).catch(function () {});
+        return;
+      }
+      if (tip) { tip.textContent = '没认出：要包含 #pair= / #c= 后面那一整串，或直接粘贴配对码。'; tip.className = 'cloudextra bad'; }
       return;
     }
     if (!obj.secret) {
@@ -6281,6 +6407,56 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).catch(function () {
       if (tip) tip.textContent = '读不到剪贴板，请长按输入框手动粘贴。';
     });
+  }
+
+  /* ---------------- 自动更新配对 ---------------- */
+  function parsePairText(text) {
+    var s = String(text || '').trim();
+    var m = /[#&]pair=([A-Za-z0-9\-_=]+)/.exec(s);
+    var key = m ? m[1] : s;
+    return /^[A-Za-z0-9\-_=]{8,128}$/.test(key) ? key : '';
+  }
+  function openPair() {
+    if (!$('#pairDlg')) return;
+    pushLayer();
+    $('#pairDlg').hidden = false;
+    if ($('#pairTip')) {
+      $('#pairTip').textContent = getSyncKey() ? '这台手机已经配对过，可以重新粘贴新配对码。' : '';
+      $('#pairTip').className = 'cloudextra';
+    }
+    window.setTimeout(function () {
+      try { if ($('#pairInput')) $('#pairInput').focus({ preventScroll: true }); } catch (e) {}
+    }, 40);
+  }
+  function closePair() {
+    dropLayer();
+    if ($('#pairDlg')) $('#pairDlg').hidden = true;
+  }
+  function savePair() {
+    var tip = $('#pairTip');
+    var key = parsePairText($('#pairInput') ? $('#pairInput').value : '');
+    if (!key) {
+      if (tip) { tip.textContent = '配对码不对：要包含 #pair= 后面那一串，或直接粘贴配对码。'; tip.className = 'cloudextra bad'; }
+      return;
+    }
+    setSyncKey(key);
+    closePair();
+    if ($('#setupDlg') && !$('#setupDlg').hidden) closeSetup();
+    try { toast('配对码已保存，正在获取最新配置…'); } catch (e) {}
+    refreshRemoteConfig().then(function (cfg) {
+      if (cloudOn()) {
+        try { toast('配对成功，以后换 token 不用重加图标'); } catch (e) {}
+        syncPull(true);
+      } else {
+        try { toast('配对码已保存，但没取到配置；检查网络或电脑有没有重新发布'); } catch (e) {}
+      }
+    }).catch(function () {});
+  }
+  function copyPairCode() {
+    var el = $('#pairCode');
+    if (!el) return;
+    var ok = copyToClip(el.textContent);
+    try { toast(ok ? '配对码已复制' : '手动选中复制'); } catch (e) {}
   }
 
   /* ---------------- 云同步状态 ---------------- */
@@ -6599,7 +6775,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   function topLayerOpen() {
     return !$('#ask').hidden || !$('#mmDlg').hidden || !$('#verDlg').hidden ||
-           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden || !$('#setupDlg').hidden ||
+           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden || !$('#setupDlg').hidden || !$('#pairDlg').hidden ||
            !$('#lightbox').hidden || !$('#guide').hidden || !$('#modal').hidden;
   }
   function pushLayer() {
@@ -6622,6 +6798,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (!$('#sellDlg').hidden) { closeSell(); return true; }
     if (!$('#cloudDlg').hidden) { closeCloud(); return true; }
     if (!$('#setupDlg').hidden) { closeSetup(); return true; }
+    if (!$('#pairDlg').hidden) { closePair(); return true; }
     if (!$('#qrDlg').hidden) { closeQr(); return true; }
     if (!$('#dsDlg').hidden) { closeDataSource(); return true; }
     if (!$('#shareDlg').hidden) { closeShare(); return true; }
@@ -7930,6 +8107,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   /* ---------------- 事件 ---------------- */
   function bind() {
+    // 切回前台 / 恢复网络时，顺便取一次最新加密配置（换 token 后不用重开）
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') refreshConfigInBackground();
+    });
+    window.addEventListener('online', refreshConfigInBackground);
     $('#tbody').addEventListener('click', function (e) {
       if (e.target.closest('[data-clear-filter]')) {
         state.filter = { q: '', platform: '', model: '', status: '', range: '', from: '', to: '' };
@@ -8066,6 +8248,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (e.target.closest('[data-qr-close]')) { closeQr(); return; }
       });
       if ($('#qrCopy')) $('#qrCopy').addEventListener('click', copyPhoneUrl);
+      if ($('#pairCopy')) $('#pairCopy').addEventListener('click', copyPairCode);
+      if ($('#pairBox')) {
+        var _pc = $('#pairCode') ? $('#pairCode').textContent.trim() : '';
+        $('#pairBox').hidden = !_pc;
+      }
     }
     if ($('#dsDlg')) {
       $('#dsDlg').addEventListener('click', function (e) {
@@ -8080,6 +8267,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (e.target.closest('[data-setup-close]')) { closeSetup(); return; }
         if (e.target.closest('#setupSave')) { saveSetup(); return; }
         if (e.target.closest('#setupPaste')) { pasteSetup(); return; }
+      });
+    }
+    if ($('#pairDlg')) {
+      $('#pairDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-pair-close]')) { closePair(); return; }
+        if (e.target.closest('#pairSave')) { savePair(); return; }
       });
     }
     if ($('#cloudDlg')) {
@@ -8449,6 +8642,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       else if (act === 'rule') openRule();
       else if (act === 'cloud') openCloud();
       else if (act === 'datasource') openDataSource();
+      else if (act === 'pair') openPair();
       else if (act === 'qr') openQr();
       else if (act === 'models') setView('models');
       else if (act === 'exportCsv') exportCsv();
@@ -8617,6 +8811,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (!$('#ruleDlg').hidden) { closeRule(); return; }
         if (!$('#sellDlg').hidden) { closeSell(); return; }
         if (!$('#cloudDlg').hidden) { closeCloud(); return; }
+        if (!$('#setupDlg').hidden) { closeSetup(); return; }
+        if (!$('#pairDlg').hidden) { closePair(); return; }
         if (!$('#qrDlg').hidden) { closeQr(); return; }
         if (!$('#dsDlg').hidden) { closeDataSource(); return; }
         if (!$('#shareDlg').hidden) { closeShare(); return; }
@@ -8725,10 +8921,22 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).catch(function () {});
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
+  // 有配对码时，先取一次加密配置再启动（换 token 后手机自动跟上，不用重加图标）
+  function startApp() {
+    var key = getSyncKey();
+    if (key && window.crypto && crypto.subtle && window.fetch) {
+      try {
+        refreshRemoteConfig().then(function () { boot(); }).catch(function () { boot(); });
+        return;
+      } catch (e) {}
+    }
     boot();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startApp);
+  } else {
+    startApp();
   }
 
   // PWA：https 或本机 localhost 才注册（局域网 http / file:// 不支持 Service Worker）
