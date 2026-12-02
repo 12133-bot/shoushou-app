@@ -2849,7 +2849,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"4z/ima/pE5xPGgef","ct":"JTSNibKHW7WT8pZDL6M4Gdra3oX0JnuLyRrxog5LOjtAeJdH5IHuql7HUuTbxpJB2BPxGuujz1NzF+IbCZY/EIbqEuwH7bykrpqXNpin6kWw2HqvXMCZhFXlbk5twPEzaR1qpeCZYsAsRzdSlnD0vU94ZqdO+QrkqP3NnOFWbocHVTA4dCetoxkjSNDpC+4VkRTEjSlg7OorUu1UvVPzfgM8v6Gdk1V/wyYde/ogs27l3WbgsmqVEgztynSlmbRTW+cs6YbAhWfdS9J86o91R8hLsQ4/B9LpL0cUKzmYRL8Fmbj7Isq6EEg4FTaUzoiRJ0XcjmIFZ0X7"};
+  var ENC_CONFIG = {"v":1,"iv":"MY89rZ0WiDa5isYi","ct":"hu0rCzsjgHirx7k30o5cc2kd0rTEAZe+5MwnjjkduTjSnQNKCn6Bb1SsieHsiAyWod7VVORjepIb35TGcVXtFYu5OYRm2gNxYUz7LtXbR4eEDkfWwVuLWDyhogKVvqsEipU0ds8XPzCumoFTtrU0aiY8L7EbDuWKMTCt3nQFVKSSL4LerjgxaGutFGzo0yS4jCcDJTBreidqCDKwivSfDAxMwRNLV1CR9Iy74zjKUyjolM2fwK1eHMBV0SwOUYZAzE3kd6BX2mANVXDwBMVpEiiQSCCgDOMmyS5bxXOpsi99oiB0THX5GSXyeI1B0kBYv28iNn2Ihftj"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3406,6 +3406,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         recs.forEach(function (r) { profit += Number(r.profit) || 0; });
         rows.push(cloudKV('状态', '已连接，数据正常', 'ok'));
         rows.push(cloudKV('云端数据', esc(recs.length + ' 条 · 利润 ¥' + fmtMoney(round(profit, 3)))));
+        rows.push(cloudKV('本机 / 云端', esc('本机 ' + state.records.length + ' 条 · 云端 rev ' + (obj.rev || 0))));
         rows.push(cloudKV('云版本', esc('rev ' + (obj.rev || 0) +
           (CLOUD_SIZE ? ' · ' + cloudSizeText(CLOUD_SIZE) : ''))));
       }
@@ -3824,8 +3825,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if ($('#conflictText')) {
         var n = (info && info.count != null) ? info.count : '?';
         if (info && info.localDirty) {
-          $('#conflictText').innerHTML = '<b>本机有改动还没同步，云端也有更新</b>（' + n +
-            ' 条）。<br>「拉取最新」会丢掉本机改动；「用本机覆盖」会把本机改动推上去。';
+          var lc = (info.localCount != null) ? info.localCount : state.records.length;
+          $('#conflictText').innerHTML = '<b>本机有改动还没同步，云端也有更新</b>（本机 ' + lc +
+            ' 条 / 云端 ' + n + ' 条）。<br>「拉取最新」会丢掉本机改动；「用本机覆盖」会把本机改动推上去。';
         } else {
           $('#conflictText').innerHTML = '<b>服务器上有更新的数据</b>（' + n +
             ' 条），可能是另一台设备改的。';
@@ -3917,7 +3919,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       }
       // 本机有没推上去的改动：先别拿云端覆盖，交给用户选
       if (needPush && !force) {
-        handleConflict({ count: srv.records.length, localDirty: true });
+        handleConflict({ count: srv.records.length, localCount: state.records.length, localDirty: true });
         return false;
       }
       applyServerData(srv);
@@ -6527,6 +6529,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           var lastText = last.at ? (last.at + ' · ' + (last.msg || ''))
             : (st.lastPush ? ('上次 ' + st.lastPush) : '还没同步过');
           rows.push(cloudKV('最近同步', esc(lastText), last.ok === false ? 'bad' : ''));
+          rows.push(cloudKV('本机 / 云端',
+            esc('本机 ' + state.records.length + ' 条 · 云端 rev ' + (j.rev || st.rev || 0))));
+          rows.push(cloudKV('最后拉取 / 推送',
+            esc((st.lastPull || '—') + ' / ' + (st.lastPush || '—'))));
           var chk = j.check || {};
           var chkText = '还没巡检', chkCls = '';
           if (chk.checkedAt) {
