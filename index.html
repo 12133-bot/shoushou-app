@@ -2525,7 +2525,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li><b>同一个 Wi-Fi</b>：电脑上运行 <code>手机打开-启动服务.bat</code>，
                 手机开 <code>http://电脑IP:8080</code></li>
             <li><b>在外面 / 电脑没开</b>：手机打开带密钥的云端网址（见「手机扫码打开」），
-                直接读写 GitHub 上的加密数据；电脑下次开机 60 秒内自动拉下来</li>
+                直接读写 GitHub 上的加密数据；电脑下次开机 20 秒内自动拉下来</li>
             <li>顶栏状态点：
                 <b>● 已同步</b>（绿，数据一致）/
                 <b>● 仅本机</b>（黄，连不上）/
@@ -2845,7 +2845,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"dPizDJwBjLbvz09E","ct":"p3MA87eUIDoUtZMWXgSBBDkwWFNuhee2PiFysqXvh+BMqo2+mwKguCuapx1iAMTbWMaa5009NQ7LSjMs+y3K1q4Fkh2Shq5ZqkGAsVml6RjR9a1Vx8sMQ4fEvnwNX9GHa/v8Cs2j0pyZRRV8TvoR71sevUVgBCRjmjl1W8RCahybMlNNnQxRCDx++B+ZfoGdMBRQB+PfZMraAjUq0L3CM1ChwAatIS/F0RDsPuop/5eT2HWq7/vUOQ+BCQBcCvs8wZWJ4lh8wCzYIXjXe2vg5F94MXUAGQygG9nlCkWq/zBWnmWhBPPPy3cbZi6jTHQRA7i4QmV9IIvP"};
+  var ENC_CONFIG = {"v":1,"iv":"YY4e4GsFY9DkleE6","ct":"Zs7ACJ/b63U6Xy+8vU/vlm4Mr5LxTokQ97nM1OkYUKm1m6Q75JOzGx3lTSstcay3qf+1HRDSYCxvvcx2UOlZySpwLhsNMJT2g9Z4WN6oLkl4uH6wINj0L3KpHSFxupG2kfq4G4LfmMTt0DZsbv9Fc1mcBEZUUPeYF8+bAmTutT9Ao8UTD6rOzugDUBKs+3ZPCS0tN+JgtZRF8e2RtgI3wAYi52seSMmqujT+mMifWDKYHnF2c8cTmXelAHGAOrbvP9G7sT4ry1JlSDm31UPoEzc8N8y/+fS7Nla4fxiVPDc1vrYuvxZJwxhh5W8swdHL5O2phaghqq82"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3124,14 +3124,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           var txt = b64dec(j.content);
           return cloudDecryptText(txt).then(function (plain) {
             var p2 = JSON.parse(plain);
-            // 云端有、本机没有的记录：说明本机是旧数据，绝不能用它覆盖云端
-            var localIds = {};
-            (state.records || []).forEach(function (r) { if (r && r.id) localIds[String(r.id)] = 1; });
-            var missing = 0;
-            (p2.records || []).forEach(function (r) {
-              if (r && r.id && !localIds[String(r.id)]) missing++;
-            });
-            if (missing > 0) return false;
+            // 只按版本判断新旧；本机故意删掉的记录，允许正常推上去
             if ((p2.rev || 0) > (CLOUD_REV || 0)) return false;
             return true;
           }).catch(function () { return true; });
@@ -3433,7 +3426,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         '</div>';
       body.innerHTML = rows.join('') + acts +
         '<div class="cloudnote">手机和电脑共用这一份云端数据：<br>' +
-        '· 每次保存自动加密上传；电脑每 60 秒检查并自动拉取<br>' +
+        '· 每次保存自动加密上传；电脑每 20 秒检查并自动拉取<br>' +
         '· 截图也加密存在同一个私有仓库里，任意设备都能看<br>' +
         '· 改坏了可以点「云端历史」，恢复到任意一次同步</div>';
     }).catch(function (e) {
