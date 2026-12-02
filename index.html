@@ -94,6 +94,7 @@ h1{margin:0;font-size:19px;font-weight:650;letter-spacing:.2px;line-height:1.2}
   font-size:12.5px;font-weight:600;white-space:nowrap;
 }
 .lrow.sel-mode{padding-left:46px;position:relative}
+body.selecting .lhead,body.selecting .lfoot{padding-left:46px}
 .lrow.sel-mode .rowcheck{
   position:absolute;left:13px;top:50%;transform:translateY(-50%);
   width:18px;height:18px;margin:0;padding:0;
@@ -1105,6 +1106,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .syncstate span{display:inline;font-size:10.5px;opacity:.9}
   .syncstate{order:2;margin-left:auto;font-size:10.5px;max-width:96px;overflow:hidden;white-space:nowrap}
   .lrow.sel-mode{padding-left:44px}
+  body.selecting .lfoot{padding-left:44px}
   .lrow.sel-mode .rowcheck{top:12px;transform:none;left:13px}
   .selbar{
     left:10px;right:10px;transform:none;bottom:10px;
@@ -2845,7 +2847,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"YY4e4GsFY9DkleE6","ct":"Zs7ACJ/b63U6Xy+8vU/vlm4Mr5LxTokQ97nM1OkYUKm1m6Q75JOzGx3lTSstcay3qf+1HRDSYCxvvcx2UOlZySpwLhsNMJT2g9Z4WN6oLkl4uH6wINj0L3KpHSFxupG2kfq4G4LfmMTt0DZsbv9Fc1mcBEZUUPeYF8+bAmTutT9Ao8UTD6rOzugDUBKs+3ZPCS0tN+JgtZRF8e2RtgI3wAYi52seSMmqujT+mMifWDKYHnF2c8cTmXelAHGAOrbvP9G7sT4ry1JlSDm31UPoEzc8N8y/+fS7Nla4fxiVPDc1vrYuvxZJwxhh5W8swdHL5O2phaghqq82"};
+  var ENC_CONFIG = {"v":1,"iv":"xwAktfIwkNB6POzx","ct":"6BuseOrO0t45I5dT4agnt6qQ89My0smitPrKiIRegqA9GiE8xjFYC/TTEi3ubUs3W863Vr5gYQrJVn8Lc0HFlSwPOvDq/pyGZrwfPt+cqsljhQVry5czex1YIobt5Ybky0oKPlFZ9jbopthzZ1FFuVKy+Jxf4LJFUK/WMCNEX2DplvYaFD7JzdMbLTiUGiOXC6oMmyNLK0sxUq9FaU7lKVPz4pVXF32lVWA11N+HOb9t2tsgywuoiUOUCtNpt07FnkdF7oVIduiqmzIrFCpcPBpcSCua3azU/13f8mxIF/1XgZn6FafQLPNXpHIMyHHxz4dw+t+L4XqG"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3944,6 +3946,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       });
   }
   window.setInterval(pingServer, 30000);
+  // 手机云端模式：页面一直开着时，每 60 秒也拉一次，电脑删改能自动跟上
+  window.setInterval(function () {
+    if (cloudOn() && !document.hidden && !state.editing) syncPull(true);
+  }, 60000);
 
   var SHOT_DB = 'ss_shots_v1', SHOT_STORE = 'shots';
   var idbP = null;
