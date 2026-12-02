@@ -2712,6 +2712,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     group: 'model',
     open: {},
     lastDeleted: null,
+    deletedIds: [],
     modelBook: [],
     selecting: false,
     selected: {},
@@ -2809,7 +2810,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
         version: 1, savedAt: new Date().toISOString(),
-        records: state.records, models: state.modelBook, settings: state.settings
+        records: state.records, models: state.modelBook, settings: state.settings,
+        deletedIds: state.deletedIds
       }));
       try { localStorage.setItem(MODELS_KEY, JSON.stringify(state.modelBook)); } catch (e2) {}
     } catch (e) {
@@ -2847,7 +2849,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"cIkx6aVNmO4Ma09P","ct":"mrg95qkwAEFaHUYNy/Yu0W90fUXBkyb0cCe9TEMsnEEoA5CnGwIRBFdLZvyThyjYhYMgf0ArGuZIdBSA8rcIAc3epzEdK+p98ofz1i12kOGCAdKjeLbhNPc51nrRcyFKCLuqZbCv2OGCXX59236ueZB992wJGCZ4mkU/9I8CgFe5e6p7sNq0kGzhMPk32+SZTXU/hWFkfvlEMGkVKKTxAkKlReBozj5j+859eG0bVx1QH1Ccrs0gyqg95qvp93hzko/cfey5pbq1YkkKSoix0G6sqWRH51ReXJ0g2gID99gIXF5IsYtE5QtD7MhteOwnf2Cg2gs3mtWF"};
+  var ENC_CONFIG = {"v":1,"iv":"4laGVJePL+5GcvGE","ct":"PvUrcDAoou+iKYsy1iM3MGpFfk3zlAK/4qQNTMXicBaH6c0VvxRr/e3Yx2KdFJ/lIVHCTBwNOIqrkNOZipVh7VxFl+Yj7Zmh8b+1x//Izgv5a+pLOvFmrpXWOWtVdNEWFYsD6XQdoxV/5+EdjQ7EQJBYDV8cpfayLDIIg+fTAmtg+bfUG8g87IuNPwBTjWJRdVXtDtjD2Ydtw1altAZ8ltS+Pp1va2luF0U4MOVqd53DH0b1SdT2DQjZMSt7FyxC9mLRuDGpemNbrFJtn3eMBcBX69rnoVmp+Hi6qMKI/W6meAxhVaDm9Pksx5rt5y+pn8fr72C+yCpc"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3097,6 +3099,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       records: state.records,
       models: state.modelBook,
       settings: state.settings,
+      deletedIds: state.deletedIds,
       rev: (CLOUD_REV || 0) + 1
     };
     var body = {
@@ -3230,7 +3233,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
   }
   function applyCloudData(obj) {
-    state.records = (obj.records || []).map(normalize);
+    state.deletedIds = Array.isArray(obj.deletedIds) ? obj.deletedIds.map(String) : [];
+    state.records = (obj.records || []).map(normalize).filter(function (r) {
+      return state.deletedIds.indexOf(String(r.id)) < 0;
+    });
     state.modelBook = normBook(obj.models || []);
     if (obj.settings && typeof obj.settings === 'object') {
       state.settings = {
@@ -3359,6 +3365,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || '恢复失败');
       closeVersions();
+      state.deletedIds = [];
       return syncPull(false).then(function () {
         toast('已恢复 ' + j.count + ' 条（云端 rev ' + j.rev + '）');
       });
@@ -3766,7 +3773,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       savedAt: new Date().toISOString(),
       records: state.records,
       models: state.modelBook,
-      settings: state.settings
+      settings: state.settings,
+      deletedIds: state.deletedIds
     };
     if (force) payload.force = true;
     else payload.base = getSyncKey();
@@ -3855,7 +3863,15 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   function applyServerData(srv) {
-    state.records = srv.records.map(normalize);
+    var remoteDeleted = Array.isArray(srv.deletedIds) ? srv.deletedIds.map(String) : [];
+    var merged = state.deletedIds.slice();
+    remoteDeleted.forEach(function (id) {
+      if (merged.indexOf(id) < 0) merged.push(id);
+    });
+    state.deletedIds = merged;
+    state.records = (srv.records || []).map(normalize).filter(function (r) {
+      return merged.indexOf(String(r.id)) < 0;
+    });
     if (Array.isArray(srv.models)) state.modelBook = normBook(srv.models);
     if (srv.settings && typeof srv.settings === 'object') {
       state.settings = {
@@ -6787,6 +6803,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         .then(function (j) {
           if (j && j.ok) {
             closeVersions();
+            state.deletedIds = [];
             toast('已恢复 ' + j.count + ' 条');
             syncPull(false);
           } else {
@@ -7759,7 +7776,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
     chain.then(function () {
       var payload = { version: 1, savedAt: new Date().toISOString(), records: list,
-        models: state.modelBook, settings: state.settings };
+        models: state.modelBook, settings: state.settings, deletedIds: state.deletedIds };
       download(JSON.stringify(payload, null, 1), '收售利润表备份_' + stamp() + '.json', 'application/json');
       markBackupDone();
       toast('已导出备份');
@@ -7790,15 +7807,25 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (importMode === 'replace') {
         if (!confirm('将用备份中的 ' + incoming.length + ' 条记录替换当前的 ' +
           state.records.length + ' 条，确定吗？')) return;
-        state.records = incoming;
-        toast('已导入 ' + incoming.length + ' 条');
+        state.deletedIds = Array.isArray(obj.deletedIds) ? obj.deletedIds.map(String) : [];
+        state.records = incoming.filter(function (r) {
+          return state.deletedIds.indexOf(String(r.id)) < 0;
+        });
+        toast('已导入 ' + state.records.length + ' 条');
       } else {
+        if (Array.isArray(obj.deletedIds)) {
+          obj.deletedIds.forEach(function (id) {
+            id = String(id);
+            if (state.deletedIds.indexOf(id) < 0) state.deletedIds.push(id);
+          });
+        }
         var seen = {};
         state.records.forEach(function (r) {
           seen[[r.date, r.buyOrder, r.product, r.size, r.sellOrder].join('|')] = 1;
         });
         var added = 0;
         incoming.forEach(function (r) {
+          if (state.deletedIds.indexOf(String(r.id)) >= 0) return;
           var key = [r.date, r.buyOrder, r.product, r.size, r.sellOrder].join('|');
           if ((r.buyOrder || r.sellOrder) && seen[key]) return;
           r.id = uid();
@@ -7818,7 +7845,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   function resetSeed() {
     if (!confirm('会清空当前所有修改，恢复为从 Excel 导入的 ' + SEED.records.length + ' 条初始数据。确定吗？')) return;
-    state.records = SEED.records.map(normalize);
+    state.deletedIds = (SEED.deletedIds || []).map(String);
+    state.records = SEED.records.map(normalize).filter(function (r) {
+      return state.deletedIds.indexOf(String(r.id)) < 0;
+    });
     state.filter = { q: '', platform: '', model: '', status: '', range: '', from: '', to: '' };
     state.sortKey = 'date'; state.sortDir = -1;
     $('#q').value = ''; $('#fStatus').value = ''; $('#sortBy').value = 'date-desc';
@@ -7859,13 +7889,28 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   /* ---------------- 删除 / 撤销 ---------------- */
+  function markDeletedItems(items) {
+    (items || []).forEach(function (r) {
+      var id = r && r.id ? String(r.id) : '';
+      if (id && state.deletedIds.indexOf(id) < 0) state.deletedIds.push(id);
+    });
+  }
+  function unmarkDeletedItems(items) {
+    (items || []).forEach(function (r) {
+      var id = r && r.id ? String(r.id) : '';
+      var i = state.deletedIds.indexOf(id);
+      if (i >= 0) state.deletedIds.splice(i, 1);
+    });
+  }
   function rememberDeleted(items, index) {
+    markDeletedItems(items);
     state.lastDeleted = { items: items, index: index };
   }
   function undoDelete() {
     var d = state.lastDeleted;
     if (!d || !d.items || !d.items.length) return;
     state.lastDeleted = null;
+    unmarkDeletedItems(d.items);
     var at = Math.min(Math.max(d.index, 0), state.records.length);
     for (var i = 0; i < d.items.length; i++) {
       state.records.splice(at + i, 0, d.items[i]);
@@ -8904,7 +8949,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var saved = loadSaved();
     var usedSeed = !(saved && saved.records.length);
     lastToday = todayISO();
-    state.records = usedSeed ? SEED.records.map(normalize) : saved.records.map(normalize);
+    state.deletedIds = (usedSeed ? (SEED.deletedIds || []) : (saved.deletedIds || []))
+      .map(function (x) { return String(x); });
+    state.records = (usedSeed ? SEED.records : saved.records).map(normalize).filter(function (r) {
+      return state.deletedIds.indexOf(String(r.id)) < 0;
+    });
     try {
       if (saved && Array.isArray(saved.models)) state.modelBook = normBook(saved.models);
       if (saved && saved.settings && typeof saved.settings === 'object') {
