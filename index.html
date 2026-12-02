@@ -2849,7 +2849,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"4laGVJePL+5GcvGE","ct":"PvUrcDAoou+iKYsy1iM3MGpFfk3zlAK/4qQNTMXicBaH6c0VvxRr/e3Yx2KdFJ/lIVHCTBwNOIqrkNOZipVh7VxFl+Yj7Zmh8b+1x//Izgv5a+pLOvFmrpXWOWtVdNEWFYsD6XQdoxV/5+EdjQ7EQJBYDV8cpfayLDIIg+fTAmtg+bfUG8g87IuNPwBTjWJRdVXtDtjD2Ydtw1altAZ8ltS+Pp1va2luF0U4MOVqd53DH0b1SdT2DQjZMSt7FyxC9mLRuDGpemNbrFJtn3eMBcBX69rnoVmp+Hi6qMKI/W6meAxhVaDm9Pksx5rt5y+pn8fr72C+yCpc"};
+  var ENC_CONFIG = {"v":1,"iv":"4z/ima/pE5xPGgef","ct":"JTSNibKHW7WT8pZDL6M4Gdra3oX0JnuLyRrxog5LOjtAeJdH5IHuql7HUuTbxpJB2BPxGuujz1NzF+IbCZY/EIbqEuwH7bykrpqXNpin6kWw2HqvXMCZhFXlbk5twPEzaR1qpeCZYsAsRzdSlnD0vU94ZqdO+QrkqP3NnOFWbocHVTA4dCetoxkjSNDpC+4VkRTEjSlg7OorUu1UvVPzfgM8v6Gdk1V/wyYde/ogs27l3WbgsmqVEgztynSlmbRTW+cs6YbAhWfdS9J86o91R8hLsQ4/B9LpL0cUKzmYRL8Fmbj7Isq6EEg4FTaUzoiRJ0XcjmIFZ0X7"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3234,9 +3234,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
   function applyCloudData(obj) {
     state.deletedIds = Array.isArray(obj.deletedIds) ? obj.deletedIds.map(String) : [];
-    state.records = (obj.records || []).map(normalize).filter(function (r) {
-      return state.deletedIds.indexOf(String(r.id)) < 0;
-    });
+    state.records = filterDeletedRecords((obj.records || []).map(normalize), state.deletedIds);
     state.modelBook = normBook(obj.models || []);
     if (obj.settings && typeof obj.settings === 'object') {
       state.settings = {
@@ -3863,15 +3861,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   function applyServerData(srv) {
-    var remoteDeleted = Array.isArray(srv.deletedIds) ? srv.deletedIds.map(String) : [];
-    var merged = state.deletedIds.slice();
-    remoteDeleted.forEach(function (id) {
-      if (merged.indexOf(id) < 0) merged.push(id);
-    });
-    state.deletedIds = merged;
-    state.records = (srv.records || []).map(normalize).filter(function (r) {
-      return merged.indexOf(String(r.id)) < 0;
-    });
+    var remoteDeleted = Array.isArray(srv.deletedIds) ? srv.deletedIds : [];
+    state.deletedIds = mergeDeletedIds(state.deletedIds, remoteDeleted);
+    state.records = filterDeletedRecords((srv.records || []).map(normalize), state.deletedIds);
     if (Array.isArray(srv.models)) state.modelBook = normBook(srv.models);
     if (srv.settings && typeof srv.settings === 'object') {
       state.settings = {
@@ -7893,6 +7885,20 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     (items || []).forEach(function (r) {
       var id = r && r.id ? String(r.id) : '';
       if (id && state.deletedIds.indexOf(id) < 0) state.deletedIds.push(id);
+    });
+  }
+  function mergeDeletedIds(localIds, remoteIds) {
+    var out = (localIds || []).map(String);
+    (remoteIds || []).forEach(function (id) {
+      id = String(id);
+      if (out.indexOf(id) < 0) out.push(id);
+    });
+    return out;
+  }
+  function filterDeletedRecords(records, deletedIds) {
+    var del = (deletedIds || []).map(String);
+    return (records || []).filter(function (r) {
+      return del.indexOf(String(r.id)) < 0;
     });
   }
   function unmarkDeletedItems(items) {
