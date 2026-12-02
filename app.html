@@ -2847,7 +2847,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"xwAktfIwkNB6POzx","ct":"6BuseOrO0t45I5dT4agnt6qQ89My0smitPrKiIRegqA9GiE8xjFYC/TTEi3ubUs3W863Vr5gYQrJVn8Lc0HFlSwPOvDq/pyGZrwfPt+cqsljhQVry5czex1YIobt5Ybky0oKPlFZ9jbopthzZ1FFuVKy+Jxf4LJFUK/WMCNEX2DplvYaFD7JzdMbLTiUGiOXC6oMmyNLK0sxUq9FaU7lKVPz4pVXF32lVWA11N+HOb9t2tsgywuoiUOUCtNpt07FnkdF7oVIduiqmzIrFCpcPBpcSCua3azU/13f8mxIF/1XgZn6FafQLPNXpHIMyHHxz4dw+t+L4XqG"};
+  var ENC_CONFIG = {"v":1,"iv":"w+TVgdyGJ+JQJNZD","ct":"UacPewL/RBz8t/lE3/goLY8QAS6xyT7r+ExLNIcvVObt5DUFGwgrr5qdgTTLetUiAs/P0XPMp9230tSUyPIHHsV0r2R+qjgQe3eNNd97q/leKdMj5C+BFhK9VwK9RL+1Ggh4jUaQmpbCFTrbeBmYJ3HKt+ryiYEwBi0V8FgCIAevu0jEKIiU8JAUqjitdCFXIF+sNUf+g/h/YuJxSCMjK8rckoKiJoT5mh0N68b+F7igWPHq1iJzOxcKSM85W6h9Nl316UmxRJfy6CvueANH9lr+y4w7rKhrY5JuScAuX7BFGqhagbLoV/kL2aGj3JtuIXPTj13FPQSy"};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5664,21 +5664,29 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     sel.value = values.indexOf(current) > -1 ? current : '';
   }
   function renderFilters() {
-    var platforms = [], products = [], models = [];
-    var seenP = {}, seenD = {}, seenM = {};
+    var platforms = [], products = [], recordModels = [], bookModels = [];
+    var seenP = {}, seenD = {}, seenM = {}, seenB = {};
     state.records.forEach(function (r) {
       if (r.platform && !seenP[r.platform]) { seenP[r.platform] = 1; platforms.push(r.platform); }
       if (r.product && !seenD[r.product]) { seenD[r.product] = 1; products.push(r.product); }
       var k = modelKeyOf(r);
-      if (k && k !== '（未填型号）' && !seenM[k]) { seenM[k] = 1; models.push(k); }
+      if (k && k !== '（未填型号）' && !seenM[k]) { seenM[k] = 1; recordModels.push(k); }
     });
-    state.modelBook.forEach(function (b) { if (b.name && !seenM[b.name]) { seenM[b.name] = 1; models.push(b.name); } });
+    state.modelBook.forEach(function (b) {
+      if (b.name && !seenB[b.name]) { seenB[b.name] = 1; bookModels.push(b.name); }
+    });
     platforms.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
     products.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
-    models.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+    // 筛选只显示当前记录里有的型号；型号本里已删空的型号只留在输入提示里
+    recordModels.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+    var allModels = recordModels.slice();
+    bookModels.forEach(function (m) {
+      if (!seenM[m]) { seenM[m] = 1; allModels.push(m); }
+    });
+    allModels.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
 
     fillSelect($('#fPlatform'), platforms, '全部平台', state.filter.platform);
-    fillSelect($('#fProduct'), models, '全部型号', state.filter.model);
+    fillSelect($('#fProduct'), recordModels, '全部型号', state.filter.model);
     state.filter.platform = $('#fPlatform').value;
     state.filter.model = $('#fProduct').value;
 
@@ -5688,7 +5696,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     $('#productList').innerHTML = products.map(function (v) {
       return '<option value="' + esc(v) + '"></option>';
     }).join('');
-    $('#modelList').innerHTML = models.map(function (v) {
+    $('#modelList').innerHTML = allModels.map(function (v) {
       return '<option value="' + esc(v) + '"></option>';
     }).join('');
 
