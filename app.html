@@ -1581,6 +1581,16 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:13px}
 }
 
+/* 很矮的手机（横屏或 320×568）：悬浮＋会盖住筛选按钮，改为顶栏小＋ */
+@media (max-width:900px) and (max-height:640px){
+  .fab{display:none !important}
+  #addBtn{
+    display:inline-flex !important;width:34px;min-width:34px;height:30px;
+    padding:0;font-size:0;justify-content:center;align-items:center;
+  }
+  #addBtn::before{content:'＋';font-size:18px;line-height:1}
+}
+
 @media (max-width:760px){
   .modal{padding:0;place-items:stretch;height:100vh;height:100dvh}
   .modal-card{
@@ -1727,6 +1737,10 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   .sellrow .tip{order:4;flex:1 1 100%;font-size:11px;line-height:1.5;margin:0}
   /* 手机端不再默认下载 Tesseract；需要时点「相册识别」按需加载，快捷指令文字走「快捷指令导入」 */
   #shotOcr,.sellrow .tip{display:none!important}
+}
+@media (max-width:360px){
+  .modal-foot{flex-wrap:wrap}
+  .modal-foot .btn{flex:1 1 calc(50% - 6px)}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
@@ -2634,7 +2648,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 17:55:29</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 18:00:56</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3410,7 +3424,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"FLMITW5znos8XQhO","ct":"4RjDGoBBy9vBbakJHf3StnXJ3wawd5dsW6xxv5C6USPghQIq/zEN9smiqQ0XN4bGZk4Yztz4EvUyciFF1f7eZWk97Qngjhwe8ljsIhWMQibP4nDheK4MY3HIg2XLsINjmeNXbd3uJgiw+PED/MijBzSGeCYETqjT9g0KvkMUlT0BBXCq5kaZLuliwURkx8TyXzgeUw9kZXTXuKYWjwnCEz0SRi+PAeLg/MB/pzPLc5BMCnWhvJE5TGLtZHxgLsPmDsI5YtEAbWwf3KvVye/CxovXULz28ibIAGkQTzZBXaEDKgLQX+/A3qD9CpbHdII6lhYGaupR4qFDgjweHdLAnoh0yP20a3dLYciBK7JCXgRdP3tGLQ5M6FQabhLl8S3b0u39cAis1iQ03DMgdqH0ryityKa3aMzggwpGjAONkn90z4ty5G2rVaUd/s1B0YovXD3bFrnFCnr2+kqUySrJGVvAZxBWn+4e7m3qpg=="};
+  var ENC_CONFIG = {"v":1,"iv":"S8I5ZZdUgs8aWGUH","ct":"tNhS6cJQ0NrDfa7fuHpc5thbzL36WjzRFPWrSZrxaVkUUNVvnbzDHBjRJKt63by3bkQ1oipW3nv5V0U8VFSNHXalgngiIBzHDl2fKJgHfDq5pucsNl8KlcxSHKlr0Mhhife5mqK9I8N01A4rXbBN2SsEbSrSTZHwSG1WrWC4r4A89syUtS1f+w75EYyXyli6h1Ynpq9bzuO1u91c7ZWJEHOQnRA3i8UuS+K94p+qDteRn9lxYWpbp7cP9FEn4m2g04nDFgK6frgHEkwNHAgZB3TQwODZ+MYAWTWqVflWXPNv4/yzkcoqH048zgWb3TWGdM8HpfAj4e+bm5iQ+vr+5BBiRuFZ8rc92N/vg32kvWm6VC3rMccUoCcdkiXTlVEm2KFZhePtlbQRBIWn3H1GquRkDXnvCs+ZhtAbZmuvqIMj8l8/rxc3DhSWKN+IlSt+jHXX2FjJy3Dmvrfh+OKRP9lW6ttKlRdEc47UUQ=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
