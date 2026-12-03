@@ -1201,6 +1201,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 }
 
 @media (max-width:900px){
+  body{background-attachment:scroll}
   .app{
     padding:14px 12px calc(100px + env(safe-area-inset-bottom));
     padding-left:calc(12px + env(safe-area-inset-left));
@@ -1674,13 +1675,16 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
 @keyframes bannerIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 @keyframes barUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dotPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
 .modal:not([hidden]) .modal-mask{animation:maskIn .18s ease-out}
-.modal:not([hidden]) .modal-card{animation:modalIn .24s var(--ease-out)}
-.top{animation:riseIn .32s var(--ease-out) both}
-.stats{animation:riseIn .34s .03s var(--ease-out) both}
-.toolbar{animation:riseIn .34s .06s var(--ease-out) both}
-.listcard{animation:riseIn .36s .09s var(--ease-out) both}
-.statpanel:not([hidden]){animation:riseIn .24s var(--ease-out) both}
+.modal:not([hidden]) .modal-card{animation:modalIn .22s var(--ease-out);transform-origin:center}
+.top{animation:riseIn .26s var(--ease-out) both}
+.stats{animation:riseIn .28s .02s var(--ease-out) both}
+.toolbar{animation:riseIn .28s .04s var(--ease-out) both}
+.listcard{animation:riseIn .3s .06s var(--ease-out) both}
+.statpanel:not([hidden]){animation:riseIn .22s var(--ease-out) both}
+.menu:not([hidden]){animation:menuIn .16s var(--ease-out);transform-origin:top right}
+.filterwrap:not(.collapsed){animation:riseIn .18s var(--ease-out)}
 .modal-mask{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .banner:not([hidden]){animation:bannerIn .22s var(--ease-out)}
 .selbar{animation:barUp .2s var(--ease-out)}
@@ -1711,8 +1715,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   .fab:active{transform:scale(.94)}
 }
 @media (max-width:760px){
-  .modal:not([hidden]) .modal-card{animation:sheetIn .24s var(--ease-out)}
-  .modal-mask{backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+  .modal:not([hidden]) .modal-card{animation:sheetIn .22s var(--ease-out);transform-origin:bottom center}
+  .modal-mask{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(16,24,40,.5)}
+  .menu:not([hidden]){transform-origin:top left}
   .banner:not([hidden]){animation:bannerIn .2s var(--ease-out)}
   /* 卖出弹窗：手机上一律单列，避免 iOS 原生日期控件的最小宽度把两列撑开 */
   .sellgrid{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -2648,7 +2653,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 21:22:05</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 21:34:21</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3424,7 +3429,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"kCnqJ3OlgOuF8ZpN","ct":"4t8Q37t24hVyvD8GjO6Z0F3qGZxTnfL3nKY2YgkvIWD1lWzFjfZwBLNmQLlczvgZNDurb7JwXuSC+9PBZvZBct4g50YIobpABfGKCYqe5RCLDwagN6nXVYN+t4NMX9RERPWqmRilQwucyj4wp0G+R+dydV0ay65KKqFsBhEj3dU6gmXdtf8hPmM5mtNP42PTvt+JvDe51yXhujDege8IJyuIZUylHWaLoV5U6mAHpq+NNsL4IkEbrpd7cX2xkJM7YjBmCs/rD8Y7B6XROhN422JX1Y7sKQa5xsZetOu43Q7jTIo8Hib203XThnE+OGcaM0Ok2UorznE0rZkCd8rckzJ5CH4CV7SBQb4csGOUVnyLqRk1rdtSqJ+cyvkKLrOk7OGF/iiGg5kZhgSiY0O5GzCT1Arz/hi4G1K2FW/kOBHn+8t1kKEUQWZJoBhIMdwUA8NL29nAJaHhG7lFClZb/Zs8iZr4Ask6LuzhGg=="};
+  var ENC_CONFIG = {"v":1,"iv":"ugPpXApnASek+jg+","ct":"2LbVRVKEWhqJzpcWdAmEGZuDWHQ5btWpANr/VpmsfNhOtP1nMlCPepMGMNIqJCOhyfhs6EpevNDVI68XIEodfQrJJB09ODajbdelZYNoFC7AvvFGQ1pjO29ordtUI+/R6UoVIYO5120oVhVWubzYg4S6SLgkSQiRARvg2B3/ZYdUiw+qWgug83YGBaFhlmaUOu2SOVcNt0eqGpjKMR2Fx4BxKeZLwEVL5r2Ukn4XSqeHAUIA/ZwE46Jnu2xdZX1iO7yE3eEkAcr5KWaH4LkiTWlFg62+nDOYoyb89EB0Fp1n24tc6jNyxHPhx+9VWgJp/dd1U3GyhULts6cWwikOOUwUd08qELupC0TCAmK8rSEh+FWa1JKvFkp3jWpM4H6MYDQuItCODcWYhZo9YjClJ0AsrM83+1xCg6p2uSbhi1uwcI4yjRrs7dlJR2tBKCwdRPzp8Ke2qWn9F1I6avCvtQL+1LAv3nbERgio8g=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
