@@ -2648,7 +2648,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 18:00:56</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 18:22:20</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3424,7 +3424,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"S8I5ZZdUgs8aWGUH","ct":"tNhS6cJQ0NrDfa7fuHpc5thbzL36WjzRFPWrSZrxaVkUUNVvnbzDHBjRJKt63by3bkQ1oipW3nv5V0U8VFSNHXalgngiIBzHDl2fKJgHfDq5pucsNl8KlcxSHKlr0Mhhife5mqK9I8N01A4rXbBN2SsEbSrSTZHwSG1WrWC4r4A89syUtS1f+w75EYyXyli6h1Ynpq9bzuO1u91c7ZWJEHOQnRA3i8UuS+K94p+qDteRn9lxYWpbp7cP9FEn4m2g04nDFgK6frgHEkwNHAgZB3TQwODZ+MYAWTWqVflWXPNv4/yzkcoqH048zgWb3TWGdM8HpfAj4e+bm5iQ+vr+5BBiRuFZ8rc92N/vg32kvWm6VC3rMccUoCcdkiXTlVEm2KFZhePtlbQRBIWn3H1GquRkDXnvCs+ZhtAbZmuvqIMj8l8/rxc3DhSWKN+IlSt+jHXX2FjJy3Dmvrfh+OKRP9lW6ttKlRdEc47UUQ=="};
+  var ENC_CONFIG = {"v":1,"iv":"voTOgST1SNf71iZ/","ct":"26XimPX2lWwCtl36rycNpjwEXr4MgvsVvy87a/kzbjwpXeu5B9BHjABBZy+u1zZrye0vKL9ZBIjolQvG+86CFSIWoeOGrOM4sImZcXcQD34VD90k3RkmTtRkHGjrnziavkgv4GoFlcmt6/hr+Gqkzl6lnFwabQjPOZ856ITheh+DmqM7eYxBwm1S7W4VRAr8p5RCqvQc4AJCfwuki8CjQa7IUNF4sjuRxdtBSVeu6PCpe7kCPthT8xTesIcFqLSVPY8nQd7KifD0CJIrWDhNleuv3FrJFJJLxVb2MK3SyQ4n28aju6Njv16Z3Wzr3mnw6cn6k/IdjvRlrjUFW/jyKRZ+AEFOlJJBRjLSSFvtG2P/y9M7DLiPotEonqhQdnuZcjjxJLe7fjkYqClLYiozJIr1DrvMeIoujgvikjKlq4dKjj9M9pnMWdW/BwMz2jP+9kXNlFLu/itlp9PA0obwEoXE7L9qUaI0QKfMkQ=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3655,6 +3655,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
+        var ct = (r.headers && r.headers.get('content-type')) || '';
+        if (ct.indexOf('json') < 0) throw new Error('not-worker');
         return r.json();
       })
       .then(function (data) {
@@ -3672,7 +3674,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       .catch(function () {
         if (!INBOX.warned) {
           INBOX.warned = true;
-          toast('收件箱连接失败，截图可能进不来；检查 Worker 或收件箱 key',
+          toast('收件箱 Worker 未连接；截图可先用顶部「截图导入」剪贴板备用',
             '看说明', function () { openHelp(); }, 12000);
         }
       })
@@ -3704,6 +3706,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       headers: { 'X-Inbox-Key': inboxAuthKey() }, cache: 'no-store'
     }).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
+      var ct = (r.headers && r.headers.get('content-type')) || '';
+      if (ct.indexOf('json') < 0) throw new Error('not-worker');
       return r.json();
     }).then(function (data) {
       var n = data && data.count != null ? data.count : ((data && data.items && data.items.length) || 0);
@@ -8359,6 +8363,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
+        var ct = (r.headers && r.headers.get('content-type')) || '';
+        if (ct.indexOf('json') < 0) throw new Error('not-worker');
         return r.json();
       })
       .then(function (data) {
