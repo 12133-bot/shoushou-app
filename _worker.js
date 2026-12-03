@@ -88,7 +88,7 @@ async function listFiles() {
 }
 async function getFile(name) {
   const r = await gh('/contents/' + PREFIX + encodeURIComponent(name) + '?ref=' + encodeURIComponent(GH_BRANCH) + '&_=' + Date.now());
-  if (!r.ok) return { __error: true, __status: r.status, __body: (await r.text()).slice(0, 160) };
+  if (!r.ok) return null;
   return r.json();
 }
 async function putFile(name, text) {
@@ -172,20 +172,15 @@ async function handleInbox(request) {
     files.sort((a, b) => (String(a.name) < String(b.name) ? -1 : 1));
     const picked = files.slice(-MAX_ITEMS);
     const items = [];
-    const dbg = [];
     for (const f of picked) {
       try {
         const j = await getFile(f.name);
-        if (!j || j.__error) { dbg.push({ id: f.name, step: 'fetch-error', status: j && j.__status, body: j && j.__body }); continue; }
-        if (!j.content) { dbg.push({ id: f.name, step: 'no-content', keys: Object.keys(j).slice(0, 8) }); continue; }
+        if (!j || !j.content) continue;
         const plain = await decryptText(new TextDecoder().decode(unb64(j.content)));
         if (plain) items.push({ id: f.name.replace(/\.json$/i, ''), text: plain });
-        else dbg.push({ id: f.name, step: 'empty-plain' });
-      } catch (e) {
-        dbg.push({ id: f.name, step: 'error', error: String(e && e.message || e) });
-      }
+      } catch (e) {}
     }
-    return json({ ok: true, items, count: items.length, dbg: dbg.slice(0, 5) });
+    return json({ ok: true, items, count: items.length });
   }
 
   if (request.method === 'DELETE') {
