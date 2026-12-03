@@ -221,6 +221,13 @@ body.selecting .lhead,body.selecting .lfoot{padding-left:46px}
 .stat .v.mid{font-size:17px}
 .stat.t-profit .v{font-size:22px;font-weight:700}
 .stat .d{font-size:11.5px;color:var(--txt-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .delta{font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt-3);white-space:nowrap}
+.stat .delta.up{color:var(--green)}
+.stat .delta.down{color:var(--red)}
+.stat .delta.flat{color:var(--txt-3)}
+.stat .delta i{font-style:normal;font-size:10px;opacity:.75;margin-left:3px;font-weight:400}
+.stat.t-buy .delta.up,.stat.t-ship .delta.up{color:var(--txt-3)}
+.stat.t-buy .delta.down,.stat.t-ship .delta.down{color:var(--txt-3)}
 .stat .pill{
   margin-left:auto;font-size:10.5px;font-weight:600;line-height:1;padding:3px 6px;
   border-radius:20px;background:var(--green-soft);color:var(--green);
@@ -1123,6 +1130,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 .antable td.neg .anbar{background:var(--red)}
 .antable tr:last-child td{border-bottom:0}
 .anempty{padding:22px 8px;text-align:center;color:var(--txt-3);font-size:12.5px}
+.anhint{display:none}
 
 /* 库存账龄 */
 .agehead{
@@ -1226,6 +1234,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   tbody td.act .icon{color:var(--txt-2)}
   #addBtn{display:none}
   .fab{display:inline-flex}
+  body:not(.view-list) .fab{display:none !important}
   /* 批量选择时：隐藏悬浮「＋」，避免它压住批量操作条 */
   body.selecting .fab{display:none !important}
   body.selecting{padding-bottom:64px}
@@ -1275,17 +1284,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   /* 底部说明在手机上收掉 */
   .notes{display:none}
-  .stat .d{font-size:10.5px}
-.stat .delta{font-weight:600;font-variant-numeric:tabular-nums;color:var(--txt-3);white-space:nowrap}
-.stat .delta.up{color:var(--green)}
-.stat .delta.down{color:var(--red)}
-.stat .delta.flat{color:var(--txt-3)}
-.stat .delta i{font-style:normal;font-size:10px;opacity:.75;margin-left:3px;font-weight:400}
-.stat.t-buy .delta.up,.stat.t-ship .delta.up{color:var(--txt-3)}
-.stat.t-buy .delta.down,.stat.t-ship .delta.down{color:var(--txt-3)}
+  .stat .d{font-size:10.5px;margin-top:1px;line-height:1.4}
+  .stat .delta{font-size:9.5px}
+  .stat .delta i{display:none}
 
   .toolbar{padding:7px;gap:6px;margin-bottom:10px}
-  .search{flex:1 1 auto;min-width:0;height:34px;font-size:15px}
+  .search{flex:1 1 0;min-width:0;height:34px;font-size:15px}
   select.f{flex:1 1 calc(50% - 3px);min-width:0;height:34px;font-size:14px}
   .hint{display:none}
   .filterbtn{display:inline-flex;flex:0 0 auto}
@@ -1550,6 +1554,28 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .mmact button{height:34px;margin:0 8px 0 0;padding:0 15px;font-size:13px}
 
   .notes{font-size:12px;line-height:1.8;margin-top:14px}
+
+  /* 报表里的对比表保持表格形态，横向滑动看列，避免变成没有标签的大卡片 */
+  .anblock .antable{display:table;min-width:540px;table-layout:auto}
+  .anblock .antable colgroup,
+  .anblock .antable thead,
+  .anblock .antable tfoot{display:table-header-group}
+  .anblock .antable tbody{display:table-row-group}
+  .anblock .antable tr{
+    display:table-row;background:transparent;border:0;border-radius:0;
+    padding:0;margin:0;box-shadow:none;
+  }
+  .anblock .antable th,
+  .anblock .antable td{
+    display:table-cell;white-space:nowrap;overflow:visible;text-overflow:clip;
+    padding:7px 8px;border-bottom:1px solid var(--line-2);text-align:left;
+  }
+  .anblock .antable th.num,
+  .anblock .antable td.num{text-align:right}
+  .anblock .antable td::before,
+  .anblock .antable th::before{content:none}
+  .anblock .antable tr:last-child td{border-bottom:0}
+  .anhint{display:block;font-size:11px;color:var(--txt-3);padding:2px 8px 8px;text-align:right}
 
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:13px}
 }
@@ -2063,9 +2089,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
               <div class="shot-box" id="shotBox">
                 <div class="shot-empty" id="shotEmpty">
                   <div class="shot-ico">🖼</div>
-                  <div>把订单页截图 <b>Ctrl+V</b> 粘贴到这里，也可以拖进来</div>
+                  <div id="shotEmptyMain">把订单页截图 <b>Ctrl+V</b> 粘贴到这里，也可以拖进来</div>
                   <div><button type="button" class="linkbtn" id="shotPick">选择图片文件</button></div>
-                  <div class="tip">贴好后照图上的日期填一下，保存时会和记录日期核对</div>
+                  <div class="tip" id="shotEmptyTip">贴好后照图上的日期填一下，保存时会和记录日期核对</div>
                 </div>
                 <div class="shot-filled" id="shotFilled" hidden>
                   <img id="shotImg" alt="购买截图" title="点击查看大图">
@@ -2605,7 +2631,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 17:06:56</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 17:31:42</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3073,6 +3099,29 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   function isNarrow() {
     try { return window.matchMedia('(max-width: 900px)').matches; } catch (e) { return false; }
   }
+  function applyResponsiveCopy() {
+    var main = $('#shotEmptyMain'), tip = $('#shotEmptyTip'), pick = $('#shotPick');
+    if (!main) return;
+    if (isNarrow()) {
+      main.textContent = '点下面从相册选图；手机端只留档';
+      if (pick) pick.textContent = '从相册选择';
+      if (tip) tip.textContent = '不自动识别；识别请用顶部「截图导入」';
+    } else {
+      main.innerHTML = '把订单页截图 <b>Ctrl+V</b> 粘贴到这里，也可以拖进来';
+      if (pick) pick.textContent = '选择图片文件';
+      if (tip) tip.textContent = '贴好后照图上的日期填一下，保存时会和记录日期核对';
+    }
+    try {
+      document.querySelectorAll('.anblock .anwrap').forEach(function (w) {
+        var n = w.nextElementSibling;
+        if (n && n.classList && n.classList.contains('anhint')) return;
+        var h = document.createElement('div');
+        h.className = 'anhint';
+        h.textContent = '左右滑动查看完整列 →';
+        if (w.parentNode) w.parentNode.insertBefore(h, w.nextSibling);
+      });
+    } catch (e) {}
+  }
   var SCHEMA_VERSION = 2;
   var state = {
     schemaVersion: SCHEMA_VERSION,
@@ -3356,7 +3405,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"fvyAJ3nwWZfgcm4X","ct":"JJrZELkN3ERusHoc9kOjQWkPrcRfNXpnVGvguLHWG+GGSXq/iGSe6WILQMlZtBxjJnDhh6xnVLIWpcTrIZX3Cow3Z1uELwrlX400l5fug7WaxyN6YEHMEFQCMf8CQdzq1mxPFRlK3hXEUHKGlJcbcnCkG3cy8MNWp/s8xb2aflEF23rkS5Fp4SdFxnAlyuZHgBWQQQcRz17hhB1UN8WA94q9zp9h84oto6tZ5IieliarvrLNyh+xvReyFCUaSTg2/tX0BrtTpyZwL9tYpRSeYSG37884IHTxOVgNKPct00BTvJKt8fwzLu8YslYm+qy7wShWNG/pKeLQ/x+yazuJ7J8WXRDBU9rcteGzjLVqiGjp14iZBKpb1kst6BgXf8vBoRW1pX/fulqRLs+P/kF9NQdhv+laFE5pRiFd1TTxm+yX4ho3/WQ1e1J3xm8OKxPGBl6K2C9CXXqEkz6cZZ3JPo9bqM0LeDJjpfYKog=="};
+  var ENC_CONFIG = {"v":1,"iv":"kfNKxnl/mry3/ekf","ct":"bDOGxpKPfK3CIsnK3yubl2IFGci28/rO7++8rcwOFKkdLw5N3WttqHZChL4PnjOtzTNcufSBj/Y+nE9EHNq5XfnjPh3mD1UDhKUZjGJW4eJcZdkvGx96+A5DyopgJJZHQDRHwECDO3A+kPJKt6J7MDAqcP7sCE1F5TgiClT/5KhKLhu9nb0HmDdslpXt7JBsnRMAtnfyugPT0U+yN4njjNycnO9Z3WD9kevC/O2DpexO76jYhPhIunWugQ4lZUNyjHENFWyHNu2XzeLeIuGoPCESYRH7TFnu6waVK+wUf2fF2R7LK/A0NQdRERlX+wKhrq6ubC7FkoJMONb8YMDIZmCrSag7EctVBOaZvYbLCj33+Iyosmn9HdY2yR462tH/u12e4IkKDpjP0eASR+kkXAHR5Cm784rh/6otlhvjhxiXXNGxfgLR6TPicxM+pnXauzCjDUuKuRKcc7PuIP9J17IF6bPYwhc48TSHNg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5854,30 +5903,31 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     }
     var totalProfit = 0;
     sold.forEach(function (r) { totalProfit += num(r.profit) || 0; });
-    function groupHTML(list) {
+    function groupHTML(list, label) {
       if (!list.length) return '<tr><td colspan="6" class="anempty">当前范围没有已卖出记录</td></tr>';
+      label = label || '项目';
       var maxP = 0;
       list.forEach(function (o) { if (Math.abs(o.profit) > maxP) maxP = Math.abs(o.profit); });
       return list.map(function (o) {
         var margin = o.income > 0 ? o.profit / o.income * 100 : null;
         var share = totalProfit > 0 ? o.profit / totalProfit * 100 : null;
         var w = maxP > 0 ? Math.max(2, Math.round(Math.abs(o.profit) / maxP * 70)) : 0;
-        return '<tr><td>' + esc(o.k) + '</td>' +
-          '<td class="num">' + o.n + '</td>' +
-          '<td class="num">¥' + fmtMoney(round(o.income, 2)) + '</td>' +
-          '<td class="num' + (o.profit < 0 ? ' bad' : '') + '">' +
+        return '<tr><td data-label="' + esc(label) + '">' + esc(o.k) + '</td>' +
+          '<td class="num" data-label="卖出">' + o.n + '</td>' +
+          '<td class="num" data-label="实际收入">¥' + fmtMoney(round(o.income, 2)) + '</td>' +
+          '<td class="num' + (o.profit < 0 ? ' bad' : '') + '" data-label="利润">' +
             '<i class="anbar" style="width:' + w + 'px"></i>' + fmtMoney(round(o.profit, 3)) + '</td>' +
-          '<td class="num">' + (margin == null ? '—' : margin.toFixed(1) + '%') + '</td>' +
-          '<td class="num">' + (share == null ? '—' : share.toFixed(1) + '%') + '</td></tr>';
+          '<td class="num" data-label="利润率">' + (margin == null ? '—' : margin.toFixed(1) + '%') + '</td>' +
+          '<td class="num" data-label="利润占比">' + (share == null ? '—' : share.toFixed(1) + '%') + '</td></tr>';
       }).join('');
     }
     if ($('#anPlatBody')) {
       $('#anPlatBody').innerHTML = groupHTML(groupBy(function (r) {
         return (r.platform || '').trim() || '（未填平台）';
-      }));
+      }), '平台');
     }
     if ($('#anModelBody')) {
-      $('#anModelBody').innerHTML = groupHTML(groupBy(function (r) { return modelKeyOf(r); }, 8));
+      $('#anModelBody').innerHTML = groupHTML(groupBy(function (r) { return modelKeyOf(r); }, 8), '型号');
     }
 
     // 滞销预警
@@ -5888,13 +5938,13 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       } else {
         sb.innerHTML = slow.slice(0, 8).map(function (s) {
           var tag = s.level >= 2 ? '<span class="bad">高风险</span>' : '<span class="warn">关注</span>';
-          return '<tr><td>' + esc(s.k) + '</td>' +
-            '<td class="num">' + s.stock + '</td>' +
-            '<td class="num">¥' + fmtMoney(round(s.cost, 2)) + '</td>' +
-            '<td class="num">' + (s.oldest ? s.oldest + ' 天' : '—') + '</td>' +
-            '<td class="num">' + s.sold90 + '</td>' +
-            '<td class="num">' + Math.round(s.rate * 100) + '%</td>' +
-            '<td>' + tag + '</td></tr>';
+          return '<tr><td data-label="型号">' + esc(s.k) + '</td>' +
+            '<td class="num" data-label="库存">' + s.stock + '</td>' +
+            '<td class="num" data-label="占用资金">¥' + fmtMoney(round(s.cost, 2)) + '</td>' +
+            '<td class="num" data-label="最久账龄">' + (s.oldest ? s.oldest + ' 天' : '—') + '</td>' +
+            '<td class="num" data-label="90 天卖出">' + s.sold90 + '</td>' +
+            '<td class="num" data-label="动销率">' + Math.round(s.rate * 100) + '%</td>' +
+            '<td data-label="状态">' + tag + '</td></tr>';
         }).join('');
       }
     }
@@ -5938,10 +5988,10 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       head = '<tr><th>期间</th><th class="num">买入件数</th><th class="num">投入金额</th><th class="num">平均单价</th></tr>';
       rowsHtml = list.map(function (o) {
         var avg = o.n ? (o.buy / o.n) : null;
-        return '<tr><td class="rperiod">' + esc(o.label) + '</td>' +
-          '<td class="num">' + o.n + '</td>' +
-          '<td class="num">¥' + fmtMoney(round(o.buy, 2)) + '</td>' +
-          '<td class="num">' + (avg == null ? '—' : '¥' + fmtMoney(round(avg, 2))) + '</td></tr>';
+        return '<tr><td class="rperiod" data-label="期间">' + esc(o.label) + '</td>' +
+          '<td class="num" data-label="买入件数">' + o.n + '</td>' +
+          '<td class="num" data-label="投入金额">¥' + fmtMoney(round(o.buy, 2)) + '</td>' +
+          '<td class="num" data-label="平均单价">' + (avg == null ? '—' : '¥' + fmtMoney(round(avg, 2))) + '</td></tr>';
       }).join('');
     } else {
       var maxP = 0;
@@ -5951,14 +6001,14 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       rowsHtml = list.map(function (o) {
         var m = o.income > 0 ? (o.profit / o.income * 100) : null;
         var w = maxP > 0 ? Math.max(3, Math.round(Math.abs(o.profit) / maxP * 100)) : 0;
-        return '<tr><td class="rperiod">' + esc(o.label) + '</td>' +
-          '<td class="num">' + o.n + '</td>' +
-          '<td class="num">¥' + fmtMoney(round(o.sell, 2)) + '</td>' +
-          '<td class="num">¥' + fmtMoney(round(o.income, 2)) + '</td>' +
-          '<td class="rp ' + (o.profit >= 0 ? 'pos' : 'neg') + '">' +
+        return '<tr><td class="rperiod" data-label="期间">' + esc(o.label) + '</td>' +
+          '<td class="num" data-label="成交件数">' + o.n + '</td>' +
+          '<td class="num" data-label="售出金额">¥' + fmtMoney(round(o.sell, 2)) + '</td>' +
+          '<td class="num" data-label="实际收入">¥' + fmtMoney(round(o.income, 2)) + '</td>' +
+          '<td class="rp ' + (o.profit >= 0 ? 'pos' : 'neg') + '" data-label="利润">' +
             '<i class="rbar" style="width:' + w + '%"></i>' +
             '<span>' + fmtMoney(round(o.profit, 3)) + '</span></td>' +
-          '<td class="num">' + (m == null ? '—' : m.toFixed(1) + '%') + '</td></tr>';
+          '<td class="num" data-label="利润率">' + (m == null ? '—' : m.toFixed(1) + '%') + '</td></tr>';
       }).join('');
     }
 
@@ -6353,6 +6403,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
 
   function applyViewChrome() {
     var v = state.view;
+    document.body.classList.toggle('view-list', v === 'list');
     if ($('#tablewrap')) $('#tablewrap').hidden = v !== 'list';
     if ($('#statPanel')) $('#statPanel').hidden = v !== 'stat';
     if ($('#modelPanel')) $('#modelPanel').hidden = v !== 'models';
@@ -10336,6 +10387,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     }, true);
     window.addEventListener('resize', function () {
     if (state.editing) closeEditor(true);
+    applyResponsiveCopy();
     applyViewChrome();
   });
   }
@@ -10395,6 +10447,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if ($('#mmAdd')) $('#mmAdd').addEventListener('click', mmAddModel);
     if ($('#mmBack')) $('#mmBack').addEventListener('click', function () { setView('list'); });
     bind();
+    applyResponsiveCopy();
     window.setInterval(function () {
       if (document.hidden) return;
       updateShipBar();
