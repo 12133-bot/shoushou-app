@@ -172,15 +172,19 @@ async function handleInbox(request) {
     files.sort((a, b) => (String(a.name) < String(b.name) ? -1 : 1));
     const picked = files.slice(-MAX_ITEMS);
     const items = [];
+    const dbg = [];
     for (const f of picked) {
       try {
         const j = await getFile(f.name);
-        if (!j || !j.content) continue;
+        if (!j || !j.content) { dbg.push({ id: f.name, step: 'no-content' }); continue; }
         const plain = await decryptText(new TextDecoder().decode(unb64(j.content)));
         if (plain) items.push({ id: f.name.replace(/\.json$/i, ''), text: plain });
-      } catch (e) {}
+        else dbg.push({ id: f.name, step: 'empty-plain' });
+      } catch (e) {
+        dbg.push({ id: f.name, step: 'error', error: String(e && e.message || e) });
+      }
     }
-    return json({ ok: true, items, count: items.length });
+    return json({ ok: true, items, count: items.length, dbg: dbg.slice(0, 5) });
   }
 
   if (request.method === 'DELETE') {
