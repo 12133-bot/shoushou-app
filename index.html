@@ -2634,7 +2634,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 17:52:34</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 17:55:29</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3410,7 +3410,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"4loUZdyzjzYKbjYf","ct":"gVfprdtTInI3xYIOy/7wC1eJWXtHRVLBx6ffEW/tLZKfCePwhW2SrGdAsMdfbK1RqSSvOOEwz96R4ihbB22TTRWLnEsSE+GIq8ydZenN60VdA7hp5V9HSnlIsMQ7lp+Vedwo795zqRYof0idjls/Pf76NmIaw8G9DUjNp6w2rNGhODYQzOeLtdCyWVIlBmU0X4wisfCzbKF3kKG4ngD+8HUF7gPBCBv4HPl4R9c0Om8KxSj2cwvWfrDiYXr+f0k1ZW0/vvhsVpxXNhIBMJ5b2BlbAhxzWA1nUpcnJmZ6vrChhgzVjlPDG06nGzSlmlwIHCLJ/o3nsf00yQ46NRXKXcsTZPF0bYOkbUUGEIf7oAFO4yglmhIRKU2AgphVsrQ6Pbg//IHvEpTt/LoZCkQHJDJ2VAVxEVaPpl6YjKQenXBfWxIsCwdJfBeE0Nx1yEqA7TatmkaR57E+vQ7/KuIM434n2zsNwmuW7KiCtg=="};
+  var ENC_CONFIG = {"v":1,"iv":"FLMITW5znos8XQhO","ct":"4RjDGoBBy9vBbakJHf3StnXJ3wawd5dsW6xxv5C6USPghQIq/zEN9smiqQ0XN4bGZk4Yztz4EvUyciFF1f7eZWk97Qngjhwe8ljsIhWMQibP4nDheK4MY3HIg2XLsINjmeNXbd3uJgiw+PED/MijBzSGeCYETqjT9g0KvkMUlT0BBXCq5kaZLuliwURkx8TyXzgeUw9kZXTXuKYWjwnCEz0SRi+PAeLg/MB/pzPLc5BMCnWhvJE5TGLtZHxgLsPmDsI5YtEAbWwf3KvVye/CxovXULz28ibIAGkQTzZBXaEDKgLQX+/A3qD9CpbHdII6lhYGaupR4qFDgjweHdLAnoh0yP20a3dLYciBK7JCXgRdP3tGLQ5M6FQabhLl8S3b0u39cAis1iQ03DMgdqH0ryityKa3aMzggwpGjAONkn90z4ty5G2rVaUd/s1B0YovXD3bFrnFCnr2+kqUySrJGVvAZxBWn+4e7m3qpg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -8330,6 +8330,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     }
     navigator.clipboard.readText().then(function (t) {
       if (!t || !t.trim()) { toast('剪贴板是空的；先让快捷指令复制文字或上传收件箱'); return; }
+      if (ocrDetectKind(t) !== 'sell') { toast('这段文字像购买截图，卖出请用「相册识别」或换一条快捷指令文字'); return; }
       if (!fillSellFromOcr(t)) toast('没识别出卖家信息，请核对截图文字');
     }).catch(function () {
       toast('读剪贴板被拒绝，请允许权限，或让快捷指令上传后台收件箱');
@@ -8348,10 +8349,13 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       })
       .then(function (data) {
         var items = data && Array.isArray(data.items) ? data.items : [];
-        if (items.length) {
-          var item = items[items.length - 1];
+        var item = null;
+        for (var i = items.length - 1; i >= 0; i--) {
+          if (items[i] && ocrDetectKind(items[i].text) === 'sell') { item = items[i]; break; }
+        }
+        if (item) {
           var meta = { id: item.id, count: data.count || items.length };
-          if (item && item.id && fillSellFromOcr(item.text, meta)) {
+          if (item.id && fillSellFromOcr(item.text, meta)) {
             setInboxBadge(items.length);
             toast('已从后台收件箱导入，保存后自动清除');
             return;
