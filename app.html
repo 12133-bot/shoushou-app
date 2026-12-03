@@ -2648,7 +2648,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 20:39:08</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 20:42:41</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3424,7 +3424,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"hQBph+LsuWjOg2G7","ct":"iLS/ueESJ004fQ01lyrU/ZbWk0ivZouAClSKErmRD5iLDIyMax8gfyvEWl3xkw2ciO0f1ckb5FIisHQP3wXQmdVMjqfppcacxuvwUd5xXplKQy/UfhNWL6wzCVc0TvoqnviuGzx/mlVWYMaV5No7f6iYpA410wsZNJ7ef3IGPdVoqf5jh+UNFEq8FfmpGHkILSvz6c6qVxVToluq8CJCvkXEeIUxUz7wjD6QfQEZQKPylymrYl5BheWYdxj9pJZcRlsKkEn2jy1uLJYz4EWIrYtM8cEtEtoHeoJFFa1RJQrJCvn80OfV8qhlElR7jT0vBIpAJU1dYNZbwxOh0ZrXsDqpZ9VnzovoE9XWmmu4ky3FO17e5KxvA3zubdjVH62hyu2B6iq9kffhVW6P89Z2Flna7n0gACslBF233xdq48d0xEqSMLkVC4Ax9BxbmJLgrDI73jE+niMKBJeG4IramyTWD22DBk0TqQEDNQ=="};
+  var ENC_CONFIG = {"v":1,"iv":"Q2Kjd4N0Uu4Qt5IB","ct":"qt3xQDpThr38F5jaGRNGIBlCB10J9CTElZqrcnbJJecD9oapKh0qdeFG3vBq0cXOMytGvt9fCiR6XEaq73oCwtbOUuGRDE4bDguDvXe99XEePG+PFrBXFEf+Q7FB07M46Fjp0MINJFMcZt/7oIoioqBhACVbYzqalNVkDeyIa4BSOBZmBLp4rvYhe3Rx7aEfZ90op5mI2hWVND/QinW5C8UxSW8NuOwB0ObWpwHtgEXCZhSefoLLKtHoFwUorV3VYvA5d8jMx9axBPooilT5I6lsF5Y8lLAGJrkVuPziuH6ve/C9pN8kgEak/L1KeFFVjVw9Y4MXhrom0cyYWYSNVVxf9yAGEKw2RMgq8KqgnuwUVje3+fVFL71jdAIXfTSRN+Rv2OyXuSlzNOaW/esJdv8tBZEeEgUZrCFlcjbHiv4kfuYfyfIfUga0XOcvgSI7y4zrVpmYVL1IdqSsdEt1yp3YAQ54ebJNoDqT/A=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7855,7 +7855,13 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       try { f.elements.model.focus({ preventScroll: true }); } catch (e) {}
     }, 40);
   }
-  function closeModal() { dropLayer(); $('#modal').hidden = true; editingId = null; INBOX.current = null; }
+  function closeModal() {
+    ocrRunToken++;
+    dropLayer();
+    $('#modal').hidden = true;
+    editingId = null;
+    INBOX.current = null;
+  }
 
   function maybeFillSellDate() {
     var f = $('#form').elements;
@@ -8436,6 +8442,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   var lastOcrFile = null;
   var ocrWorker = null;
   var tesseractLoading = null;
+  var ocrRunToken = 0;
 
   function readAsDataURL(file) {
     return new Promise(function (resolve, reject) {
@@ -9063,10 +9070,12 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
 
   function runOcr(file, force) {
     var t0 = Date.now();
+    var runToken = ++ocrRunToken;
     $('#shotTip').textContent = '正在尝试自动识别…（第一次要下载约 6MB 识别组件，之后会缓存）';
     return getOcrWorker().then(function (w) {
       return w.recognize(file);
     }).then(function (res) {
+      if (runToken !== ocrRunToken || $('#modal').hidden) return;
       var text = (res && res.data && res.data.text) ? res.data.text : '';
       var extra = applyOcrFields(text);
       var list = extractDates(text);
@@ -9083,6 +9092,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       setShotDateText(best.iso, '');
       noteShotMismatch((extra ? extra + '。' : '') + '截图日期 ' + fmtDate(best.iso) + '，识别用时约 ' + secs + ' 秒。');
     }).catch(function (err) {
+      if (runToken !== ocrRunToken || $('#modal').hidden) return;
       noteShotMismatch('自动识别用不了（' + (err && err.message ? err.message : '需要联网') +
         '），请在上面手动选日期。');
     });
