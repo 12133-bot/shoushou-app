@@ -59,7 +59,7 @@ input,select,textarea{font:inherit;color:inherit}
 .app{max-width:1560px;margin:0 auto;padding:20px 20px 56px}
 
 /* ---------- 顶栏 ---------- */
-.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;position:relative;z-index:40}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{
   width:42px;height:42px;border-radius:12px;flex:none;
@@ -127,6 +127,12 @@ body.selecting .lhead,body.selecting .lfoot{padding-left:46px}
   width:34px;padding:0;justify-content:center;flex:none;
 }
 .btn.icobtn svg{display:block}
+#ocrBtn{position:relative}
+.ocr-badge{
+  position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;padding:0 4px;
+  border-radius:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  line-height:15px;text-align:center;box-shadow:0 0 0 2px var(--card);
+}
 @media (max-width:900px){
   .btn.icobtn{width:32px;height:32px}
 }
@@ -179,6 +185,7 @@ body.selecting .lhead,body.selecting .lfoot{padding-left:46px}
 }
 .menu button:hover{background:var(--card-2);color:var(--txt)}
 .menu button.danger{color:var(--red)}
+.menu-label{padding:7px 10px 3px;font-size:10.5px;color:var(--txt-3);letter-spacing:.04em}
 .menu-note{
   padding:7px 10px 3px;font-size:11px;color:var(--txt-3);
   border-top:1px solid var(--line-2);margin-top:5px;
@@ -600,17 +607,19 @@ tr.grp.open .gname{color:var(--accent)}
 }
 .sellitem .buymeta{margin-top:4px;font-size:11.5px;color:var(--txt-3)}
 .sellgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sellgrid .field{display:flex;flex-direction:column;gap:5px}
+.sellgrid .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .sellgrid label{font-size:12px;color:var(--txt-3)}
-.sellgrid input{
-  height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+.sellgrid input,.sellgrid select{
+  width:100%;min-width:0;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
   background:var(--card-2);color:var(--txt);font:inherit;outline:none;
 }
-.sellgrid input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.sellgrid select{padding-right:26px}
+.sellgrid input:focus,.sellgrid select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .sellrow{display:flex;align-items:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
 .sellcheck{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--txt-2);cursor:pointer}
 .sellrow .tip{font-size:11px;color:var(--txt-3);flex:1 1 120px}
 .icon.sellico{color:var(--green);font-weight:700}
+.icon.shipico{color:#b86b00;font-weight:700}
 
 /* 待办提醒横幅 */
 .banner.todobar{
@@ -618,6 +627,85 @@ tr.grp.open .gname{color:var(--accent)}
   border:1px solid var(--accent);color:var(--txt);
 }
 .banner.todobar b{color:var(--accent)}
+.banner.shipbar{border-color:#e8a33d;background:linear-gradient(90deg,#fff4e2,transparent)}
+.banner.shipbar b{color:#b86b00}
+.shipdlg-card{width:min(520px,100%)}
+.shipbody{padding:8px 20px 14px;max-height:56vh;overflow:auto}
+.shipitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.shipitem:last-child{border-bottom:0}
+.shipitem .sname{flex:1 1 auto;min-width:0;font-size:13px}
+.shipitem .sname b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shipitem .smeta{font-size:11.5px;color:var(--txt-3);line-height:1.55}
+.shipitem .sleft{font-size:12px;font-weight:600;white-space:nowrap;color:var(--green)}
+.shipitem .sleft.warn{color:#b86b00}
+.shipitem .sleft.bad{color:var(--red)}
+.shipitem .btn{flex:none}
+.shipempty{padding:20px;color:var(--txt-3);text-align:center;font-size:13px}
+
+/* 截图识别 */
+.ocrdlg-card{width:min(560px,100%)}
+.ocrbody{padding:14px 18px 10px}
+.ocrkind{display:flex;gap:6px;margin-bottom:12px;background:var(--card-2);padding:4px;border-radius:10px}
+.ocrkind button{
+  flex:1;height:32px;border:0;border-radius:7px;background:transparent;
+  color:var(--txt-2);font-size:13px;font-weight:600;
+}
+.ocrkind button.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.ocrline{display:flex;gap:12px;padding:5px 0;font-size:13px;line-height:1.55;border-bottom:1px solid var(--line-2)}
+.ocrline:last-child{border-bottom:0}
+.ocrline .k{flex:0 0 68px;color:var(--txt-3)}
+.ocrline .v{flex:1 1 auto;min-width:0;color:var(--txt);word-break:break-word}
+.ocrhint{margin:10px 0 4px;font-size:11.5px;color:var(--txt-3);line-height:1.6}
+.ocr-amt{display:flex;gap:6px;flex-wrap:wrap}
+.ocr-amt button{
+  height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--txt-2);font-size:12px;
+}
+.ocr-amt button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+/* 本机使用统计 */
+.usagedlg-card{width:min(560px,100%)}
+.usagebody{padding:14px 18px 8px}
+.usage-empty{padding:20px 0;text-align:center;color:var(--txt-3);font-size:12.5px;line-height:1.8}
+.urow{
+  display:flex;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--line-2);font-size:13px;
+}
+.urow:last-child{border-bottom:0}
+.urow .uname{flex:1 1 auto;min-width:0;color:var(--txt)}
+.urow .ucount{flex:none;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.urow .utime{flex:none;width:88px;text-align:right;color:var(--txt-3);font-size:11px}
+
+.settingsdlg-card{width:min(560px,100%)}
+.settingsbody{padding:9px 18px 14px}
+.setgroup{
+  margin:13px 0 7px;font-size:11px;color:var(--txt-3);letter-spacing:.05em;
+}
+.setgroup:first-child{margin-top:2px}
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setgrid button{
+  min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--card-2);color:var(--txt-2);font-size:12.5px;text-align:left;
+}
+.setgrid button:hover{background:var(--card);color:var(--txt);border-color:var(--line-3)}
+.setgrid button.danger{color:var(--red)}
+@media (max-width:520px){.setgrid{grid-template-columns:1fr}}
+.occand{margin-top:10px;border-top:1px solid var(--line-2);padding-top:8px}
+.occand .occhead{font-size:11.5px;color:var(--txt-3);margin-bottom:3px}
+.occand button{
+  display:flex;width:100%;align-items:center;gap:8px;text-align:left;
+  padding:9px 4px;border:0;border-bottom:1px solid var(--line-2);background:transparent;
+}
+.occand button:last-child{border-bottom:0}
+.occand button.on{color:var(--accent)}
+.occand .ocname{flex:1 1 auto;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.occand .ocmeta{flex:none;font-size:11px;color:var(--txt-3)}
+.ocrrawwrap{margin-top:10px;font-size:12px;color:var(--txt-3)}
+.ocrrawwrap summary{cursor:pointer;outline:none}
+.ocrrawwrap pre{
+  margin:8px 0 0;padding:10px;max-height:180px;overflow:auto;white-space:pre-wrap;
+  background:var(--card-2);border-radius:8px;color:var(--txt-2);font-size:11.5px;line-height:1.6;
+}
 /* 库存结构：可展开 */
 .stattable .agr{cursor:pointer}
 .agetable .agr .aname{flex-direction:row;align-items:center;gap:5px}
@@ -677,6 +765,13 @@ tr.grp.open .gname{color:var(--accent)}
   color:inherit;font-size:12.5px;height:30px;padding:0 12px;flex:none;
 }
 .banner .btn + button{margin-left:8px}
+.banner.updatebar{
+  background:var(--accent-soft);color:var(--accent);
+  border-color:rgba(37,99,235,.22);
+}
+.banner.updatebar .btn{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
 
 /* ---------- 浮层编辑 ---------- */
 .float-edit{
@@ -708,12 +803,13 @@ tr.grp.open .gname{color:var(--accent)}
   border:1px solid currentColor;border-radius:4px;padding:0 4px;
   margin-left:5px;vertical-align:1px;
 }
-.field input[type=text],.field input[type=date],.field textarea{
+.field input[type=text],.field input[type=date],.field select,.field textarea{
   height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
   background:var(--card-2);outline:none;width:100%;
 }
+.field select{font-size:12.5px;color:var(--txt)}
 .field textarea{height:auto;min-height:64px;padding:8px 10px;resize:vertical}
-.field input:focus,.field textarea:focus{
+.field input:focus,.field select:focus,.field textarea:focus{
   border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft)
 }
 .field .tip{font-size:11px;color:var(--txt-3)}
@@ -750,6 +846,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 .shot-actions{display:flex;gap:6px;flex-wrap:wrap}
 .shotdot{display:inline-block;margin-right:5px;font-size:12px;cursor:zoom-in;opacity:.8}
 .shotdot:hover{opacity:1}
+.asbadge{
+  display:inline-block;margin-right:5px;padding:0 5px;border-radius:4px;
+  background:var(--accent-soft);color:var(--accent);font-size:10.5px;
+  vertical-align:1px;white-space:nowrap;
+}
 #lightbox{position:fixed;inset:0;z-index:1200;background:rgba(10,14,20,.82);
   display:grid;place-items:center;padding:24px;cursor:zoom-out}
 #lightbox img{max-width:94vw;max-height:92vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -885,6 +986,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
 /* 使用说明 */
 .helpcard{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.buildtag{font-size:10.5px;font-weight:400;color:var(--txt-3);margin-left:8px;letter-spacing:0}
 .help-nav{
   display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;
   border-bottom:1px solid var(--line-2);background:var(--card);flex:none;
@@ -1462,14 +1564,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .modal-head h2{font-size:15px}
   .form{grid-template-columns:1fr;gap:12px;
     padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
-  .field input[type=text],.field input[type=date],.field textarea{height:42px;font-size:16px}
+  .field input[type=text],.field input[type=date],.field select,.field textarea{height:42px;font-size:16px}
   .field textarea{min-height:70px;padding-top:10px}
   .field .date-row input[type=date]{height:42px;font-size:16px}
   .date-row .btn{height:42px}
   .field .shot-date-row input[type=date]{height:38px;font-size:16px}
   .check{height:42px}
   .modal-foot{position:sticky;bottom:0;background:var(--card);
-    padding:12px 0 calc(4px + env(safe-area-inset-bottom));z-index:3}
+    padding:12px 16px calc(4px + env(safe-area-inset-bottom));z-index:3}
   .modal-foot .btn{flex:1 1 auto;height:44px}
   .ask-card{width:calc(100% - 28px);height:auto;max-height:80vh;border-radius:14px;border:1px solid var(--line)}
   #ask{padding:14px;place-items:center}
@@ -1489,6 +1591,124 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .guide-foot{padding:12px 18px 14px}
   .guide-foot .btn{height:38px;padding:0 14px}
 }
+/* ---------- UI 动效与视觉细节 ---------- */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(900px 380px at 8% -8%, rgba(37,99,235,.085), transparent 66%),
+    radial-gradient(760px 340px at 96% 0%, rgba(109,94,252,.065), transparent 62%);
+  background-attachment:fixed;
+}
+html[data-theme="dark"] body{
+  background-image:
+    radial-gradient(900px 380px at 8% -8%, rgba(79,134,247,.13), transparent 66%),
+    radial-gradient(760px 340px at 96% 0%, rgba(109,94,252,.10), transparent 62%);
+}
+button{transition:background-color .16s var(--ease-soft),border-color .16s var(--ease-soft),color .16s var(--ease-soft),box-shadow .18s var(--ease-soft),transform .13s var(--ease-soft)}
+button:active{transform:translateY(1px) scale(.985)}
+input,select,textarea{transition:border-color .16s var(--ease-soft),box-shadow .16s var(--ease-soft),background-color .16s var(--ease-soft)}
+.btn:hover{box-shadow:0 4px 12px rgba(16,24,40,.10)}
+html[data-theme="dark"] .btn:hover{box-shadow:0 4px 14px rgba(0,0,0,.32)}
+
+@media (hover:hover) and (pointer:fine){
+  .stat:hover{transform:translateY(-2px);border-color:var(--line-3);box-shadow:0 8px 22px rgba(16,24,40,.08)}
+  html[data-theme="dark"] .stat:hover{box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .lrow:hover{background:linear-gradient(90deg,var(--card-2),var(--card))}
+  .lgrp:hover{transform:translateX(1px)}
+  .tab:hover{color:var(--txt)}
+}
+.stat{transition:transform .2s var(--ease-out),border-color .2s,box-shadow .2s}
+.toolbar .tab{transition:background-color .18s var(--ease-soft),color .18s,box-shadow .18s,transform .13s var(--ease-soft)}
+.toolbar .tab.active{box-shadow:0 5px 14px rgba(37,99,235,.20)}
+html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,247,.22)}
+.lrow{transition:background-color .16s var(--ease-soft),box-shadow .16s var(--ease-soft)}
+.lgrp{transition:background-color .16s var(--ease-soft),box-shadow .16s,transform .16s var(--ease-soft)}
+.lgrp .gchev{transition:color .16s,transform .16s var(--ease-out)}
+.lgrp:hover .gchev{transform:translateX(2px)}
+
+/* 弹窗 / 横幅 / 选择条入场 */
+@keyframes maskIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes bannerIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes barUp{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes dotPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.modal:not([hidden]) .modal-mask{animation:maskIn .18s ease-out}
+.modal:not([hidden]) .modal-card{animation:modalIn .24s var(--ease-out)}
+.top{animation:riseIn .32s var(--ease-out) both}
+.stats{animation:riseIn .34s .03s var(--ease-out) both}
+.toolbar{animation:riseIn .34s .06s var(--ease-out) both}
+.listcard{animation:riseIn .36s .09s var(--ease-out) both}
+.statpanel:not([hidden]){animation:riseIn .24s var(--ease-out) both}
+.modal-mask{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.banner:not([hidden]){animation:bannerIn .22s var(--ease-out)}
+.selbar{animation:barUp .2s var(--ease-out)}
+.syncstate.busy .dot{animation:dotPulse 1.1s ease-in-out infinite}
+.fab{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+@media (hover:hover){
+  .fab:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 14px 30px rgba(37,99,235,.34)}
+}
+.tablewrap::-webkit-scrollbar{width:10px;height:10px}
+.tablewrap::-webkit-scrollbar-thumb{background:var(--line-3);border-radius:8px;border:2px solid var(--card)}
+.tablewrap::-webkit-scrollbar-track{background:transparent}
+.toast{transition:opacity .18s var(--ease-out),transform .18s var(--ease-out)}
+
+@media (max-width:900px){
+  .syncstate{
+    padding:4px 8px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);box-shadow:var(--shadow);line-height:1.2;
+  }
+  .stat:active{transform:scale(.985)}
+  .lrow:active{transform:scale(.997)}
+  .lgrp:active{transform:scale(.997)}
+  .lcell.c-act .icon:active{background:var(--accent-soft);color:var(--accent)}
+}
+@keyframes sheetIn{from{opacity:.7;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes barUpMobile{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:900px){
+  .selbar{animation:barUpMobile .2s var(--ease-out)}
+  .fab:active{transform:scale(.94)}
+}
+@media (max-width:760px){
+  .modal:not([hidden]) .modal-card{animation:sheetIn .24s var(--ease-out)}
+  .modal-mask{backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px)}
+  .banner:not([hidden]){animation:bannerIn .2s var(--ease-out)}
+  /* 卖出弹窗：手机上一律单列，避免 iOS 原生日期控件的最小宽度把两列撑开 */
+  .sellgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .sellgrid .field{grid-column:1/-1;min-width:0}
+  .sellgrid input,.sellgrid select{width:100%;max-width:100%;min-width:0}
+  /* iOS 原生日期控件有最小宽度：用外壳画边框，内部裁切，避免把右边撑出屏幕 */
+  .sellgrid .datefield{
+    position:relative;height:42px;border:1px solid var(--line);border-radius:9px;
+    background:var(--card-2);overflow:hidden;
+  }
+  .sellgrid .datefield:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .sellgrid .datefield input[type=date]{
+    height:40px;width:100%;max-width:100%;min-width:0;border:0;border-radius:0;
+    background:transparent;box-shadow:none;padding:0 10px;font-size:16px;
+  }
+  .sellgrid .datefield input[type=date]:focus{border:0;box-shadow:none;background:transparent}
+  /* 卖出弹窗：勾选/截图提示/识别按钮在手机上不要互相挤 */
+  .sellrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .sellrow .sellcheck{flex:0 0 auto}
+  .sellrow #sPick{order:2;margin-left:auto;flex:none}
+  .sellrow .tip{order:3;flex:1 1 100%;font-size:11px;line-height:1.5;margin:0}
+  /* 手机端统一走快捷指令原生 OCR，不再下载 6MB Tesseract */
+  #shotOcr,#sPick,.sellrow .tip{display:none!important}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+
 @media print{
   .top-actions,.toolbar,.notes,.banner,td.act,th:last-child,.modal,.toast{display:none !important}
   body{background:#fff}
@@ -1521,27 +1741,25 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           <path d="M8.4 10.7l7.2-4.2M8.4 13.3l7.2 4.2"/>
         </svg>
       </button>
+      <button class="btn ghost icobtn" id="ocrBtn" title="从剪贴板导入截图文字" aria-label="截图导入">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4h6a2 2 0 0 1 2 2v14H7V6a2 2 0 0 1 2-2z"/>
+          <path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4"/>
+        </svg>
+        <span class="ocr-badge" id="ocrBadge" hidden></span>
+      </button>
       <button class="btn ghost" id="themeBtn" title="切换深色 / 浅色">◐</button>
       <div class="menu-wrap">
         <button class="btn ghost" id="moreBtn">更多 ▾</button>
         <div class="menu" id="moreMenu" hidden>
+          <div class="menu-label">日常</div>
           <button data-act="guide">使用说明</button>
           <button data-act="models">型号管理</button>
-          <button data-act="versions">历史版本…</button>
-          <button data-act="health">数据体检…</button>
-          <button data-act="rule">回款规则…</button>
-          <button data-act="cloud">云同步与提醒…</button>
-          <button data-act="datasource" id="dsBtn">数据源：本机 / 云端…</button>
-          <button data-act="pair">自动更新配对…</button>
-          <button data-act="qr">手机扫码打开…</button>
-          <hr>
           <button data-act="exportCsv">导出表格（CSV）</button>
           <button data-act="exportJson">导出备份（JSON）</button>
-          <hr>
-          <button data-act="importReplace">导入备份 · 替换现有</button>
-          <button data-act="importMerge">导入备份 · 追加合并</button>
-          <hr>
-          <button data-act="reset" class="danger">恢复为初始数据</button>
+          <div class="menu-label">设置与高级</div>
+          <button data-act="settings">设置与高级…</button>
           <div class="menu-note" id="perfNote"></div>
         </div>
       </div>
@@ -1552,6 +1770,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   <div class="banner" id="banner" hidden>
     <span id="bannerText"></span>
     <button data-act="dismissBanner" title="关闭">✕</button>
+  </div>
+
+  <div class="banner updatebar" id="updateBar" hidden>
+    <span>新版本已就绪，刷新后生效。</span>
+    <button type="button" class="btn sm" id="updateNow">立即刷新</button>
+    <button type="button" data-act="dismissUpdate" title="关闭">✕</button>
   </div>
 
   <div class="banner" id="conflictBar" hidden>
@@ -1565,6 +1789,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     <span id="todoText"></span>
     <button type="button" class="btn sm" id="todoGo">去看看</button>
     <button type="button" data-act="dismissTodo" title="关闭">✕</button>
+  </div>
+
+  <div class="banner todobar shipbar" id="shipBar" hidden>
+    <span id="shipText"></span>
+    <button type="button" class="btn sm" id="shipGo">处理</button>
   </div>
 
   <div class="banner" id="backupBar" hidden>
@@ -1606,6 +1835,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         <option value="unsold">未售出</option>
         <option value="paid">已回款</option>
         <option value="unpaid">未回款</option>
+      </select>
+      <select class="f" id="fAfterSale">
+        <option value="">全部保障</option>
+        <option value="售后无忧">售后无忧</option>
+        <option value="7天无理由">7天无理由</option>
       </select>
     <select class="f" id="fPlatform"></select>
     <select class="f" id="fProduct"></select>
@@ -1704,6 +1938,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         <tfoot id="repFoot"></tfoot>
       </table>
     </div>
+    <div class="hnote" id="afterSaleSummary" hidden></div>
 
     <div class="sechead">经营分析 · 当前筛选范围</div>
     <div class="ankpis" id="anKpis"></div>
@@ -1911,6 +2146,17 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
               <input type="date" id="f_sellDate" name="sellDate">
               <span class="tip">填了才能按「成交月」统计利润</span>
             </div>
+            <div class="field"><label for="f_shipMode">履约方式</label>
+              <select id="f_shipMode" name="shipMode">
+                <option value="spot">现货（36 小时）</option>
+                <option value="fast">极速（24 小时）</option>
+                <option value="direct">直发（24 小时）</option>
+              </select>
+              <span class="tip">用于首页待发货倒计时</span>
+            </div>
+            <div class="field"><label>发货状态</label>
+              <div class="check"><input type="checkbox" id="f_shipped" name="shipped"><label for="f_shipped">已发货</label></div>
+            </div>
             <div class="field"><label for="f_income">实际收入</label>
               <input type="text" id="f_income" name="income" inputmode="decimal" placeholder="扣掉平台费后到手">
               <span class="tip">到手金额，通常比售出金额少平台佣金</span>
@@ -2061,7 +2307,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       <div class="qrurl" id="phoneUrl"></div>
       <button type="button" class="btn sm" id="qrCopy">复制网址</button>
       <div class="qrpairs" id="pairBox" hidden>
-        <div class="qrtip">已经添加过图标的手机：<br>在 App 里「更多 → 自动更新配对」粘贴下面配对码，只填一次</div>
+        <div class="qrtip">已经添加过图标的手机：<br>在 App 里「设置与高级 → 自动更新配对」粘贴下面配对码，只填一次</div>
         <div class="qrurl" id="pairCode"></div>
         <button type="button" class="btn sm" id="pairCopy">复制配对码</button>
       </div>
@@ -2194,9 +2440,21 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         <div class="field"><label for="s_sellAmount">售出金额</label>
           <input type="text" id="s_sellAmount" inputmode="decimal" placeholder="买家实付"></div>
         <div class="field"><label for="s_sellDate">卖出日期</label>
-          <input type="date" id="s_sellDate"></div>
+          <div class="datefield"><input type="date" id="s_sellDate"></div></div>
+        <div class="field"><label for="s_shipMode">履约方式</label>
+          <select id="s_shipMode">
+            <option value="spot">现货（36 小时）</option>
+            <option value="fast">极速（24 小时）</option>
+            <option value="direct">直发（24 小时）</option>
+          </select></div>
         <div class="field"><label for="s_income">实际收入</label>
           <input type="text" id="s_income" inputmode="decimal" placeholder="到手金额"></div>
+        <div class="field"><label for="s_afterSale">保障方式</label>
+          <select id="s_afterSale">
+            <option value="">不填</option>
+            <option value="7天无理由">7天无理由</option>
+            <option value="售后无忧">售后无忧</option>
+          </select></div>
       </div>
       <div class="sellrow">
         <label class="sellcheck"><input type="checkbox" id="s_paid"><span>钱已到账</span></label>
@@ -2210,6 +2468,100 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       <button type="button" class="btn" id="sReturn" hidden>标记退货</button>
       <button type="button" class="btn" data-sell-close="1">取消</button>
       <button type="button" class="btn primary" id="sSellSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="shipDlg" hidden>
+  <div class="modal-mask" data-ship-close="1"></div>
+  <div class="modal-card shipdlg-card">
+    <div class="modal-head">
+      <h2>待发货</h2>
+      <button type="button" class="icon" data-ship-close="1" title="关闭">✕</button>
+    </div>
+    <div class="shipbody" id="shipBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="shipAll">全部标记已发货</button>
+      <button type="button" class="btn primary" data-ship-close="1">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ocrDlg" hidden>
+  <div class="modal-mask" data-ocr-close="1"></div>
+  <div class="modal-card ocrdlg-card">
+    <div class="modal-head">
+      <h2>截图识别</h2>
+      <button type="button" class="icon" data-ocr-close="1" title="关闭">✕</button>
+    </div>
+    <div class="ocrbody">
+      <div class="ocrkind" id="ocrKind">
+        <button type="button" data-ocr-kind="buy">买入</button>
+        <button type="button" data-ocr-kind="sell">卖出</button>
+      </div>
+      <div id="ocrInfo"></div>
+      <div id="ocrCandidates"></div>
+      <details class="ocrrawwrap">
+        <summary>查看识别原文</summary>
+        <pre id="ocrRaw"></pre>
+      </details>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-ocr-close="1">取消</button>
+      <button type="button" class="btn primary" id="ocrGo">去填写</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="usageDlg" hidden>
+  <div class="modal-mask" data-usage-close="1"></div>
+  <div class="modal-card usagedlg-card">
+    <div class="modal-head">
+      <h2>使用统计</h2>
+      <button type="button" class="icon" data-usage-close="1" title="关闭">✕</button>
+    </div>
+    <div class="usagebody">
+      <div class="hnote">只记录在本机，不上传；用来判断哪些功能常用、哪些可以删。</div>
+      <div id="usageBody"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="usageClear">清空统计</button>
+      <button type="button" class="btn primary" data-usage-close="1">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settingsDlg" hidden>
+  <div class="modal-mask" data-settings-close="1"></div>
+  <div class="modal-card settingsdlg-card">
+    <div class="modal-head">
+      <h2>设置与高级</h2>
+      <button type="button" class="icon" data-settings-close="1" title="关闭">✕</button>
+    </div>
+    <div class="settingsbody">
+      <div class="setgroup">数据</div>
+      <div class="setgrid">
+        <button type="button" data-set-act="versions">历史版本</button>
+        <button type="button" data-set-act="health">数据体检</button>
+        <button type="button" data-set-act="importReplace">导入备份 · 替换</button>
+        <button type="button" data-set-act="importMerge">导入备份 · 合并</button>
+        <button type="button" data-set-act="reset" class="danger">恢复初始数据</button>
+      </div>
+      <div class="setgroup">云与设备</div>
+      <div class="setgrid">
+        <button type="button" data-set-act="cloud">云同步与提醒</button>
+        <button type="button" data-set-act="datasource">数据源</button>
+        <button type="button" data-set-act="pair">自动更新配对</button>
+        <button type="button" data-set-act="qr">手机扫码</button>
+      </div>
+      <div class="setgroup">工具</div>
+      <div class="setgrid">
+        <button type="button" data-set-act="rule">回款规则</button>
+        <button type="button" data-set-act="usage">使用统计</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn primary" data-settings-close="1">关闭</button>
     </div>
   </div>
 </div>
@@ -2253,7 +2605,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明</h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 17:06:56</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -2263,6 +2615,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         <button type="button" data-sec="h-ship">快递费与摊销</button>
         <button type="button" data-sec="h-view">看数据</button>
         <button type="button" data-sec="h-batch">快捷操作</button>
+        <button type="button" data-sec="h-ocr">截图导入</button>
         <button type="button" data-sec="h-model">型号管理</button>
         <button type="button" data-sec="h-settle">回款与结算</button>
         <button type="button" data-sec="h-health">数据体检</button>
@@ -2297,9 +2650,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li><b>进货</b>：截图 →「＋ 新增记录」→ 填型号/尺码/金额 → 保存</li>
             <li><b>卖出</b>：明细里找到这件 → 点行末的 <b>¥</b> → 填售出金额、日期、实际收入 → 回车保存
               <div class="hsub">也可以贴得物订单截图，点「贴截图识别」自动填。
-                库存账龄只用来查看，卖出 / 退货都在这边登记，库存会自动同步。</div></li>
+                库存账龄只用来查看，卖出 / 退货都在这边登记，库存会自动同步。
+                卖出后首页会出现「待发货」倒计时；发货后点 <b>已发货</b> 即可，
+                极速 / 直发可在卖出窗口改成对应时效。</div></li>
             <li><b>回款</b>：钱到账后，点记录里的「回款」格子切成「是」，或者批量标已回款
-              <div class="hsub">不想手动记时间，去「更多 → 回款规则」选好得物结算方式，
+              <div class="hsub">不想手动记时间，去「设置与高级 → 回款规则」选好得物结算方式，
                 填了卖出日期就会自动推算回款日期。</div></li>
             <li><b>看账</b>：顶上的统计卡看总账；明细按型号分组看单品；报表看每月赚多少
               <div class=hsub>把时间范围切成「本月 / 近 7 天 / 近 30 天」，
@@ -2319,7 +2674,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li><b>快递费</b>：备注里写「快递12」也会自动带出</li>
             <li>利润默认自动算；<b>你手动改过利润后，就不再自动覆盖</b></li>
             <li>列表里利润后面的小 <b>◈</b> 表示这条含返现/补偿，鼠标悬停能看到完整算式</li>
-            <li>哪条对不上，用「更多 → 数据体检」一眼查出来</li>
+            <li>哪条对不上，用「设置与高级 → 数据体检」一眼查出来</li>
           </ul>
         </section>
 
@@ -2407,6 +2762,22 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           </ul>
         </section>
 
+        <section id="h-ocr">
+          <h3>截图导入（苹果快捷指令）</h3>
+          <ol>
+            <li>在 iPhone「快捷指令」里新建：提取图像文本 → POST 到收件箱 → 删除照片。</li>
+            <li>iOS 27 以上可以在「自动化 → 截图」里设为自动运行；旧系统用分享菜单或背面轻点。</li>
+            <li>快捷指令上传后，App 启动或回到前台会自动弹确认；也可以点顶栏单据图标走剪贴板备用。</li>
+            <li>确认是买入还是卖出，核对金额、订单号、日期；卖出时选一条未售库存。</li>
+            <li>买入会填好新增记录，卖出会填好卖出弹窗，最后手动保存。</li>
+          </ol>
+          <div class="hnote">收件箱状态：<span id="inboxHealth">未检查</span>
+            <button type="button" class="btn sm" id="inboxCheckBtn" style="margin-left:8px">检查</button>
+          </div>
+          <p>截图不会存进账本；删除的照片会在「最近删除」保留 30 天。详细配置见电脑上的
+            「苹果快捷指令-截图导入.txt」。</p>
+        </section>
+
         <section id="h-model">
           <h3>型号管理（更多 → 型号管理）</h3>
           <ul>
@@ -2433,7 +2804,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
                 买家迟迟不取件时，极端可能拖到 30 天以上</li>
             <li><b>不支持退货</b>：商品鉴别通过并向买家发货后约 <b>2 小时</b>结算，基本当天到账</li>
           </ul>
-          <p>在「更多 → 回款规则…」里选一种，并填「卖出后多少天回款」（默认 10 天）。选好之后：</p>
+          <p>在「设置与高级 → 回款规则…」里选一种，并填「卖出后多少天回款」（默认 10 天）。选好之后：</p>
           <ul>
             <li>录记录时填了<b>卖出日期</b>，<b>回款日期自动算出来</b>，
                 下面还会提示「预计 11.20 回款（已到期）」</li>
@@ -2445,7 +2816,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         </section>
 
         <section id="h-health">
-          <h3>数据体检（更多 → 数据体检）</h3>
+          <h3>数据体检（设置与高级 → 数据体检）</h3>
           <p>自动扫一遍全部记录，把可能有问题的挑出来，<b>点任意一条直接跳到那条记录去改</b>。</p>
           <ul>
             <li>买入金额缺失 / 尺码为空 / 商品名称为空</li>
@@ -2472,12 +2843,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
               <b>每周一</b>发上周情况、<b>每月 1 号</b>发上月月报、
               <b>每天</b>检查有没有该回款但没标已回款的</li>
           </ul>
-          <p>「更多 → 云同步与提醒」能看云端状态、手动同步、上传本机截图；
+          <p>「设置与高级 → 云同步与提醒」能看云端状态、手动同步、上传本机截图；
             截图多了会显示「N 张未引用」，点「清理旧截图」把没被任何记录引用的删掉；
             电脑服务每天也会自动清一次（新图先保护 24 小时），避免仓库越积越大。</p>
           <p><b>每日巡检</b>：电脑服务每 24 小时对比一次「本机 vs 云端」的条数、利润和截图，
             对不上会推微信提醒；云状态里能看上次巡检结果，也能点「立即巡检」手动查。</p>
-          <p><b>云端历史</b>：「更多 → 历史版本」里，上半部分是电脑本机快照，
+          <p><b>云端历史</b>：「设置与高级 → 历史版本」里，上半部分是电脑本机快照，
             下面「云端历史」是每次同步自动留的云端版本。点「查看」先看这一版有几条、利润多少，
             再决定要不要「恢复」。<b>手机上也能看、也能恢复</b>（手机不需要电脑开机）。</p>
           <div class=hnote><b>已经配置好了：</b>仓库 12133-bot/shoushou-ledger（私有），
@@ -2495,7 +2866,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           <ul>
             <li>数据存在两个地方：<b>这台电脑上的服务</b>（data.json）+ 浏览器本地，互为备份</li>
             <li><b>更多 → 导出备份</b>：导出完整 JSON（含截图）；导入可以整份替换，也可以只追加新记录</li>
-            <li><b>更多 → 历史版本</b>：每次保存都会自动留一份本机快照，保留最近 40 个；
+            <li><b>设置与高级 → 历史版本</b>：每次保存都会自动留一份本机快照，保留最近 40 个；
                 下面还有<b>云端历史</b>（每次同步自动留一版，手机也能看）。
                 <b>改错了、删错了，挑一个时间点「恢复」即可</b></li>
             <li><b>异地备份</b>：把目录写进 <code>extra_backup_dir.txt</code>（每行一个，去掉行首 #），
@@ -2537,7 +2908,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li>电脑页面开着也会自己更新：每 30 秒查一次服务端版本，手机改完不用切窗口/刷新</li>
             <li class="hwarn">云端模式需要网址带配置（现在主二维码是 <code>#pair=</code> 配对模式，
                 不再把 token 放进网址）。换手机 / 清缓存后重新扫电脑上的二维码即可；
-                已经装过图标的手机，在「更多 → 自动更新配对」粘贴配对码一次，
+                已经装过图标的手机，在「设置与高级 → 自动更新配对」粘贴配对码一次，
                 以后换 token 会自动更新，不用重加图标。</li>
           </ul>
         </section>
@@ -2550,14 +2921,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             <li><b>退货怎么记</b>：打开那件的 <b>¥</b> 窗口 → 左下角「标记退货」，
                 货自动回库存，原售出金额记进备注</li>
             <li><b>卖错了 / 改错了</b>：底部提示条的「撤销」，或 <kbd>Ctrl</kbd>+<kbd>Z</kbd>；
-                时间久了用「更多 → 历史版本」</li>
+                时间久了用「设置与高级 → 历史版本」</li>
             <li><b>页面打不开 / 一直转圈</b>：本机服务没起来，双击 <code>手机打开-启动服务.bat</code> 再试。
                 电脑上请用 Edge 打开</li>
-            <li><b>历史版本</b>：更多 → 历史版本；电脑看本机快照，手机看云端历史，都能先查看再恢复。</li>
+            <li><b>历史版本</b>：设置与高级 → 历史版本；电脑看本机快照，手机看云端历史，都能先查看再恢复。</li>
             <li><b>截图在另一台设备看不到</b>：截图会自动加密传到云端，第一次打开会多等 1~2 秒；
-                如果一直加载不出来，去「更多 → 云同步与提醒 → 上传本机截图」补传一次。</li>
+                如果一直加载不出来，去「设置与高级 → 云同步与提醒 → 上传本机截图」补传一次。</li>
             <li><b>弹窗关不掉</b>：按 <code>Esc</code>，或者手机按返回键（返回键只关弹窗，不退出页面）</li>
-            <li><b>某条利润对不上</b>：更多 → 数据体检，会告诉你是哪条、差多少</li>
+            <li><b>某条利润对不上</b>：设置与高级 → 数据体检，会告诉你是哪条、差多少</li>
             <li><b>批量时勾选框看不到</b>：先点「批量」才会出现勾选框；手机端勾选框在每张卡片左上角</li>
             <li><b>快递费怎么摊</b>：件数填多件时填整单总运费会自动摊；
                 几件一起发一个包裹的，用「批量 → 摊快递费」</li>
@@ -2646,7 +3017,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 (function () {
   'use strict';
 
-  var SEED = {"version":1,"records":[]};
+  var SEED = {"version":1,"records":[],"schemaVersion":2};
   var STORE_KEY = 'ss_profit_v1';
   var THEME_KEY = 'ss_profit_theme';
 
@@ -2702,9 +3073,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   function isNarrow() {
     try { return window.matchMedia('(max-width: 900px)').matches; } catch (e) { return false; }
   }
+  var SCHEMA_VERSION = 2;
   var state = {
+    schemaVersion: SCHEMA_VERSION,
     records: [],
-    filter: { q: '', platform: '', model: '', status: '', range: '', from: '', to: '' },
+    filter: { q: '', platform: '', model: '', status: '', afterSale: '', range: '', from: '', to: '' },
     sortKey: 'date',
     sortDir: -1,
     editing: null,
@@ -2713,6 +3086,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     open: {},
     lastDeleted: null,
     deletedIds: [],
+    restoreEpoch: 0,
     modelBook: [],
     selecting: false,
     selected: {},
@@ -2721,6 +3095,138 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     settings: { settleMode: 'dewu7', settleDays: 10 }
   };
   var PERF = { boot: 0, render: 0 };
+
+  /* ---------------- 本机使用统计（只存本机，不上传） ---------------- */
+  var USAGE_KEY = 'ss_usage_v1';
+  var USAGE_LABEL = {
+    'view.list': '明细视图',
+    'view.stat': '分类视图',
+    'view.age': '库存账龄',
+    'view.report': '报表视图',
+    'view.models': '型号管理',
+    'menu.guide': '使用说明',
+    'menu.usage': '使用统计',
+    'menu.settings': '设置与高级',
+    'settings.versions': '设置 · 历史版本',
+    'settings.health': '设置 · 数据体检',
+    'settings.importReplace': '设置 · 导入替换',
+    'settings.importMerge': '设置 · 导入合并',
+    'settings.reset': '设置 · 恢复初始',
+    'settings.cloud': '设置 · 云同步',
+    'settings.datasource': '设置 · 数据源',
+    'settings.pair': '设置 · 自动配对',
+    'settings.qr': '设置 · 手机扫码',
+    'settings.rule': '设置 · 回款规则',
+    'settings.usage': '设置 · 使用统计',
+    'menu.models': '型号管理',
+    'menu.versions': '历史版本',
+    'menu.health': '数据体检',
+    'menu.rule': '回款规则',
+    'menu.cloud': '云同步与提醒',
+    'menu.datasource': '数据源',
+    'menu.pair': '自动更新配对',
+    'menu.qr': '手机扫码',
+    'menu.exportCsv': '导出 CSV',
+    'menu.exportJson': '导出备份',
+    'menu.importReplace': '导入替换',
+    'menu.importMerge': '导入合并',
+    'menu.reset': '恢复初始数据',
+    'action.add': '新增记录',
+    'action.edit': '编辑记录',
+    'action.sell': '登记卖出',
+    'action.queue': '后台收件导入',
+    'action.clipboard': '剪贴板导入',
+    'action.share': '分享统计',
+    'action.shot': '查看截图'
+  };
+  var usageCache = null;
+  function usageLoad() {
+    if (usageCache) return usageCache;
+    var d = { v: 1, items: {} };
+    try {
+      var raw = JSON.parse(localStorage.getItem(USAGE_KEY) || 'null');
+      if (raw && raw.items && typeof raw.items === 'object') d = raw;
+    } catch (e) {}
+    usageCache = d;
+    return d;
+  }
+  function usageSave() {
+    try {
+      if (!usageCache) return;
+      localStorage.setItem(USAGE_KEY, JSON.stringify(usageCache));
+    } catch (e) {}
+  }
+  function usageTrack(key) {
+    if (!key) return;
+    try {
+      var d = usageLoad();
+      var it = d.items[key] || { n: 0, first: '', last: '' };
+      var now = new Date().toISOString();
+      it.n = (Number(it.n) || 0) + 1;
+      if (!it.first) it.first = now;
+      it.last = now;
+      d.items[key] = it;
+      usageSave();
+    } catch (e) {}
+  }
+  function usageList() {
+    var d = usageLoad();
+    return Object.keys(d.items).map(function (k) {
+      var it = d.items[k] || {};
+      return { key: k, label: USAGE_LABEL[k] || k, n: Number(it.n) || 0, first: it.first || '', last: it.last || '' };
+    }).sort(function (a, b) { return (b.n - a.n) || String(b.last).localeCompare(String(a.last)); });
+  }
+  function usageRender() {
+    var box = $('#usageBody');
+    if (!box) return;
+    var list = usageList().filter(function (x) { return x.n > 0; });
+    if (!list.length) {
+      box.innerHTML = '<div class="usage-empty">还没有使用记录。<br>正常用一段时间后，这里会告诉你哪些功能常用、哪些从没点过。</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (x) {
+      var last = x.last ? new Date(x.last) : null;
+      var lastTxt = last && !isNaN(last.getTime())
+        ? (last.getFullYear() + '-' + pad2(last.getMonth() + 1) + '-' + pad2(last.getDate()))
+        : '—';
+      return '<div class="urow">' +
+        '<span class="uname">' + esc(x.label) + '</span>' +
+        '<span class="ucount">' + x.n + ' 次</span>' +
+        '<span class="utime">最近 ' + esc(lastTxt) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  function openUsage() {
+    pushLayer();
+    $('#usageDlg').hidden = false;
+    usageRender();
+  }
+  function closeUsage() {
+    dropLayer();
+    $('#usageDlg').hidden = true;
+  }
+  function clearUsage() {
+    try { localStorage.removeItem(USAGE_KEY); } catch (e) {}
+    usageCache = null;
+    usageRender();
+    toast('使用统计已清空');
+  }
+  function openSettings() {
+    pushLayer();
+    $('#settingsDlg').hidden = false;
+  }
+  function closeSettings() {
+    dropLayer();
+    $('#settingsDlg').hidden = true;
+  }
+  function settingsRun(act) {
+    if (!act) return;
+    usageTrack('settings.' + act);
+    closeSettings();
+    window.setTimeout(function () {
+      if (typeof window.__ssRunMenuAct === 'function') window.__ssRunMenuAct(act);
+    }, 80);
+  }
   var groupsCache = null;
   var storageOk = true;
   var booted = false;
@@ -2811,7 +3317,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       localStorage.setItem(STORE_KEY, JSON.stringify({
         version: 1, savedAt: new Date().toISOString(),
         records: state.records, models: state.modelBook, settings: state.settings,
-        deletedIds: state.deletedIds
+        deletedIds: state.deletedIds, restoreEpoch: state.restoreEpoch,
+        schemaVersion: state.schemaVersion
       }));
       try { localStorage.setItem(MODELS_KEY, JSON.stringify(state.modelBook)); } catch (e2) {}
     } catch (e) {
@@ -2849,7 +3356,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"oBoynd7T0PVMvyVe","ct":"sHvSeN8QYHL5eBWSoi41iYERXwiL0CcNsTn675SPRiFZBmmReo0CyW+PBqWb0OYqeRVJlfQJgRfppqdQhxjDMX64hqaK2Ea5NO4DTbRSwqUFInIh8DuNEy5A456uwNj9Cp2u+/noNxRwz/PHQ4i7kgUoy4WglznbF2LpD2uRZip4FwHN5Cjll9ubc6g2abWdRMRhuP7W5gvuOIMF23aYyiNsa/MkyRFTLrd5To6rVgSmX4IgYx6Nd3WPoovn7cD0KYQL0lzs/SL3p2PBiLgrChJgjXMXo/Tv+d8utoenRQ3BIVTpRFvC2Zkp1iYsh8sNwUxXhSf6xaud"};
+  var ENC_CONFIG = {"v":1,"iv":"fvyAJ3nwWZfgcm4X","ct":"JJrZELkN3ERusHoc9kOjQWkPrcRfNXpnVGvguLHWG+GGSXq/iGSe6WILQMlZtBxjJnDhh6xnVLIWpcTrIZX3Cow3Z1uELwrlX400l5fug7WaxyN6YEHMEFQCMf8CQdzq1mxPFRlK3hXEUHKGlJcbcnCkG3cy8MNWp/s8xb2aflEF23rkS5Fp4SdFxnAlyuZHgBWQQQcRz17hhB1UN8WA94q9zp9h84oto6tZ5IieliarvrLNyh+xvReyFCUaSTg2/tX0BrtTpyZwL9tYpRSeYSG37884IHTxOVgNKPct00BTvJKt8fwzLu8YslYm+qy7wShWNG/pKeLQ/x+yazuJ7J8WXRDBU9rcteGzjLVqiGjp14iZBKpb1kst6BgXf8vBoRW1pX/fulqRLs+P/kF9NQdhv+laFE5pRiFd1TTxm+yX4ho3/WQ1e1J3xm8OKxPGBl6K2C9CXXqEkz6cZZ3JPo9bqM0LeDJjpfYKog=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -2955,7 +3462,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       (CLOUD.branch || '') !== (cfg.branch || '');
     CLOUD = {
       repo: cfg.repo, path: cfg.path || 'data/data.json',
-      branch: cfg.branch || 'main', token: cfg.token, secret: cfg.secret
+      branch: cfg.branch || 'main', token: cfg.token, secret: cfg.secret,
+      inbox: (cfg.inbox && typeof cfg.inbox === 'object') ? cfg.inbox : null,
+      inboxUrl: cfg.inboxUrl || (cfg.inbox && cfg.inbox.url) || '',
+      inboxKey: cfg.inboxKey || (cfg.inbox && cfg.inbox.key) || ''
     };
     try { localStorage.setItem(CLOUD_KEY, JSON.stringify(CLOUD)); } catch (e) {}
     if (changed) {
@@ -3028,6 +3538,113 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     };
   }
 
+  /* ---------------- 快捷指令后台收件箱 ----------------
+     快捷指令 POST 到 Pages Worker /api/inbox，
+     Worker 用 AES-GCM 加密后放进私有仓库，App 读取时由 Worker 解密。
+     原始 OCR 不直接进 Git 历史。 */
+  var INBOX = { busy: false, current: null, seen: {}, count: 0, warned: false };
+  function setInboxBadge(n) {
+    n = Number(n) || 0;
+    INBOX.count = n;
+    var b = $('#ocrBadge');
+    if (!b) return;
+    if (n > 0) {
+      b.hidden = false;
+      b.textContent = n > 9 ? '9+' : String(n);
+      b.title = n + ' 条截图待确认';
+    } else {
+      b.hidden = true;
+      b.textContent = '';
+      b.removeAttribute('title');
+    }
+  }
+  function inboxEndpoint() {
+    var u = (CLOUD && (CLOUD.inboxUrl || (CLOUD.inbox && CLOUD.inbox.url))) || '';
+    if (!u) u = location.origin + '/api/inbox';
+    return String(u).replace(/\/+$/, '');
+  }
+  function inboxAuthKey() {
+    return String((CLOUD && (CLOUD.inboxKey || (CLOUD.inbox && CLOUD.inbox.key))) || '').trim();
+  }
+  function inboxCanPop() {
+    if (typeof state === 'undefined') return false;
+    if (state.editing) return false;
+    if (!$('#modal').hidden || !$('#ocrDlg').hidden || !$('#sellDlg').hidden) return false;
+    if (!$('#guide').hidden || !$('#setupDlg').hidden) return false;
+    if (!$('#ask').hidden || !$('#mmDlg').hidden || !$('#cloudDlg').hidden) return false;
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
+    return true;
+  }
+  function inboxCheck(force) {
+    if (!CLOUD || !window.fetch || INBOX.busy) return;
+    var key = inboxAuthKey();
+    if (!key) return;
+    if (!inboxCanPop()) return;
+    INBOX.busy = true;
+    fetch(inboxEndpoint() + '?_=' + Date.now(), {
+      headers: { 'X-Inbox-Key': key }, cache: 'no-store'
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        var items = data && Array.isArray(data.items) ? data.items : [];
+        setInboxBadge(items.length);
+        if (!items.length) return;
+        var item = items[items.length - 1];
+        if (!item || !item.id || (!force && INBOX.seen[item.id])) return;
+        var txt = String(item.text || '');
+        if (!txt.trim()) return;
+        INBOX.seen[item.id] = 1;
+        if (!inboxCanPop()) return;
+        openOcrImport(txt, { id: item.id, count: data.count || items.length });
+      })
+      .catch(function () {
+        if (!INBOX.warned) {
+          INBOX.warned = true;
+          toast('收件箱连接失败，截图可能进不来；检查 Worker 或收件箱 key',
+            '看说明', function () { openHelp(); }, 12000);
+        }
+      })
+      .then(function () { INBOX.busy = false; });
+  }
+  function inboxConsumeCurrent() {
+    var cur = INBOX.current;
+    INBOX.current = null;
+    if (!cur || !cur.id || !CLOUD || !window.fetch) return;
+    var key = inboxAuthKey();
+    if (!key) return;
+    fetch(inboxEndpoint() + '/' + encodeURIComponent(cur.id), {
+      method: 'DELETE',
+      headers: { 'X-Inbox-Key': key }
+    }).catch(function () {});
+    setInboxBadge(Math.max(0, INBOX.count - 1));
+    window.setTimeout(inboxCheck, 1500);
+  }
+
+  function checkInboxHealth() {
+    var el = $('#inboxHealth');
+    if (!el) return;
+    if (!CLOUD || !inboxAuthKey()) {
+      el.textContent = '未配置（先刷新配对）';
+      return;
+    }
+    el.textContent = '检查中…';
+    fetch(inboxEndpoint() + '?_=' + Date.now(), {
+      headers: { 'X-Inbox-Key': inboxAuthKey() }, cache: 'no-store'
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      var n = data && data.count != null ? data.count : ((data && data.items && data.items.length) || 0);
+      el.textContent = '已连接 · 待确认 ' + n + ' 条';
+      setInboxBadge(n);
+    }).catch(function () {
+      el.textContent = '连接失败，检查 Worker 或收件箱 key';
+    });
+  }
   function cloudKey() {
     var secret = CLOUD && CLOUD.secret;
     if (!secret) return Promise.resolve(null);
@@ -3100,6 +3717,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       models: state.modelBook,
       settings: state.settings,
       deletedIds: state.deletedIds,
+      restoreEpoch: state.restoreEpoch,
+      schemaVersion: state.schemaVersion,
       rev: (CLOUD_REV || 0) + 1
     };
     var body = {
@@ -3233,6 +3852,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
   }
   function applyCloudData(obj) {
+    // 显式从云端历史恢复：epoch+1，让其他设备放弃旧墓碑
+    state.schemaVersion = Math.max(SCHEMA_VERSION, Number(obj.schemaVersion) || 0);
+    state.restoreEpoch = Math.max(state.restoreEpoch || 0, Number(obj.restoreEpoch) || 0) + 1;
     state.deletedIds = Array.isArray(obj.deletedIds) ? obj.deletedIds.map(String) : [];
     state.records = filterDeletedRecords((obj.records || []).map(normalize), state.deletedIds);
     state.modelBook = normBook(obj.models || []);
@@ -3364,7 +3986,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (!j || !j.ok) throw new Error((j && j.error) || '恢复失败');
       closeVersions();
       state.deletedIds = [];
+      state.restoreEpoch = (Number(state.restoreEpoch) || 0) + 1;
       return syncPull(false).then(function () {
+        saveNow();
         toast('已恢复 ' + j.count + ' 条（云端 rev ' + j.rev + '）');
       });
     }).catch(function (e) {
@@ -3773,7 +4397,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       records: state.records,
       models: state.modelBook,
       settings: state.settings,
-      deletedIds: state.deletedIds
+      deletedIds: state.deletedIds,
+      restoreEpoch: state.restoreEpoch,
+      schemaVersion: state.schemaVersion
     };
     if (force) payload.force = true;
     else payload.base = getSyncKey();
@@ -3818,6 +4444,23 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
   }
 
+  function conflictBrief(list) {
+    if (!list || !list.length) return '';
+    var parts = list.slice(0, 3).map(function (r) {
+      var t = fmtDate(r.date) + ' ' + modelKeyOf(r) + (r.size ? ' ' + r.size : '');
+      return t.trim();
+    });
+    return parts.join('；') + (list.length > 3 ? ' 等 ' + list.length + ' 条' : '');
+  }
+  function conflictDiff(localRecs, remoteRecs) {
+    var lm = {}, rm = {};
+    (localRecs || []).forEach(function (r) { lm[String(r.id)] = r; });
+    (remoteRecs || []).forEach(function (r) { rm[String(r.id)] = r; });
+    return {
+      localOnly: (localRecs || []).filter(function (r) { return !rm[String(r.id)]; }),
+      remoteOnly: (remoteRecs || []).filter(function (r) { return !lm[String(r.id)]; })
+    };
+  }
   function handleConflict(info) {
     setSyncState('conflict', '有冲突');
     var bar = $('#conflictBar');
@@ -3826,8 +4469,16 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         var n = (info && info.count != null) ? info.count : '?';
         if (info && info.localDirty) {
           var lc = (info.localCount != null) ? info.localCount : state.records.length;
+          var diff = '';
+          if (info.localOnly && info.localOnly.length) {
+            diff += '<br>本机多：' + esc(conflictBrief(info.localOnly));
+          }
+          if (info.remoteOnly && info.remoteOnly.length) {
+            diff += '<br>云端多：' + esc(conflictBrief(info.remoteOnly));
+          }
           $('#conflictText').innerHTML = '<b>本机有改动还没同步，云端也有更新</b>（本机 ' + lc +
-            ' 条 / 云端 ' + n + ' 条）。<br>「拉取最新」会丢掉本机改动；「用本机覆盖」会把本机改动推上去。';
+            ' 条 / 云端 ' + n + ' 条）。' + diff +
+            '<br>「拉取最新」会丢掉本机改动；「用本机覆盖」会把本机改动推上去。';
         } else {
           $('#conflictText').innerHTML = '<b>服务器上有更新的数据</b>（' + n +
             ' 条），可能是另一台设备改的。';
@@ -3863,9 +4514,26 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   function applyServerData(srv) {
-    var remoteDeleted = Array.isArray(srv.deletedIds) ? srv.deletedIds : [];
-    state.deletedIds = mergeDeletedIds(state.deletedIds, remoteDeleted);
-    state.records = filterDeletedRecords((srv.records || []).map(normalize), state.deletedIds);
+    state.schemaVersion = Math.max(SCHEMA_VERSION, Number(srv.schemaVersion) || 0);
+    var localEpoch = Number(state.restoreEpoch) || 0;
+    var remoteEpoch = Number(srv.restoreEpoch) || 0;
+    var localHigher = localEpoch > remoteEpoch;
+    var merged = mergeRestoreState(localEpoch, state.deletedIds,
+      remoteEpoch, srv.deletedIds);
+    state.restoreEpoch = merged.epoch;
+    state.deletedIds = merged.deletedIds;
+    var remoteRecords = (srv.records || []).map(normalize);
+    if (localHigher) {
+      // 本机明确恢复过，云端还是旧纪元：保留本机记录，只补云端新出现的 id
+      var seen = {};
+      state.records.forEach(function (r) { seen[String(r.id)] = 1; });
+      remoteRecords.forEach(function (r) {
+        if (!seen[String(r.id)]) { state.records.push(r); seen[String(r.id)] = 1; }
+      });
+      state.records = filterDeletedRecords(state.records, state.deletedIds);
+    } else {
+      state.records = filterDeletedRecords(remoteRecords, state.deletedIds);
+    }
     if (Array.isArray(srv.models)) state.modelBook = normBook(srv.models);
     if (srv.settings && typeof srv.settings === 'object') {
       state.settings = {
@@ -3874,8 +4542,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       };
     }
     setSyncKey(srv.savedAt || '');
-    needPush = false;
-    setDirty(false);
+    needPush = localHigher;
+    setDirty(localHigher);
     saveLocalOnly();
   }
 
@@ -3884,6 +4552,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   function syncPull(silent, force) {
     if (!API_BASE || syncing) return Promise.resolve(false);
     if (state.editing || !$('#modal').hidden || !$('#ask').hidden || !$('#mmDlg').hidden ||
+        !$('#ocrDlg').hidden || !$('#usageDlg').hidden || !$('#settingsDlg').hidden ||
         !$('#cloudDlg').hidden || !$('#setupDlg').hidden || !$('#pairDlg').hidden || !$('#qrDlg').hidden) {
       return Promise.resolve(false);
     }
@@ -3903,7 +4572,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (cloudOn()) {
           setSyncState('local', '云端无数据');
           showCloudTip('云端还没有数据。<br>' +
-            '如果是第一次用，去电脑上「更多 → 云同步与提醒 → 立即同步」传一次；' +
+            '如果是第一次用，去电脑上「设置与高级 → 云同步与提醒 → 立即同步」传一次；' +
             '如果本来有数据，说明拉取异常，不要在这里新建记录。');
           return false;
         }
@@ -3911,6 +4580,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         return false;
       }
       hideCloudTip();
+      if ((Number(srv.schemaVersion) || 0) > SCHEMA_VERSION) {
+        setSyncState('local', '请更新页面');
+        showCloudTip('数据格式已升级到 v' + srv.schemaVersion +
+          '，当前页面是 v' + SCHEMA_VERSION + '。<br>请刷新页面或重新打开应用后再同步，避免把新字段写丢。');
+        return false;
+      }
       var ids = srv.savedAt || '';
       if (ids && ids === getSyncKey()) {
         setSyncState('ok', '已同步');
@@ -3919,12 +4594,15 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       }
       // 本机有没推上去的改动：先别拿云端覆盖，交给用户选
       if (needPush && !force) {
-        handleConflict({ count: srv.records.length, localCount: state.records.length, localDirty: true });
+        var cd = conflictDiff(state.records, srv.records);
+        handleConflict({ count: srv.records.length, localCount: state.records.length,
+          localDirty: true, localOnly: cd.localOnly, remoteOnly: cd.remoteOnly });
         return false;
       }
       applyServerData(srv);
       renderFilters();
       render();
+      if (needPush) apiPush();
       setSyncState('ok', '已同步');
       hideConflictBar();
       if (!silent) toast('已同步到最新数据');
@@ -4087,6 +4765,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (r.shotDate) out.shotDate = r.shotDate;
     if (r.sellDate) out.sellDate = r.sellDate;
     if (r.shipFee != null && isFinite(Number(r.shipFee))) out.shipFee = Number(r.shipFee);
+    if (r.orderAt) out.orderAt = String(r.orderAt);
+    if (r.shipMode && SHIP_HOURS[r.shipMode]) out.shipMode = r.shipMode;
+    if (r.afterSale) out.afterSale = String(r.afterSale);
+    if (typeof r.shipped === 'boolean') out.shipped = r.shipped;
+    if (r.shippedAt) out.shippedAt = String(r.shippedAt);
     return out;
   }
 
@@ -4117,12 +4800,97 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var n = autoProfitOf(rec);
     if (n != null) { rec.profit = n; rec.profitAuto = true; }
   }
+  var SHIP_HOURS = { spot: 36, fast: 24, direct: 24 };
+  var SHIP_LABEL = { spot: '现货', fast: '极速', direct: '直发' };
   function isSold(r) {
     return r.income != null || r.sellAmount != null || r.profit != null || !!r.sellOrder;
   }
   function qtyOf(r) {
     var q = parseInt(r && r.qty, 10);
     return (isFinite(q) && q > 0) ? q : 1;
+  }
+
+  /* ---------------- 待发货倒计时 ---------------- */
+  function nowISO() { return new Date().toISOString(); }
+  function shipHours(r) { return SHIP_HOURS[r && r.shipMode] || SHIP_HOURS.spot; }
+  function shipDeadline(r) {
+    if (!r || !r.orderAt) return null;
+    var t = Date.parse(r.orderAt);
+    if (!isFinite(t)) return null;
+    return t + shipHours(r) * 3600000;
+  }
+  function shipPending(r) {
+    return isSold(r) && r.shipped !== true && !r.paid && !!r.orderAt;
+  }
+  function shipDur(ms) {
+    ms = Math.max(0, ms);
+    var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    return h > 0 ? (h + ' 小时' + (m ? ' ' + m + ' 分' : '')) : (Math.max(1, m) + ' 分钟');
+  }
+  function shipLeft(r) {
+    var dl = shipDeadline(r);
+    if (dl == null) return { text: '待发货', cls: 'warn', overdue: false };
+    var diff = dl - Date.now();
+    if (diff <= 0) return { text: '已超时 ' + shipDur(-diff), cls: 'bad', overdue: true };
+    if (diff <= 4 * 3600000) return { text: '还剩 ' + shipDur(diff), cls: 'bad', overdue: false };
+    if (diff <= 12 * 3600000) return { text: '还剩 ' + shipDur(diff), cls: 'warn', overdue: false };
+    return { text: '还剩 ' + shipDur(diff), cls: '', overdue: false };
+  }
+  function pendingShipRows() {
+    var rows = state.records.filter(shipPending);
+    rows.sort(function (a, b) { return (shipDeadline(a) || 0) - (shipDeadline(b) || 0); });
+    return rows;
+  }
+  function updateShipBar() {
+    var bar = $('#shipBar');
+    if (!bar) return;
+    var rows = pendingShipRows();
+    if (!rows.length) { bar.hidden = true; return; }
+    var over = rows.filter(function (r) { return shipLeft(r).overdue; }).length;
+    var text = '有 <b>' + rows.length + '</b> 单待发货';
+    if (over) text += '，其中 <b>' + over + '</b> 单已超时';
+    else text += '，最急' + shipLeft(rows[0]).text;
+    if ($('#shipText')) $('#shipText').innerHTML = text;
+    bar.hidden = false;
+  }
+  function renderShipDlg() {
+    var box = $('#shipBody');
+    if (!box) return;
+    var rows = pendingShipRows();
+    if (!rows.length) { box.innerHTML = '<div class="shipempty">✓ 没有待发货订单</div>'; return; }
+    box.innerHTML = rows.map(function (r) {
+      var left = shipLeft(r);
+      var title = fmtDate(r.sellDate || r.date) + ' · ' + modelKeyOf(r) + (r.size ? ' ' + r.size : '');
+      var meta = (r.sellAmount != null ? '卖出 ¥' + fmtMoney(r.sellAmount) : '') +
+        (r.income != null ? ' · 到手 ¥' + fmtMoney(r.income) : '');
+      return '<div class="shipitem">' +
+        '<div class="sname"><b>' + esc(title) + '</b><div class="smeta">' +
+          esc(SHIP_LABEL[r.shipMode] || '现货') +
+          (meta ? ' · ' + esc(meta) : '') + '</div></div>' +
+        '<span class="sleft ' + left.cls + '">' + esc(left.text) + '</span>' +
+        '<button type="button" class="btn sm" data-ship-id="' + esc(r.id) + '">已发货</button>' +
+        '</div>';
+    }).join('');
+  }
+  function openShipDlg() {
+    pushLayer();
+    $('#shipDlg').hidden = false;
+    renderShipDlg();
+  }
+  function closeShipDlg() {
+    dropLayer();
+    $('#shipDlg').hidden = true;
+  }
+  function markShipped(id) {
+    var r = findRec(id);
+    if (!r) return;
+    r.shipped = true;
+    r.shippedAt = nowISO();
+    saveNow();
+    render();
+    if (!$('#shipDlg').hidden) renderShipDlg();
+    updateShipBar();
+    toast('已标记发货 · ' + modelKeyOf(r));
   }
 
   function agg(list) {
@@ -4189,9 +4957,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (f.status === 'paid' && !r.paid) continue;
         if (f.status === 'unpaid' && r.paid) continue;
       }
+      if (f.afterSale && String(r.afterSale || '') !== f.afterSale) continue;
       if (q) {
         var hay = (r.model + ' ' + r.product + ' ' + r.buyOrder + ' ' + r.sellOrder + ' ' + r.size + ' ' +
-          r.remark + ' ' + r.platform + ' ' + r.date).toLowerCase();
+          r.remark + ' ' + r.platform + ' ' + r.date + ' ' + (r.afterSale || '')).toLowerCase();
         if (hay.indexOf(q) === -1) continue;
       }
       hit.push({ r: r, i: i });
@@ -4289,10 +5058,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           '<span class="chip' + (r.paid ? ' ok' : '') + '">' + (r.paid ? '是' : '否') + '</span>' +
           (r.paidAt ? '<span class="sub2"> ' + esc(fmtDate(r.paidAt)) + '</span>' : '') + '</div>';
       case 'remark':
-        return '<div class="lcell remark c-remark' + (r.remark || hasShot(r) || r.shipFee || r.returned ? '' : ' is-empty') + '" data-label="备注" data-edit="remark" title="' + esc(r.remark) + '">' +
+        return '<div class="lcell remark c-remark' + (r.remark || hasShot(r) || r.shipFee || r.returned || r.afterSale ? '' : ' is-empty') + '" data-label="备注" data-edit="remark" title="' + esc(r.remark) + '">' +
           (hasShot(r) ? '<span class="shotdot" data-shot="1" title="查看购买截图">📷</span>' : '') +
           (r.returned ? '<span class="shotdot riso" title="退过货（' + esc(fmtDate(r.returnedAt || '')) + '）">↩</span>' : '') +
           (r.shipFee ? '<span class="shotdot" title="快递费 ¥' + fmtMoney(r.shipFee) + '">🚚</span>' : '') +
+          (r.afterSale ? '<span class="asbadge" title="保障方式">' + esc(r.afterSale) + '</span>' : '') +
           textOrDash(r.remark) + '</div>';
     }
     return '<div class="lcell"></div>';
@@ -4308,6 +5078,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       (sel ? '<input type="checkbox" class="rowcheck" data-check="1"' + (on ? ' checked' : '') + '>' : '') +
       cells +
       '<div class="lcell act c-act">' +
+        (shipPending(r) ? '<button class="icon shipico" data-act="ship" title="标记已发货">发</button>' : '') +
         '<button class="icon sellico" data-act="sell" title="登记卖出">¥</button>' +
         '<button class="icon" data-act="edit" title="编辑">✎</button>' +
         '<button class="icon" data-act="dup" title="复制此条">⧉</button>' +
@@ -4380,14 +5151,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   var _openBackup = null;
   function filterSignature() {
     var f = state.filter || {};
-    return [f.q || '', f.platform || '', f.model || '', f.status || '',
+    return [f.q || '', f.platform || '', f.model || '', f.status || '', f.afterSale || '',
             f.range || '', f.from || '', f.to || ''].join('\u0001');
   }
   // 筛选项一变就全展开；清空筛选后恢复原来的折叠状态
   function syncGroupOpen(groups) {
     var sig = filterSignature();
     if (sig === _lastFilterSig) return;
-    var EMPTY = ['', '', '', '', '', '', ''].join('\u0001');
+    var EMPTY = ['', '', '', '', '', '', '', ''].join('\u0001');
     var hadFilter = _lastFilterSig !== null && _lastFilterSig !== EMPTY;
     var hasFilter = sig !== EMPTY;
     if (hasFilter) {
@@ -4499,6 +5270,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   /* ---------------- 待办提醒 ---------------- */
   var todoGoKind = '';
   function updateTodoBar() {
+    updateShipBar();
     var bar = $('#todoBar');
     if (!bar) return;
     var dismissed = false;
@@ -5214,6 +5986,24 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }
     if ($('#repFoot')) $('#repFoot').innerHTML = list.length ? foot : '';
     renderAnalysis(rows);
+    var asEl = $('#afterSaleSummary');
+    if (asEl) {
+      var asCnt = {}, asTotal = 0;
+      (rows || []).forEach(function (r) {
+        if (!isSold(r) || !r.afterSale) return;
+        asCnt[r.afterSale] = (asCnt[r.afterSale] || 0) + 1;
+        asTotal++;
+      });
+      if (asTotal) {
+        var parts = [];
+        Object.keys(asCnt).forEach(function (k) { parts.push(k + ' ' + asCnt[k] + ' 件'); });
+        asEl.hidden = false;
+        asEl.innerHTML = '保障方式：' + parts.join(' · ') + ' · 共 ' + asTotal + ' 件';
+      } else {
+        asEl.hidden = true;
+        asEl.innerHTML = '';
+      }
+    }
   }
 
   /* ---------------- 库存账龄 ---------------- */
@@ -5593,6 +6383,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }
     state.view = (v === 'stat' || v === 'models' || v === 'age' || v === 'report') ? v : 'list';
     try { localStorage.setItem('ss_profit_view', state.view); } catch (e) {}
+    usageTrack('view.' + state.view);
     applyViewChrome();
     render();
   }
@@ -5715,10 +6506,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if ($('#rangeWrap')) $('#rangeWrap').hidden = state.filter.range !== 'custom';
     if ($('#fFrom')) $('#fFrom').value = state.filter.from || '';
     if ($('#fTo')) $('#fTo').value = state.filter.to || '';
+    if ($('#fAfterSale')) $('#fAfterSale').value = state.filter.afterSale || '';
     if ($('#backToStat')) $('#backToStat').hidden = !state.statBack;
     if ($('#filterBtn')) {
       var fActive = !!(state.filter.q || state.filter.platform || state.filter.model ||
-        state.filter.status || state.filter.range);
+        state.filter.status || state.filter.afterSale || state.filter.range);
       $('#filterBtn').classList.toggle('on', fActive || !$('#filterWrap').classList.contains('collapsed'));
     }
   }
@@ -5738,7 +6530,14 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var rec = ctx.rec;
     var _undoBefore = snapRecords([rec.id]);
     var prevProfit = rec.profit;
+    var soldBefore = isSold(rec);
     applyField(rec, ctx.field, value);
+    if (!soldBefore && isSold(rec)) {
+      rec.orderAt = nowISO();
+      rec.shipped = false;
+      rec.shippedAt = '';
+    }
+    if (isSold(rec) && !rec.shipped && !rec.orderAt) rec.orderAt = nowISO();
 
     var touched = [ctx.field];
     if (rec.profit !== prevProfit) touched.push('profit');
@@ -5857,6 +6656,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     var snap = snapRecords([rec.id]);
     rec.paid = !rec.paid;
     rec.paidAt = rec.paid ? (rec.paidAt || todayISO()) : '';
+    if (rec.paid && isSold(rec)) {
+      rec.shipped = true;
+      rec.shippedAt = rec.shippedAt || nowISO();
+    }
     patchCells(rec, ['paid']);
     refreshDerived();
     scheduleSave();
@@ -6160,6 +6963,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   var sellRecId = null;
 
   function openSell(id) {
+    usageTrack('action.sell');
     var r = findRec(id);
     if (!r) { toast('找不到这条记录'); return; }
     sellRecId = id;
@@ -6175,7 +6979,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     $('#s_sellOrder').value = r.sellOrder || '';
     $('#s_sellAmount').value = (r.sellAmount == null ? '' : r.sellAmount);
     $('#s_sellDate').value = r.sellDate || todayISO();
+    $('#s_shipMode').value = r.shipMode || 'spot';
     $('#s_income').value = (r.income == null ? '' : r.income);
+    if ($('#s_afterSale')) $('#s_afterSale').value = r.afterSale || '';
     $('#s_paid').checked = !!r.paid;
     $('#sShotTip').textContent = '贴得物订单截图，自动填单号 / 金额 / 日期';
     var sold = isSold(r);
@@ -6191,25 +6997,34 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     dropLayer();
     $('#sellDlg').hidden = true;
     sellRecId = null;
+    INBOX.current = null;
   }
   function saveSell() {
     var r = findRec(sellRecId);
     if (!r) { closeSell(); return; }
+    var wasSold = isSold(r);
     var amt = parseAmount($('#s_sellAmount').value);
     if (amt == null || amt < 0) { toast('售出金额填一下'); return; }
     var snap = snapRecords([r.id]);
     r.sellOrder = $('#s_sellOrder').value.trim();
     r.sellAmount = amt;
     r.sellDate = $('#s_sellDate').value || todayISO();
+    r.shipMode = SHIP_HOURS[$('#s_shipMode') ? $('#s_shipMode').value : ''] ? $('#s_shipMode').value : 'spot';
+    r.afterSale = $('#s_afterSale') ? $('#s_afterSale').value : '';
     var inc = parseAmount($('#s_income').value);
     r.income = (inc == null) ? null : inc;
     if (r.returned) { r.returned = false; delete r.returnedAt; }
     if ($('#s_paid').checked) { if (!r.paid) { r.paid = true; if (!r.paidAt) r.paidAt = todayISO(); } }
     else { r.paid = false; }
+    if (!wasSold) { r.orderAt = nowISO(); r.shipped = false; r.shippedAt = ''; }
+    else if (r.shipped === undefined) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
+    if (r.paid) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
+    if (isSold(r) && !r.shipped && !r.orderAt) r.orderAt = nowISO();
     if (r.profitAuto !== false) {
       var p = autoProfitOf(r);
       if (p != null) r.profit = p;
     }
+    inboxConsumeCurrent();
     closeSell();
     renderFilters();
     render();
@@ -6246,6 +7061,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       r.profitAuto = true;
       r.returned = true;
       r.returnedAt = todayISO();
+      r.orderAt = '';
+      r.shipped = false;
+      r.shippedAt = '';
       closeSell();
       renderFilters();
       render();
@@ -6512,7 +7330,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (cloudOn()) { loadCloudInfoClient(); return; }
     if (!API_BASE) {
       body.innerHTML = '<div class="cloudnote">这台设备既没连本机服务，也没配置云端。<br>' +
-        '去「更多 → 数据源：本机 / 云端」里切到云端。</div>';
+        '去「设置与高级 → 数据源」里切到云端。</div>';
       return;
     }
     body.innerHTML = '读取中…';
@@ -6533,6 +7351,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             esc('本机 ' + state.records.length + ' 条 · 云端 rev ' + (j.rev || st.rev || 0))));
           rows.push(cloudKV('最后拉取 / 推送',
             esc((st.lastPull || '—') + ' / ' + (st.lastPush || '—'))));
+          rows.push(cloudKV('本机改动', needPush ? '有未推送改动，点「立即同步」' : '已同步',
+            needPush ? '' : 'ok'));
+          if (last.ok === false) {
+            rows.push(cloudKV('上次错误', esc(last.msg || '同步失败'), 'bad'));
+          }
           var chk = j.check || {};
           var chkText = '还没巡检', chkCls = '';
           if (chk.checkedAt) {
@@ -6570,6 +7393,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   function openShare() {
+    usageTrack('action.share');
     pushLayer();
     $('#shareDlg').hidden = false;
     var img = $('#shareImg');
@@ -6737,17 +7561,21 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
 
   /* ---------------- 历史版本（本机快照 / 云端历史） ---------------- */
+  var VERSION_META = {};
   function versionsLocalHTML(list) {
     if (!list.length) {
       return '<div class="stat-empty">还没有本机历史版本（每次自动保存都会留一份）</div>';
     }
     return list.map(function (v, i) {
+      VERSION_META[v.file] = v;
       var t = new Date((v.mtime || 0) * 1000);
       var hh = pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + ':' + pad2(t.getSeconds());
       var day = (t.getMonth() + 1) + '/' + t.getDate();
+      var extra = (v.profit != null ? ' · ¥' + fmtMoney(v.profit) : '') +
+        (v.deleted ? ' · 删 ' + v.deleted : '');
       return '<div class="verrow' + (i === 0 ? ' cur' : '') + '">' +
         '<span class="vtime">' + day + ' ' + hh + '</span>' +
-        '<span class="vcount">' + v.count + ' 条</span>' +
+        '<span class="vcount">' + v.count + ' 条' + esc(extra) + '</span>' +
         (i === 0
           ? '<span style="color:var(--txt-3);font-size:12px">最新</span>'
           : '<button type="button" data-restore="' + esc(v.file) + '">恢复</button>') +
@@ -6786,9 +7614,17 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     $('#verDlg').hidden = true;
   }
   function restoreVersion(file) {
+    var info = VERSION_META[file] || {};
+    var cur = agg(state.records);
+    var preview = '当前：' + cur.count + ' 条 · 利润 ¥' + fmtMoney(cur.profit);
+    if (info.count != null) {
+      preview += '<br>恢复后：' + info.count + ' 条' +
+        (info.profit != null ? ' · 利润 ¥' + fmtMoney(info.profit) : '') +
+        (info.deleted ? ' · 含 ' + info.deleted + ' 条已删除' : '');
+    }
     ask({
       title: '恢复到这一版？',
-      body: '当前数据会被这个历史版本替换。<br>恢复前建议先「更多 → 导出备份」留一份。',
+      body: preview + '<br>当前数据会被这个历史版本替换。<br>恢复前建议先「更多 → 导出备份」留一份。',
       yes: '恢复',
       no: '取消'
     }).then(function (ok) {
@@ -6802,8 +7638,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           if (j && j.ok) {
             closeVersions();
             state.deletedIds = [];
+            state.restoreEpoch = (Number(state.restoreEpoch) || 0) + 1;
             toast('已恢复 ' + j.count + ' 条');
-            syncPull(false);
+            syncPull(false).then(function () { saveNow(); });
           } else {
             toast('恢复失败');
           }
@@ -6817,7 +7654,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 
   function topLayerOpen() {
     return !$('#ask').hidden || !$('#mmDlg').hidden || !$('#verDlg').hidden ||
-           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden || !$('#setupDlg').hidden || !$('#pairDlg').hidden ||
+           !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#shipDlg').hidden || !$('#ocrDlg').hidden || !$('#usageDlg').hidden || !$('#settingsDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden || !$('#setupDlg').hidden || !$('#pairDlg').hidden ||
            !$('#lightbox').hidden || !$('#guide').hidden || !$('#modal').hidden;
   }
   function pushLayer() {
@@ -6838,6 +7675,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if (!$('#healthDlg').hidden) { closeHealth(); return true; }
     if (!$('#ruleDlg').hidden) { closeRule(); return true; }
     if (!$('#sellDlg').hidden) { closeSell(); return true; }
+    if (!$('#shipDlg').hidden) { closeShipDlg(); return true; }
+    if (!$('#ocrDlg').hidden) { closeOcrDlg(); return true; }
+    if (!$('#usageDlg').hidden) { closeUsage(); return true; }
+    if (!$('#settingsDlg').hidden) { closeSettings(); return true; }
     if (!$('#cloudDlg').hidden) { closeCloud(); return true; }
     if (!$('#setupDlg').hidden) { closeSetup(); return true; }
     if (!$('#pairDlg').hidden) { closePair(); return true; }
@@ -6861,6 +7702,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   });
 
   function openModal(rec) {
+    usageTrack(rec ? 'action.edit' : 'action.add');
     pushLayer();
     editingId = rec ? rec.id : null;
     wizMode = !rec;
@@ -6882,6 +7724,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }
     f.elements.sellOrder.value = rec ? rec.sellOrder : '';
     if (f.elements.sellDate) f.elements.sellDate.value = rec ? (rec.sellDate || '') : '';
+    if (f.elements.shipMode) f.elements.shipMode.value = rec && rec.shipMode ? rec.shipMode : 'spot';
+    if (f.elements.shipped) f.elements.shipped.checked = rec ? !!rec.shipped : false;
     f.elements.sellAmount.value = rec && rec.sellAmount != null ? rec.sellAmount : '';
     f.elements.income.value = rec && rec.income != null ? rec.income : '';
     f.elements.profit.value = rec && rec.profit != null ? rec.profit : '';
@@ -6933,7 +7777,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       try { f.elements.model.focus({ preventScroll: true }); } catch (e) {}
     }, 40);
   }
-  function closeModal() { dropLayer(); $('#modal').hidden = true; editingId = null; }
+  function closeModal() { dropLayer(); $('#modal').hidden = true; editingId = null; INBOX.current = null; }
 
   function maybeFillSellDate() {
     var f = $('#form').elements;
@@ -7051,11 +7895,21 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       remark: el.remark.value.trim(),
       shipFee: parseAmount(el.shipFee ? el.shipFee.value : ''),
       rebate: parseAmount(el.rebate.value),
-      comp: parseAmount(el.comp.value)
+      comp: parseAmount(el.comp.value),
+      shipMode: el.shipMode ? el.shipMode.value : 'spot',
+      shipped: el.shipped ? el.shipped.checked : false
     };
     if (!data.model) { alert('请填写「产品型号」。'); return; }
     if (!data.product) { alert('请填写「商品名称」。'); return; }
     if (!data.size) { alert('请填写「尺码」。'); return; }
+    var oldRec = editingId ? findRec(editingId) : null;
+    data.shipMode = SHIP_HOURS[data.shipMode] ? data.shipMode : 'spot';
+    data.orderAt = oldRec && oldRec.orderAt ? oldRec.orderAt : '';
+    data.shippedAt = oldRec && oldRec.shippedAt ? oldRec.shippedAt : '';
+    if (data.paid) data.shipped = true;
+    if (isSold(data) && !data.shipped && !data.orderAt) data.orderAt = nowISO();
+    if (data.shipped && !data.shippedAt) data.shippedAt = nowISO();
+    if (!isSold(data)) { data.orderAt = ''; data.shipped = false; data.shippedAt = ''; }
     var splitCount = editingId ? 1 : Math.max(1, Math.min(99, parseInt(el.qty && el.qty.value, 10) || 1));
     // 截图日期和记录日期不一致 → 保存前问一次，以截图为准
     var keepGoing = keepAfterSave;
@@ -7165,6 +8019,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (oldId) shotDel(oldId);
     }
     function finish(newId) {
+      inboxConsumeCurrent();
       if (keepGoing) {
         // 不关窗，清空易变字段，回到第 2 步继续录下一件
         editingId = null;
@@ -7283,6 +8138,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     dropLayer();
     $('#guide').hidden = true;
     try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {}
+    window.setTimeout(inboxCheck, 600);
   }
   function guideSeen() {
     try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { return true; }
@@ -7531,8 +8387,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   // 从截图文字里找订单号（15~25 位连续数字）
   function extractOrderNo(text) {
     var t = normalizeDigits(text || '');
-    var compact = t.replace(/(\d)\s+(?=\d)/g, '$1');
-    var m = /(\d{15,25})/.exec(compact);
+    // 只合并同一行内被 OCR 拆开的数字，避免把下一行日期开头的 11/12 粘到订单号后面
+    t = t.split(/\r?\n/).map(function (line) {
+      return line.replace(/(\d)\s+(?=\d)/g, '$1');
+    }).join('\n');
+    var m = /(?:^|[^\d])(\d{15,25})(?!\d)/.exec(t);
     return m ? m[1] : '';
   }
   // 从截图文字里找金额
@@ -7599,6 +8458,411 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     })[0];
   }
 
+  /* ---------------- 截图快捷导入 ---------------- */
+  function ocrAmountAfter(text, labels) {
+    var t = normalizeDigits(text || '');
+    var re = new RegExp('(?:' + labels + ')\\s*[:：]?\\s*[¥￥]?\\s*([\\d,]+(?:\\.\\d{1,2})?)');
+    var m = re.exec(t);
+    if (!m) return null;
+    var v = Number(String(m[1]).replace(/,/g, ''));
+    return (isFinite(v) && v > 0) ? v : null;
+  }
+  function ocrFirstAmount(text) {
+    var m = /[¥￥]\s*([\d,]+(?:\.\d{1,2})?)/.exec(normalizeDigits(text || ''));
+    if (!m) return null;
+    var v = Number(String(m[1]).replace(/,/g, ''));
+    return (isFinite(v) && v > 0) ? v : null;
+  }
+  function ocrOrderNo(text) {
+    var t = normalizeDigits(text || '').replace(/\s+/g, ' ');
+    var m = /(?:订单编号|订单号|交易编号)\s*[:：]?\s*(\d{12,30})/.exec(t);
+    if (m) return m[1];
+    return extractOrderNo(text);
+  }
+  function ocrQty(text) {
+    var t = normalizeDigits(text || '');
+    var m = /(?:数量|件数)\s*[×xX*]?\s*(\d{1,3})/.exec(t);
+    if (!m) m = /\b[xX×*]\s*(\d{1,3})\b/.exec(t);
+    var n = m ? parseInt(m[1], 10) : 1;
+    return (n > 0 && n < 100) ? n : 1;
+  }
+  function ocrSize(text) {
+    var t = normalizeDigits(text || '');
+    var m = /(?:^|[\s,，;；:：])(XXS|XS|S|M|L|XL|XXL|XXXL)(?=$|[\s,，;；])/.exec(t);
+    if (m) return m[1];
+    m = /(?:尺码|码数)\s*[:：]?\s*(\d{2,3})/.exec(t);
+    return m ? m[1] : '';
+  }
+  function ocrLines(text) {
+    return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function ocrModel(text) {
+    var lines = ocrLines(text);
+    for (var i = 0; i < lines.length; i++) {
+      var s = lines[i].replace(/\s+/g, '');
+      if (/^[A-Z][A-Z0-9._-]{3,19}$/.test(s) &&
+          !/^(XXS|XS|S|M|L|XL|XXL|XXXL|MEDM)$/.test(s)) return s;
+    }
+    return '';
+  }
+  function ocrProduct(text) {
+    var lines = ocrLines(text);
+    var bad = /(订单|实付|优惠|合计|数量|颜色|尺码|保障|售后|回寄|地址|时间|编号|得物|淘宝|京东|已发货|订单详情|商品总价|店铺|平台|支付|购物金|确认收货|查看物流|加入购物车|申请售后|共减|备注|客服|投诉|极速退款|不符包赔|7天无理由|退货|包赔)/;
+    var hit = '';
+    for (var i = 0; i < lines.length; i++) {
+      var s = lines[i].replace(/^现货\s*/, '').replace(/[¥￥]\s*[\d,]+(?:\.\d+)?/g, '').trim();
+      if (s.length < 5 || s.length > 80 || bad.test(s)) continue;
+      if (/[\u4e00-\u9fa5]/.test(s)) {
+        if (/衣|鞋|包|裤|帽|外套|羽绒|卫衣|T恤|手表|妆|香水|首饰|数码|家电/.test(s)) return s;
+        if (!hit) hit = s;
+      }
+    }
+    return hit;
+  }
+  function ocrDetectKind(text) {
+    var t = normalizeDigits(text || '');
+    function count(re) { return (t.match(re) || []).length; }
+    var sell = count(/预计收入|售后无忧|回寄地址|删除订单|保障服务|成交价|出售|售出|卖家实收|结算金额/g);
+    var buy = count(/实付款|实付价|商品总价|确认收货|加入购物车|店铺优惠|平台优惠|支付优惠|到手|购买/g);
+    return sell > buy ? 'sell' : 'buy';
+  }
+  function ocrJSON(text) {
+    var s = String(text || '').trim();
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    try {
+      var o = JSON.parse(s.slice(a, b + 1));
+      if (!o || typeof o !== 'object') return null;
+      if (!(o.kind || o.type || o.orderNo || o.amount || o.product || o.model || o.buyTotal || o.sellAmount)) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function ocrNum(v) {
+    if (v == null || v === '') return null;
+    var n = Number(String(v).replace(/[¥￥,\s]/g, ''));
+    return isFinite(n) ? n : null;
+  }
+  function ocrDateISO(v) {
+    var m = /(\d{4})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{1,2})/.exec(String(v || ''));
+    return m ? mkISO(+m[1], +m[2], +m[3]) : '';
+  }
+  function ocrApplyBuyMode(out, mode) {
+    if (!out || out.kind !== 'buy' || out.rawBuy == null) return out;
+    if (mode === 'unit') {
+      out.amountMode = 'unit';
+      out.buyUnit = out.rawBuy;
+      out.buyTotal = round(out.rawBuy * out.qty, 2);
+    } else if (mode === 'total') {
+      out.amountMode = 'total';
+      out.buyUnit = null;
+      out.buyTotal = out.rawBuy;
+    }
+    return out;
+  }
+  function ocrParseJSON(j, raw, explicitKind, preferMode) {
+    var kind = (explicitKind === 'buy' || explicitKind === 'sell') ? explicitKind :
+      (j.kind === 'sell' || j.kind === '卖出' || j.type === 'sell' || j.type === '卖出') ? 'sell' : 'buy';
+    var qty = parseInt(j.qty || j.quantity || 1, 10);
+    if (!(qty > 0 && qty < 100)) qty = 1;
+    var out = {
+      kind: kind, platform: String(j.platform || ''), date: ocrDateISO(j.date || j.time || ''),
+      orderNo: String(j.orderNo || j.order || ''), qty: qty,
+      size: String(j.size || ''), model: String(j.model || ''), product: String(j.product || j.title || ''),
+      buyUnit: null, buyTotal: null, rawBuy: null, amountMode: String(j.amountMode || 'total'),
+      sellAmount: null, income: null, note: String(j.note || ''), raw: raw
+    };
+    if (kind === 'sell') {
+      out.sellAmount = ocrNum(j.sellAmount != null ? j.sellAmount : j.price != null ? j.price : j.amount);
+      out.income = ocrNum(j.income != null ? j.income : j.net != null ? j.net : j.到手);
+    } else {
+      out.buyUnit = ocrNum(j.buyUnit != null ? j.buyUnit : j.unitPrice);
+      out.buyTotal = ocrNum(j.buyTotal != null ? j.buyTotal : j.amount);
+      out.rawBuy = (out.amountMode === 'unit')
+        ? (out.buyUnit != null ? out.buyUnit : out.buyTotal)
+        : out.buyTotal;
+      if (out.amountMode === 'unit') {
+        var u = (out.buyUnit != null) ? out.buyUnit : out.buyTotal;
+        if (u != null) {
+          out.buyUnit = u;
+          out.buyTotal = round(u * out.qty, 2);
+        }
+      } else if (out.buyTotal == null && out.buyUnit != null) {
+        out.buyUnit = null;
+      }
+      ocrApplyBuyMode(out, preferMode);
+    }
+    return out;
+  }
+  function ocrParse(text, kind, preferMode) {
+    var raw = String(text || '');
+    var j = ocrJSON(raw);
+    if (j) return ocrParseJSON(j, raw, kind, preferMode);
+    var t = normalizeDigits(raw);
+    var wanted = (kind === 'sell' || kind === 'buy') ? kind : ocrDetectKind(raw);
+    var d = pickBestDate(extractDates(raw));
+    var out = {
+      kind: wanted, platform: '', date: d ? d.iso : '', orderNo: ocrOrderNo(raw),
+      qty: ocrQty(raw), size: ocrSize(raw), model: ocrModel(raw), product: ocrProduct(raw),
+      buyUnit: null, buyTotal: null, rawBuy: null, amountMode: 'total', sellAmount: null, income: null,
+      note: '', raw: raw
+    };
+    if (/淘宝|天猫|店铺优惠|平台优惠|购物金|消费券/.test(t)) out.platform = '淘宝';
+    else if (/京东|京豆|白条/.test(t)) out.platform = '京东';
+    else if (/得物|POIZON|售后无忧|保障服务/.test(t)) out.platform = '得物';
+    if (wanted === 'sell') {
+      out.sellAmount = ocrFirstAmount(t);
+      out.income = ocrAmountAfter(t, '预计收入|卖家实收|到手价|到手|实收款');
+      if (out.sellAmount == null) out.sellAmount = out.income;
+      if (out.income == null) out.income = out.sellAmount;
+      if (/售后无忧/.test(t)) out.note = '售后无忧';
+      else if (/7天无理由|七天无理由/.test(t)) out.note = '7天无理由';
+    } else {
+      var unit = ocrAmountAfter(t, '实付价|单价');
+      var dao = ocrAmountAfter(t, '到手价|到手');
+      var paid = ocrAmountAfter(t, '实付款|实付|合计|总计|订单金额');
+      if (unit != null) {
+        out.buyUnit = unit;
+        out.rawBuy = unit;
+        out.amountMode = 'unit';
+        out.buyTotal = round(unit * out.qty, 2);
+      } else if (dao != null) {
+        // 京东「到手」通常是这一行的实付合计
+        out.amountMode = 'total';
+        out.rawBuy = dao;
+        out.buyTotal = dao;
+      } else if (paid != null) {
+        out.amountMode = 'total';
+        out.rawBuy = paid;
+        out.buyTotal = paid;
+      } else {
+        out.amountMode = 'total';
+        out.rawBuy = ocrFirstAmount(t);
+        out.buyTotal = out.rawBuy;
+      }
+      ocrApplyBuyMode(out, preferMode);
+    }
+    return out;
+  }
+  function ocrSizeToken(s) {
+    var t = String(s || '').toUpperCase();
+    var m = /(?:^|[^A-Z0-9])(XXXL|XXL|XL|XXS|XS|S|M|L)(?=$|[^A-Z0-9])/.exec(t);
+    if (m) return m[1];
+    m = /(?:尺码|码数)?\s*(3[5-9]|4[0-9]|5[0-2])(?:\s*码)?/.exec(t);
+    return m ? m[1] : '';
+  }
+  function ocrCandidateRows(p) {
+    var model = String(p.model || '').toUpperCase();
+    var size = String(p.size || '').toUpperCase();
+    var sizeTok = ocrSizeToken(p.size);
+    var prod = String(p.product || '');
+    var rows = [];
+    state.records.forEach(function (r) {
+      if (isSold(r)) return;
+      var score = 0;
+      var rm = String(modelKeyOf(r) || '').toUpperCase();
+      if (model && rm === model) score += 100;
+      else if (model && (rm.indexOf(model) >= 0 || model.indexOf(rm) >= 0)) score += 60;
+      var rsTok = ocrSizeToken(r.size);
+      if (sizeTok && rsTok && rsTok === sizeTok) score += 25;
+      else if (size && String(r.size || '').toUpperCase().indexOf(size) >= 0) score += 5;
+      if (prod && r.product && (prod.indexOf(r.product) >= 0 || r.product.indexOf(prod) >= 0)) score += 20;
+      if (prod && r.product) {
+        var tokens = prod.split(/[\s,，、/]+/).filter(function (x) { return x.length >= 3; });
+        tokens.slice(0, 4).forEach(function (x) { if (r.product.indexOf(x) >= 0) score += 6; });
+      }
+      rows.push({ r: r, score: score });
+    });
+    rows.sort(function (a, b) {
+      return (b.score - a.score) || (String(b.r.date) > String(a.r.date) ? 1 : -1);
+    });
+    return rows.slice(0, 8);
+  }
+  var OCR_STATE = { text: '', kind: 'buy', parsed: null, chosen: null, fromQueue: null, amountMode: null };
+  function ocrInfoRow(k, v) {
+    return '<div class="ocrline"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v || '未识别，去表单里补') + '</span></div>';
+  }
+  function ocrOtherQty(text) {
+    var m = /(?:共|合计)\s*(\d{1,3})\s*件/.exec(normalizeDigits(text || ''));
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function ocrExistingRecord(p) {
+    if (!p || !p.orderNo) return null;
+    for (var i = 0; i < state.records.length; i++) {
+      var r = state.records[i];
+      if (p.kind === 'buy' && r.buyOrder === p.orderNo) return r;
+      if (p.kind === 'sell' && r.sellOrder === p.orderNo) return r;
+    }
+    return null;
+  }
+  function ocrRenderDlg() {
+    if (!$('#ocrInfo')) return;
+    var p = ocrParse(OCR_STATE.text, OCR_STATE.kind, OCR_STATE.amountMode);
+    OCR_STATE.parsed = p;
+    var kindBtns = document.querySelectorAll('#ocrKind button');
+    for (var i = 0; i < kindBtns.length; i++) {
+      kindBtns[i].classList.toggle('on', kindBtns[i].getAttribute('data-ocr-kind') === p.kind);
+    }
+    var html = '';
+    if (OCR_STATE.fromQueue && OCR_STATE.fromQueue.count > 1) {
+      html += '<div class="ocrhint">后台有 ' + OCR_STATE.fromQueue.count +
+        ' 条截图待确认；这条保存后会自动处理下一条。</div>';
+    }
+    if (p.kind === 'buy') {
+      var amount = '';
+      if (p.buyTotal != null) {
+        amount = '¥' + fmtMoney(p.buyTotal) +
+          (p.amountMode === 'unit' && p.qty > 1 ? '（' + p.qty + ' × ¥' + fmtMoney(p.buyUnit) + '）' : '');
+        if (p.amountMode !== 'unit' && p.qty > 1) {
+          amount += '（' + p.qty + ' 件，约 ¥' + fmtMoney(round(p.buyTotal / p.qty, 2)) + '/件）';
+        }
+      }
+      html += ocrInfoRow('类型', '买入');
+      html += ocrInfoRow('平台', p.platform);
+      html += ocrInfoRow('日期', p.date ? fmtDate(p.date) : '');
+      html += ocrInfoRow('订单号', p.orderNo);
+      html += ocrInfoRow('数量', String(p.qty));
+      html += ocrInfoRow('买入金额', amount);
+      if (p.rawBuy != null && p.qty > 1) {
+        html += '<div class="ocrline"><span class="k">金额算法</span><span class="v ocr-amt">' +
+          '<button type="button" data-ocr-amt="unit" class="' + (p.amountMode === 'unit' ? 'on' : '') + '">按单价 × ' + p.qty + '</button>' +
+          '<button type="button" data-ocr-amt="total" class="' + (p.amountMode === 'total' ? 'on' : '') + '">按整单</button>' +
+          '</span></div>';
+      }
+      html += ocrInfoRow('商品', p.product);
+      html += ocrInfoRow('型号', p.model);
+      html += ocrInfoRow('尺码', p.size);
+      var oldBuy = ocrExistingRecord(p);
+      if (oldBuy) html += ocrInfoRow('提醒', '这个订单号已经有一条记录，保存时会再提示重复');
+      var totalQty = ocrOtherQty(OCR_STATE.text);
+      if (totalQty > p.qty) {
+        html += '<div class="ocrhint">截图里这一单共 ' + totalQty +
+          ' 件，这里只导入当前识别到的这一件（数量 ' + p.qty + '）。</div>';
+      }
+      html += '<div class="ocrhint">确认后打开新增记录，型号/商品/尺码识别不准可以直接改，截图不会保存到账本。</div>';
+      $('#ocrCandidates').innerHTML = '';
+      $('#ocrGo').hidden = false;
+    } else {
+      html += ocrInfoRow('类型', '卖出');
+      html += ocrInfoRow('平台', p.platform || '得物');
+      html += ocrInfoRow('卖出金额', p.sellAmount != null ? '¥' + fmtMoney(p.sellAmount) : '');
+      html += ocrInfoRow('预计到手', p.income != null ? '¥' + fmtMoney(p.income) : '');
+      html += ocrInfoRow('日期', p.date ? fmtDate(p.date) : '');
+      html += ocrInfoRow('订单号', p.orderNo);
+      html += ocrInfoRow('商品', p.product);
+      html += ocrInfoRow('型号 / 尺码', [p.model, p.size].filter(Boolean).join(' · '));
+      html += ocrInfoRow('保障', p.note);
+      var oldSell = ocrExistingRecord(p);
+      if (oldSell) html += ocrInfoRow('提醒', '这个卖出订单号已经记过，请确认是否重复');
+      var cRows = ocrCandidateRows(p);
+      var best = cRows.length ? cRows[0].r.id : '';
+      if (!OCR_STATE.chosen) OCR_STATE.chosen = best;
+      if (!cRows.some(function (x) { return x.r.id === OCR_STATE.chosen; })) OCR_STATE.chosen = best;
+      var ch = '<div class="occand"><div class="occhead">' +
+        (cRows.length && cRows[0].score > 0 ? '匹配到的库存，点一条卖出：' : '没精确匹配，选一条库存卖出：') +
+        '</div>';
+      cRows.forEach(function (x) {
+        ch += '<button type="button" data-ocr-pick="' + esc(x.r.id) + '"' +
+          (x.r.id === OCR_STATE.chosen ? ' class="on"' : '') + '>' +
+          '<span class="ocname">' + esc(modelKeyOf(x.r) + (x.r.size ? ' · ' + x.r.size : '')) + '</span>' +
+          '<span class="ocmeta">' + esc(fmtDate(x.r.date) + ' · ¥' + fmtMoney(x.r.buyAmount)) + '</span>' +
+          '</button>';
+      });
+      if (!cRows.length) ch += '<div class="ocrhint">当前没有未售库存；如果刚打开页面，等云端同步完再试。</div>';
+      ch += '</div>';
+      $('#ocrCandidates').innerHTML = ch;
+      html += '<div class="ocrhint">卖出需要先选一条未售库存；如果没匹配到，先在明细里确认型号/尺码。</div>';
+      $('#ocrGo').hidden = false;
+    }
+    $('#ocrInfo').innerHTML = html;
+    if ($('#ocrRaw')) $('#ocrRaw').textContent = OCR_STATE.text;
+  }
+  function closeOcrDlg() {
+    dropLayer();
+    $('#ocrDlg').hidden = true;
+    OCR_STATE.text = '';
+    OCR_STATE.fromQueue = null;
+    OCR_STATE.amountMode = null;
+  }
+  function openOcrImport(text, fromQueue) {
+    var t = String(text || '').trim();
+    if (!t) { toast('剪贴板是空的，先复制快捷指令识别出的文字'); return; }
+    if ($('#ocrDlg') && !$('#ocrDlg').hidden) return;
+    usageTrack(fromQueue ? 'action.queue' : 'action.clipboard');
+    OCR_STATE.text = t;
+    OCR_STATE.fromQueue = fromQueue || null;
+    OCR_STATE.amountMode = null;
+    OCR_STATE.kind = ocrDetectKind(t);
+    OCR_STATE.chosen = null;
+    if ($('#guide')) $('#guide').hidden = true;
+    if ($('#setupDlg') && !$('#setupDlg').hidden) closeSetup();
+    pushLayer();
+    $('#ocrDlg').hidden = false;
+    ocrRenderDlg();
+    // 网址导入可能比云端库存拉取更快，稍后再匹配一次候选
+    window.setTimeout(function () {
+      if (!$('#ocrDlg').hidden && OCR_STATE.kind === 'sell') ocrRenderDlg();
+    }, 1800);
+    window.setTimeout(function () {
+      if (!$('#ocrDlg').hidden && OCR_STATE.kind === 'sell') ocrRenderDlg();
+    }, 4200);
+  }
+  function ocrOpenBuy() {
+    var p = OCR_STATE.parsed || ocrParse(OCR_STATE.text, 'buy');
+    var q = OCR_STATE.fromQueue;
+    closeOcrDlg();
+    if (q) INBOX.current = q;
+    window.setTimeout(function () {
+      openModal(null);
+      var f = $('#form').elements;
+      if (p.date) f.date.value = p.date;
+      if (p.platform) f.platform.value = p.platform;
+      if (p.orderNo) f.buyOrder.value = p.orderNo;
+      if (p.buyTotal != null) f.buyAmount.value = p.buyTotal;
+      if (p.model) f.model.value = p.model;
+      if (p.product) f.product.value = p.product;
+      if (p.size) f.size.value = p.size;
+      if (f.qty) f.qty.value = Math.max(1, p.qty || 1);
+      if (f.remark && p.note) f.remark.value = p.note;
+      setStep(p.model && p.product && p.size ? 3 : 2);
+      updateDateTip('new');
+      toast('已识别填入，请核对后保存');
+    }, 60);
+  }
+  function ocrOpenSell() {
+    var p = OCR_STATE.parsed || ocrParse(OCR_STATE.text, 'sell');
+    var q = OCR_STATE.fromQueue;
+    var id = OCR_STATE.chosen;
+    if (!id) {
+      var c = ocrCandidateRows(p);
+      if (c.length) id = c[0].r.id;
+    }
+    if (!id) { toast('没有匹配到未售库存，先在明细里找那一件'); return; }
+    closeOcrDlg();
+    if (q) INBOX.current = q;
+    window.setTimeout(function () {
+      openSell(id);
+      if ($('#s_sellOrder')) $('#s_sellOrder').value = p.orderNo || '';
+      if ($('#s_sellAmount')) $('#s_sellAmount').value = p.sellAmount != null ? p.sellAmount : '';
+      if ($('#s_income')) $('#s_income').value = p.income != null ? p.income : '';
+      if ($('#s_sellDate')) $('#s_sellDate').value = p.date || todayISO();
+      if ($('#s_shipMode')) $('#s_shipMode').value = 'spot';
+      if ($('#s_afterSale')) $('#s_afterSale').value = p.note || '';
+      if ($('#sNote')) $('#sNote').textContent = '截图识别结果已填入，请核对金额和库存';
+      toast('已识别填入，请核对后保存');
+    }, 60);
+  }
+  function openOcrFromClipboard() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      toast('这个浏览器不能读剪贴板，请用快捷指令打开导入网址');
+      return;
+    }
+    navigator.clipboard.readText().then(function (t) {
+      if (!t || !t.trim()) { toast('剪贴板是空的，先复制识别文字'); return; }
+      openOcrImport(t);
+    }).catch(function () {
+      toast('读剪贴板被拒绝，请允许剪贴板权限后重试');
+    });
+  }
   function loadScriptOnce(url) {
     return new Promise(function (resolve, reject) {
       var settled = false;
@@ -7691,7 +8955,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       setShotAndMark(small);
       setShotDateText('', '');
       noteShotMismatch();
-      return runOcr(file, false);   // 自动试一次；失败了也不影响手动填
+      if (isNarrow()) {
+        $('#shotTip').textContent = '手机端改用快捷指令识别；日期可以在上面手动选。';
+        return;
+      }
+      return runOcr(file, false);   // 桌面端自动试一次；失败了也不影响手动填
     }).catch(function (err) {
       $('#shotTip').textContent = '图片处理失败：' + (err && err.message ? err.message : err);
     });
@@ -7703,6 +8971,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     $('#lightbox').hidden = false;
   }
   function showShot(rec) {
+    usageTrack('action.shot');
     if (typeof rec.shot === 'string' && rec.shot.indexOf('data:image') === 0) {
       openLightbox(rec.shot);
       return;
@@ -7741,7 +9010,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   }
   function exportCsv() {
     var head = ['日期', '购买平台', '购买订单号', '商品', '尺码', '数量', '购买金额', '快递费',
-      '售出订单号', '售出金额', '实际收入', '利润', '是否回款', '回款日期', '备注'];
+      '售出订单号', '售出金额', '实际收入', '利润', '保障方式', '是否回款', '回款日期', '备注'];
     var lines = [head.join(',')];
     state.records.forEach(function (r) {
       lines.push([
@@ -7752,6 +9021,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         r.sellAmount == null ? '' : r.sellAmount,
         r.income == null ? '' : r.income,
         r.profit == null ? '' : r.profit,
+        r.afterSale || '',
         r.paid ? '是' : '否', r.paidAt, r.remark
       ].map(csvCell).join(','));
     });
@@ -7774,7 +9044,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     });
     chain.then(function () {
       var payload = { version: 1, savedAt: new Date().toISOString(), records: list,
-        models: state.modelBook, settings: state.settings, deletedIds: state.deletedIds };
+        models: state.modelBook, settings: state.settings,
+        deletedIds: state.deletedIds, restoreEpoch: state.restoreEpoch,
+        schemaVersion: state.schemaVersion };
       download(JSON.stringify(payload, null, 1), '收售利润表备份_' + stamp() + '.json', 'application/json');
       markBackupDone();
       toast('已导出备份');
@@ -7805,12 +9077,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (importMode === 'replace') {
         if (!confirm('将用备份中的 ' + incoming.length + ' 条记录替换当前的 ' +
           state.records.length + ' 条，确定吗？')) return;
+        state.schemaVersion = Math.max(SCHEMA_VERSION, Number(obj.schemaVersion) || 0);
         state.deletedIds = Array.isArray(obj.deletedIds) ? obj.deletedIds.map(String) : [];
+        state.restoreEpoch = Math.max(Number(state.restoreEpoch) || 0,
+          Number(obj.restoreEpoch) || 0) + 1;
         state.records = incoming.filter(function (r) {
           return state.deletedIds.indexOf(String(r.id)) < 0;
         });
         toast('已导入 ' + state.records.length + ' 条');
       } else {
+        state.schemaVersion = Math.max(SCHEMA_VERSION, Number(obj.schemaVersion) || 0);
+        state.restoreEpoch = Math.max(Number(state.restoreEpoch) || 0,
+          Number(obj.restoreEpoch) || 0);
         if (Array.isArray(obj.deletedIds)) {
           obj.deletedIds.forEach(function (id) {
             id = String(id);
@@ -7844,10 +9122,13 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   function resetSeed() {
     if (!confirm('会清空当前所有修改，恢复为从 Excel 导入的 ' + SEED.records.length + ' 条初始数据。确定吗？')) return;
     state.deletedIds = (SEED.deletedIds || []).map(String);
+    state.schemaVersion = Math.max(SCHEMA_VERSION, Number(SEED.schemaVersion) || 0);
+    state.restoreEpoch = Math.max(Number(state.restoreEpoch) || 0,
+      Number(SEED.restoreEpoch) || 0) + 1;
     state.records = SEED.records.map(normalize).filter(function (r) {
       return state.deletedIds.indexOf(String(r.id)) < 0;
     });
-    state.filter = { q: '', platform: '', model: '', status: '', range: '', from: '', to: '' };
+    state.filter = { q: '', platform: '', model: '', status: '', afterSale: '', range: '', from: '', to: '' };
     state.sortKey = 'date'; state.sortDir = -1;
     $('#q').value = ''; $('#fStatus').value = ''; $('#sortBy').value = 'date-desc';
     renderFilters(); render(); saveNow();
@@ -7900,6 +9181,13 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (out.indexOf(id) < 0) out.push(id);
     });
     return out;
+  }
+  function mergeRestoreState(localEpoch, localIds, remoteEpoch, remoteIds) {
+    var le = Number(localEpoch) || 0;
+    var re = Number(remoteEpoch) || 0;
+    if (re > le) return { epoch: re, deletedIds: (remoteIds || []).map(String) };
+    if (re === le) return { epoch: le, deletedIds: mergeDeletedIds(localIds, remoteIds) };
+    return { epoch: le, deletedIds: (localIds || []).map(String) };
   }
   function filterDeletedRecords(records, deletedIds) {
     var del = (deletedIds || []).map(String);
@@ -8198,7 +9486,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     window.addEventListener('online', refreshConfigInBackground);
     $('#tbody').addEventListener('click', function (e) {
       if (e.target.closest('[data-clear-filter]')) {
-        state.filter = { q: '', platform: '', model: '', status: '', range: '', from: '', to: '' };
+        state.filter = { q: '', platform: '', model: '', status: '', afterSale: '', range: '', from: '', to: '' };
         state.open = {};
         $('#q').value = '';
         renderFilters();
@@ -8223,6 +9511,8 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         var act = btn.getAttribute('data-act');
         if (act === 'sell') {
           openSell(tr0.getAttribute('data-id'));
+        } else if (act === 'ship') {
+          markShipped(tr0.getAttribute('data-id'));
         } else if (act === 'edit') {
           openModal(findRec(tr0.getAttribute('data-id')));
         } else if (act === 'dup') duplicate(tr0);
@@ -8267,6 +9557,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       searchTimer = setTimeout(render, 160);   // 打字时不要每敲一下就整表重绘
     });
     $('#fStatus').addEventListener('change', function (e) { state.filter.status = e.target.value; render(); });
+    if ($('#fAfterSale')) $('#fAfterSale').addEventListener('change', function (e) {
+      state.filter.afterSale = e.target.value; render();
+    });
     $('#fPlatform').addEventListener('change', function (e) { state.filter.platform = e.target.value; render(); });
     $('#fProduct').addEventListener('change', function (e) { state.filter.model = e.target.value; render(); });
     $('#sortBy').addEventListener('change', function (e) {
@@ -8469,6 +9762,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }
     if ($('#guideHelp')) $('#guideHelp').addEventListener('click', function () { closeGuide(); openHelp(); });
     if ($('#shareBtn')) $('#shareBtn').addEventListener('click', openShare);
+    if ($('#ocrBtn')) $('#ocrBtn').addEventListener('click', function () {
+      if (INBOX.count > 0) inboxCheck(true);
+      else openOcrFromClipboard();
+    });
+    if ($('#inboxCheckBtn')) $('#inboxCheckBtn').addEventListener('click', checkInboxHealth);
     if ($('#sellDlg')) {
       $('#sellDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-sell-close]')) { closeSell(); return; }
@@ -8487,6 +9785,74 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
           e.preventDefault();
           saveSell();
+        }
+      });
+    }
+    if ($('#shipDlg')) {
+      $('#shipDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-ship-close]')) { closeShipDlg(); return; }
+        var b = e.target.closest('[data-ship-id]');
+        if (b) { markShipped(b.getAttribute('data-ship-id')); return; }
+        if (e.target.closest('#shipAll')) {
+          var rows = pendingShipRows();
+          if (!rows.length) return;
+          ask({
+            title: '全部标记已发货',
+            body: '把当前 <b>' + rows.length + '</b> 单都标记为已发货吗？',
+            yes: '全部标记',
+            no: '取消'
+          }).then(function (ok) {
+            if (!ok) return;
+            var now = nowISO();
+            rows.forEach(function (r) { r.shipped = true; r.shippedAt = now; });
+            saveNow(); render(); renderShipDlg(); updateShipBar();
+            toast('已标记 ' + rows.length + ' 单发货');
+          });
+        }
+      });
+    }
+    if ($('#shipGo')) $('#shipGo').addEventListener('click', openShipDlg);
+    if ($('#ocrDlg')) {
+      $('#ocrDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-ocr-close]')) { closeOcrDlg(); return; }
+        var kb = e.target.closest('[data-ocr-kind]');
+        if (kb) {
+          OCR_STATE.kind = kb.getAttribute('data-ocr-kind') === 'sell' ? 'sell' : 'buy';
+          OCR_STATE.chosen = null;
+          OCR_STATE.amountMode = null;
+          ocrRenderDlg();
+          return;
+        }
+        var ab = e.target.closest('[data-ocr-amt]');
+        if (ab) {
+          OCR_STATE.amountMode = ab.getAttribute('data-ocr-amt') === 'unit' ? 'unit' : 'total';
+          ocrRenderDlg();
+          return;
+        }
+        var pb = e.target.closest('[data-ocr-pick]');
+        if (pb) {
+          OCR_STATE.chosen = pb.getAttribute('data-ocr-pick');
+          ocrRenderDlg();
+          return;
+        }
+        if (e.target.closest('#ocrGo')) {
+          if (OCR_STATE.kind === 'sell') ocrOpenSell();
+          else ocrOpenBuy();
+        }
+      });
+    }
+    if ($('#settingsDlg')) {
+      $('#settingsDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-settings-close]')) { closeSettings(); return; }
+        var sb = e.target.closest('[data-set-act]');
+        if (sb) settingsRun(sb.getAttribute('data-set-act'));
+      });
+    }
+    if ($('#usageDlg')) {
+      $('#usageDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-usage-close]')) { closeUsage(); return; }
+        if (e.target.closest('#usageClear')) {
+          if (window.confirm('清空本机使用统计？不会影响账本数据。')) clearUsage();
         }
       });
     }
@@ -8735,7 +10101,18 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       if (!b) return;
       $('#moreMenu').hidden = true;
       var act = b.getAttribute('data-act');
+      if (act === 'settings') {
+        usageTrack('menu.settings');
+        openSettings();
+        return;
+      }
+      if (act !== 'usage') usageTrack('menu.' + act);
+      performMenuAct(act);
+    });
+    function performMenuAct(act) {
       if (act === 'guide') openHelp();
+      else if (act === 'usage') openUsage();
+      else if (act === 'ocrImport') openOcrFromClipboard();
       else if (act === 'versions') openVersions();
       else if (act === 'health') openHealth();
       else if (act === 'rule') openRule();
@@ -8749,12 +10126,19 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
       else if (act === 'importReplace') pickFile('replace');
       else if (act === 'importMerge') pickFile('merge');
       else if (act === 'reset') resetSeed();
-    });
+    }
+    window.__ssRunMenuAct = performMenuAct;
     $('#fileInput').addEventListener('change', onFile);
 
     $('#banner').addEventListener('click', function (e) {
       if (e.target.closest('[data-act="dismissBanner"]')) $('#banner').hidden = true;
     });
+    if ($('#updateBar')) {
+      $('#updateBar').addEventListener('click', function (e) {
+        if (e.target.closest('[data-act="dismissUpdate"]')) { $('#updateBar').hidden = true; return; }
+        if (e.target.closest('#updateNow')) location.reload();
+      });
+    }
     if ($('#errBar')) {
       $('#errBar').addEventListener('click', function () { $('#errBar').hidden = true; });
     }
@@ -8909,6 +10293,10 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
         if (!$('#healthDlg').hidden) { closeHealth(); return; }
         if (!$('#ruleDlg').hidden) { closeRule(); return; }
         if (!$('#sellDlg').hidden) { closeSell(); return; }
+        if (!$('#shipDlg').hidden) { closeShipDlg(); return; }
+        if (!$('#ocrDlg').hidden) { closeOcrDlg(); return; }
+        if (!$('#usageDlg').hidden) { closeUsage(); return; }
+        if (!$('#settingsDlg').hidden) { closeSettings(); return; }
         if (!$('#cloudDlg').hidden) { closeCloud(); return; }
         if (!$('#setupDlg').hidden) { closeSetup(); return; }
         if (!$('#pairDlg').hidden) { closePair(); return; }
@@ -8931,7 +10319,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
           tg.tagName === 'SELECT' || tg.isContentEditable);
         var anyLayer = !$('#modal').hidden || !$('#ask').hidden || !$('#guide').hidden ||
           !$('#mmDlg').hidden || !$('#verDlg').hidden || !$('#healthDlg').hidden ||
-          !$('#lightbox').hidden;
+          !$('#ocrDlg').hidden || !$('#usageDlg').hidden || !$('#settingsDlg').hidden || !$('#lightbox').hidden;
         if (!typing && !anyLayer) {
           if (e.key === 'n' || e.key === 'N') {
             e.preventDefault();
@@ -8963,8 +10351,15 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     lastToday = todayISO();
     state.deletedIds = (usedSeed ? (SEED.deletedIds || []) : (saved.deletedIds || []))
       .map(function (x) { return String(x); });
+    state.restoreEpoch = Number(usedSeed ? (SEED.restoreEpoch || 0) : (saved.restoreEpoch || 0)) || 0;
+    state.schemaVersion = Number(usedSeed ? (SEED.schemaVersion || SCHEMA_VERSION)
+      : (saved.schemaVersion || SCHEMA_VERSION)) || SCHEMA_VERSION;
     state.records = (usedSeed ? SEED.records : saved.records).map(normalize).filter(function (r) {
       return state.deletedIds.indexOf(String(r.id)) < 0;
+    });
+    // 老数据没有发货字段：已经卖出的默认视为已完成，不再弹待发货
+    state.records.forEach(function (r) {
+      if (r.shipped === undefined) r.shipped = isSold(r);
     });
     try {
       if (saved && Array.isArray(saved.models)) state.modelBook = normBook(saved.models);
@@ -9000,14 +10395,21 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     if ($('#mmAdd')) $('#mmAdd').addEventListener('click', mmAddModel);
     if ($('#mmBack')) $('#mmBack').addEventListener('click', function () { setView('list'); });
     bind();
+    window.setInterval(function () {
+      if (document.hidden) return;
+      updateShipBar();
+      if (!$('#shipDlg').hidden) renderShipDlg();
+    }, 60000);
     renderFilters();
     applyViewChrome();
     render();
     setSaveState(storageOk ? '数据已就绪' : '未保存', !storageOk);
-    // 只有第一次（用内置种子数据）才写一次；云端模式/public 页面不要推种子数据
+    // 只有第一次（用内置种子数据）才写本地；先让 syncPull 判断服务端有没有数据，
+    // 否则新设备会把种子先推上去，反而和服务器已有数据冲突
     var _localHost = location.protocol === 'file:' ||
       location.hostname === '127.0.0.1' || location.hostname === 'localhost';
-    if (storageOk && (rebFilled || sellFilled || (usedSeed && !cloudOn() && _localHost))) saveNow();
+    if (storageOk && (rebFilled || sellFilled)) saveLocalOnly();
+    else if (storageOk && usedSeed && !cloudOn() && _localHost) saveLocalOnly();
     PERF.boot = Date.now() - t0;
     renderMeta();
     checkBackupReminder();
@@ -9022,6 +10424,26 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
     }).then(function (n) {
       if (n) { render(); toast('已把 ' + n + ' 张截图移到本地图库'); }
     }).catch(function () {});
+    if (CLOUD) {
+      window.setTimeout(inboxCheck, 2600);
+      window.setTimeout(inboxCheck, 8000);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') window.setTimeout(inboxCheck, 900);
+      });
+      window.setInterval(function () {
+        if (document.visibilityState === 'visible') inboxCheck();
+      }, 180000);
+    }
+    // 旧快捷指令可能把 GitHub token 存在手机里，升级后提醒一次
+    try {
+      if (localStorage.getItem('ss_shortcut_notice_v3') !== '1') {
+        window.setTimeout(function () {
+          try { localStorage.setItem('ss_shortcut_notice_v3', '1'); } catch (e) {}
+          toast('截图快捷指令已升级：旧快捷指令请删除重建（旧版含 GitHub token）',
+            '看说明', function () { openHelp(); }, 15000);
+        }, 6000);
+      }
+    } catch (e) {}
   }
 
   // 有配对码时，先取一次加密配置再启动（换 token 后手机自动跟上，不用重加图标）
@@ -9063,13 +10485,12 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
             if (!nw) return;
             nw.addEventListener('statechange', function () {
               if (nw.state !== 'installed' || !navigator.serviceWorker.controller) return;
-              // 新版本装好了：没在编辑、没开弹窗时自动刷新一次
-              var busy = state.editing || document.querySelector('.modal:not([hidden])');
-              if (!busy && !window.__ssUpdateReloaded) {
+              // 新版本装好：只提示，不静默刷新，避免打断正在填的表
+              if (!window.__ssUpdateReloaded) {
                 window.__ssUpdateReloaded = true;
-                location.reload();
-              } else {
-                try { toast('新版本已就绪，重新打开页面即可生效'); } catch (e) {}
+                var bar = document.getElementById('updateBar');
+                if (bar) bar.hidden = false;
+                else { try { toast('新版本已就绪，重新打开页面即可生效'); } catch (e) {} }
               }
             });
           });
