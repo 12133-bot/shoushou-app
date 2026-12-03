@@ -2648,7 +2648,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 20:42:41</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 20:57:08</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3424,7 +3424,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"Q2Kjd4N0Uu4Qt5IB","ct":"qt3xQDpThr38F5jaGRNGIBlCB10J9CTElZqrcnbJJecD9oapKh0qdeFG3vBq0cXOMytGvt9fCiR6XEaq73oCwtbOUuGRDE4bDguDvXe99XEePG+PFrBXFEf+Q7FB07M46Fjp0MINJFMcZt/7oIoioqBhACVbYzqalNVkDeyIa4BSOBZmBLp4rvYhe3Rx7aEfZ90op5mI2hWVND/QinW5C8UxSW8NuOwB0ObWpwHtgEXCZhSefoLLKtHoFwUorV3VYvA5d8jMx9axBPooilT5I6lsF5Y8lLAGJrkVuPziuH6ve/C9pN8kgEak/L1KeFFVjVw9Y4MXhrom0cyYWYSNVVxf9yAGEKw2RMgq8KqgnuwUVje3+fVFL71jdAIXfTSRN+Rv2OyXuSlzNOaW/esJdv8tBZEeEgUZrCFlcjbHiv4kfuYfyfIfUga0XOcvgSI7y4zrVpmYVL1IdqSsdEt1yp3YAQ54ebJNoDqT/A=="};
+  var ENC_CONFIG = {"v":1,"iv":"OQfZ2gYDMqHAVC/V","ct":"PKO2tVqcKFAThwNTcpannFxwQCCMFOTOJRHPsi1P5gqCx7xr+PJEd+yzhDQA+zKRPktpZeou/W/WXqDIentDjEXMU3e7UN4cxBL+DHtWMT10MpB28S2MMYGXzg9CJ1EBamNmQ4/k/9UdMlArRJjchydxxRRl5DbZ9qxme721bJsG8KThe49i8pvES8LLU/JyhpS28cMWDbIEAcpg96knPJEKDwIulTDR7bU1lDVWpkOpVBnlmh6JZdDKE/QoHS/dSUN1LLvkniA3KGm25t3VzIs2skm/qT9yYNi+uNsoBks+tqOnN5e+HEfcqX7/a3YE+uIlNEsCovlzxHWtfiba5dYYBd0azAWUp9cDHSgcq4YBpL8E/xkiiLT3wufkU9aJz9gpphCWyrpwX5uwY+Q0EPu6wHRxRwglyX7RiuZTOiUiguf5PumGLfvxBRfbXMtCDehuf02h4yGujOWbfnGe898pgughe6YYVzNxJA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -8427,13 +8427,15 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   var OCR_VER = '5.1.1';
   var OCR_CORE_VER = '5.1.1';
   var OCR_LANG = 'chi_sim';
-  var OCR_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0_fast';
-  var OCR_WORKER = 'https://unpkg.com/tesseract.js@' + OCR_VER + '/dist/worker.min.js';
-  var OCR_CORE = 'https://unpkg.com/tesseract.js-core@' + OCR_CORE_VER;
-  var OCR_CDNS = [
-    'https://unpkg.com/tesseract.js@' + OCR_VER + '/dist/tesseract.min.js',
-    'https://registry.npmmirror.com/tesseract.js/' + OCR_VER + '/files/dist/tesseract.min.js'
-  ];
+  var OCR_LOCAL_BASE = /^https?:$/.test(location.protocol) ? new URL('ocr/', location.href).href : '';
+  var OCR_CDN_CORE = 'https://unpkg.com/tesseract.js-core@' + OCR_CORE_VER;
+  var OCR_LANG_PATH = OCR_LOCAL_BASE ? OCR_LOCAL_BASE : 'https://tessdata.projectnaptha.com/4.0.0_fast';
+  var OCR_WORKER = OCR_LOCAL_BASE ? (OCR_LOCAL_BASE + 'worker.min.js') : ('https://unpkg.com/tesseract.js@' + OCR_VER + '/dist/worker.min.js');
+  var OCR_CORE = OCR_LOCAL_BASE || OCR_CDN_CORE;
+  var OCR_CDNS = [];
+  if (OCR_LOCAL_BASE) OCR_CDNS.push(OCR_LOCAL_BASE + 'tesseract.min.js');
+  OCR_CDNS.push('https://unpkg.com/tesseract.js@' + OCR_VER + '/dist/tesseract.min.js',
+    'https://registry.npmmirror.com/tesseract.js/' + OCR_VER + '/files/dist/tesseract.min.js');
   var pendingShot = '';
   var pendingShotId = '';
   var shotDirty = false;
@@ -9052,26 +9054,45 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   function getOcrWorker() {
     if (ocrWorker) return Promise.resolve(ocrWorker);
     return loadTesseract().then(function (T) {
-      return T.createWorker(OCR_LANG, 1, {
-        workerPath: OCR_WORKER,
-        corePath: OCR_CORE,
-        langPath: OCR_LANG_PATH,
-        logger: function (m) {
-          if (!m || !m.status) return;
-          if (m.status === 'recognizing text') {
-            $('#shotTip').textContent = '正在识别… ' + Math.round((m.progress || 0) * 100) + '%';
-          } else if (m.status !== 'idle') {
-            $('#shotTip').textContent = '正在准备识别引擎…（首次约 6MB，之后会缓存）';
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var timer = window.setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          reject(new Error('识别组件加载超时；可先用顶部快捷指令导入'));
+        }, 90000);
+        T.createWorker(OCR_LANG, 1, {
+          workerPath: OCR_WORKER,
+          corePath: OCR_CORE,
+          langPath: OCR_LANG_PATH,
+          logger: function (m) {
+            if (!m || !m.status) return;
+            if (m.status === 'recognizing text') {
+              $('#shotTip').textContent = '正在识别… ' + Math.round((m.progress || 0) * 100) + '%';
+            } else if (m.status !== 'idle') {
+              $('#shotTip').textContent = '正在准备识别引擎…（首次加载组件，之后会缓存）';
+            }
           }
-        }
-      }).then(function (w) { ocrWorker = w; return w; });
+        }).then(function (w) {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          ocrWorker = w;
+          resolve(w);
+        }, function (e) {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          reject(e);
+        });
+      });
     });
   }
 
   function runOcr(file, force) {
     var t0 = Date.now();
     var runToken = ++ocrRunToken;
-    $('#shotTip').textContent = '正在尝试自动识别…（第一次要下载约 6MB 识别组件，之后会缓存）';
+    $('#shotTip').textContent = '正在尝试自动识别…（第一次要加载识别组件，之后会缓存）';
     return getOcrWorker().then(function (w) {
       return w.recognize(file);
     }).then(function (res) {
