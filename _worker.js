@@ -88,7 +88,7 @@ async function listFiles() {
 }
 async function getFile(name) {
   const r = await gh('/contents/' + PREFIX + encodeURIComponent(name) + '?ref=' + encodeURIComponent(GH_BRANCH) + '&_=' + Date.now());
-  if (!r.ok) return null;
+  if (!r.ok) return { __error: true, __status: r.status, __body: (await r.text()).slice(0, 160) };
   return r.json();
 }
 async function putFile(name, text) {
@@ -176,7 +176,8 @@ async function handleInbox(request) {
     for (const f of picked) {
       try {
         const j = await getFile(f.name);
-        if (!j || !j.content) { dbg.push({ id: f.name, step: 'no-content' }); continue; }
+        if (!j || j.__error) { dbg.push({ id: f.name, step: 'fetch-error', status: j && j.__status, body: j && j.__body }); continue; }
+        if (!j.content) { dbg.push({ id: f.name, step: 'no-content', keys: Object.keys(j).slice(0, 8) }); continue; }
         const plain = await decryptText(new TextDecoder().decode(unb64(j.content)));
         if (plain) items.push({ id: f.name.replace(/\.json$/i, ''), text: plain });
         else dbg.push({ id: f.name, step: 'empty-plain' });
