@@ -14,11 +14,11 @@ const DEDUPE_MS = 10 * 60 * 1000;
 
 function bindEnv(env) {
   if (!env) return;
-  if (env.INBOX_KEY) INBOX_KEY = env.INBOX_KEY;
-  if (env.INBOX_ENC_KEY) ENC_KEY = env.INBOX_ENC_KEY;
-  if (env.GITHUB_TOKEN) GH_TOKEN = env.GITHUB_TOKEN;
-  if (env.GITHUB_REPO) GH_REPO = env.GITHUB_REPO;
-  if (env.GITHUB_BRANCH) GH_BRANCH = env.GITHUB_BRANCH;
+  if (env.INBOX_KEY) INBOX_KEY = String(env.INBOX_KEY).trim();
+  if (env.INBOX_ENC_KEY) ENC_KEY = String(env.INBOX_ENC_KEY).trim();
+  if (env.GITHUB_TOKEN) GH_TOKEN = String(env.GITHUB_TOKEN).trim();
+  if (env.GITHUB_REPO) GH_REPO = String(env.GITHUB_REPO).trim();
+  if (env.GITHUB_BRANCH) GH_BRANCH = String(env.GITHUB_BRANCH).trim() || 'main';
 }
 
 const CORS = {
