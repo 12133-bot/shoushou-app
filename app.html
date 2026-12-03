@@ -623,6 +623,7 @@ tr.grp.open .gname{color:var(--accent)}
 .sellgrid select{padding-right:26px}
 .sellgrid input:focus,.sellgrid select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .sellrow{display:flex;align-items:center;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+#sQueue{display:none}
 .sellcheck{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--txt-2);cursor:pointer}
 .sellrow .tip{font-size:11px;color:var(--txt-3);flex:1 1 120px}
 .icon.sellico{color:var(--green);font-weight:700}
@@ -1721,10 +1722,11 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* 卖出弹窗：勾选/截图提示/识别按钮在手机上不要互相挤 */
   .sellrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .sellrow .sellcheck{flex:0 0 auto}
-  .sellrow #sPick{order:2;margin-left:auto;flex:none}
-  .sellrow .tip{order:3;flex:1 1 100%;font-size:11px;line-height:1.5;margin:0}
-  /* 手机端统一走快捷指令原生 OCR，不再下载 6MB Tesseract */
-  #shotOcr,#sPick,.sellrow .tip{display:none!important}
+  .sellrow #sQueue{display:inline-flex;order:2;flex:none}
+  .sellrow #sPick{order:3;margin-left:auto;flex:none}
+  .sellrow .tip{order:4;flex:1 1 100%;font-size:11px;line-height:1.5;margin:0}
+  /* 手机端不再默认下载 Tesseract；需要时点「相册识别」按需加载，快捷指令文字走「快捷指令导入」 */
+  #shotOcr,.sellrow .tip{display:none!important}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
@@ -2485,6 +2487,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       <div class="sellrow">
         <label class="sellcheck"><input type="checkbox" id="s_paid"><span>钱已到账</span></label>
         <span class="tip" id="sShotTip">贴得物订单截图，自动填单号 / 金额 / 日期</span>
+        <button type="button" class="linkbtn" id="sQueue" title="导入快捷指令识别出的文字">快捷指令导入</button>
         <button type="button" class="linkbtn" id="sPick">贴截图识别</button>
         <input type="file" id="sFile" accept="image/*" hidden>
       </div>
@@ -2631,7 +2634,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 17:31:42</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-03 17:52:34</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3186,7 +3189,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     'action.queue': '后台收件导入',
     'action.clipboard': '剪贴板导入',
     'action.share': '分享统计',
-    'action.shot': '查看截图'
+    'action.shot': '查看截图',
+    'action.sellOcr': '卖出相册识别',
+    'action.sellQueue': '卖出快捷指令导入'
   };
   var usageCache = null;
   function usageLoad() {
@@ -3405,7 +3410,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"kfNKxnl/mry3/ekf","ct":"bDOGxpKPfK3CIsnK3yubl2IFGci28/rO7++8rcwOFKkdLw5N3WttqHZChL4PnjOtzTNcufSBj/Y+nE9EHNq5XfnjPh3mD1UDhKUZjGJW4eJcZdkvGx96+A5DyopgJJZHQDRHwECDO3A+kPJKt6J7MDAqcP7sCE1F5TgiClT/5KhKLhu9nb0HmDdslpXt7JBsnRMAtnfyugPT0U+yN4njjNycnO9Z3WD9kevC/O2DpexO76jYhPhIunWugQ4lZUNyjHENFWyHNu2XzeLeIuGoPCESYRH7TFnu6waVK+wUf2fF2R7LK/A0NQdRERlX+wKhrq6ubC7FkoJMONb8YMDIZmCrSag7EctVBOaZvYbLCj33+Iyosmn9HdY2yR462tH/u12e4IkKDpjP0eASR+kkXAHR5Cm784rh/6otlhvjhxiXXNGxfgLR6TPicxM+pnXauzCjDUuKuRKcc7PuIP9J17IF6bPYwhc48TSHNg=="};
+  var ENC_CONFIG = {"v":1,"iv":"4loUZdyzjzYKbjYf","ct":"gVfprdtTInI3xYIOy/7wC1eJWXtHRVLBx6ffEW/tLZKfCePwhW2SrGdAsMdfbK1RqSSvOOEwz96R4ihbB22TTRWLnEsSE+GIq8ydZenN60VdA7hp5V9HSnlIsMQ7lp+Vedwo795zqRYof0idjls/Pf76NmIaw8G9DUjNp6w2rNGhODYQzOeLtdCyWVIlBmU0X4wisfCzbKF3kKG4ngD+8HUF7gPBCBv4HPl4R9c0Om8KxSj2cwvWfrDiYXr+f0k1ZW0/vvhsVpxXNhIBMJ5b2BlbAhxzWA1nUpcnJmZ6vrChhgzVjlPDG06nGzSlmlwIHCLJ/o3nsf00yQ46NRXKXcsTZPF0bYOkbUUGEIf7oAFO4yglmhIRKU2AgphVsrQ6Pbg//IHvEpTt/LoZCkQHJDJ2VAVxEVaPpl6YjKQenXBfWxIsCwdJfBeE0Nx1yEqA7TatmkaR57E+vQ7/KuIM434n2zsNwmuW7KiCtg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7035,6 +7040,10 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if ($('#s_afterSale')) $('#s_afterSale').value = r.afterSale || '';
     $('#s_paid').checked = !!r.paid;
     $('#sShotTip').textContent = '贴得物订单截图，自动填单号 / 金额 / 日期';
+    if ($('#sPick')) $('#sPick').textContent = isNarrow() ? '相册识别' : '贴截图识别';
+    if ($('#sQueue')) $('#sQueue').title = isNarrow()
+      ? '导入快捷指令识别出的文字，或读取剪贴板'
+      : '导入快捷指令识别出的文字';
     var sold = isSold(r);
     if ($('#sReturn')) $('#sReturn').hidden = !sold;
     if ($('#sNote')) {
@@ -8294,8 +8303,68 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   }
 
   /* ---------------- 卖出截图识别 ---------------- */
+  function fillSellFromOcr(text, meta) {
+    var t = String(text || '').trim();
+    if (!t) return false;
+    var p = ocrParse(t, 'sell');
+    if (!p) return false;
+    var got = false;
+    if (p.orderNo) { $('#s_sellOrder').value = p.orderNo; got = true; }
+    if (p.sellAmount != null) { $('#s_sellAmount').value = p.sellAmount; got = true; }
+    if (p.income != null) { $('#s_income').value = p.income; got = true; }
+    if (p.date) { $('#s_sellDate').value = p.date; got = true; }
+    if (p.note === '售后无忧' || p.note === '7天无理由') {
+      if ($('#s_afterSale')) $('#s_afterSale').value = p.note;
+      got = true;
+    }
+    if (!got) return false;
+    if (meta) INBOX.current = meta;
+    if ($('#sShotTip')) $('#sShotTip').textContent = '截图识别结果已填入，保存后清除这条待确认';
+    toast('已识别填入，请核对金额');
+    return true;
+  }
+  function sellClipboardImport() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      toast('这个浏览器不能读剪贴板，请让快捷指令上传后台收件箱');
+      return;
+    }
+    navigator.clipboard.readText().then(function (t) {
+      if (!t || !t.trim()) { toast('剪贴板是空的；先让快捷指令复制文字或上传收件箱'); return; }
+      if (!fillSellFromOcr(t)) toast('没识别出卖家信息，请核对截图文字');
+    }).catch(function () {
+      toast('读剪贴板被拒绝，请允许权限，或让快捷指令上传后台收件箱');
+    });
+  }
+  function sellShortcutImport() {
+    usageTrack('action.sellQueue');
+    if (!CLOUD || !window.fetch || !inboxAuthKey()) { sellClipboardImport(); return; }
+    var key = inboxAuthKey();
+    fetch(inboxEndpoint() + '?_=' + Date.now(), {
+      headers: { 'X-Inbox-Key': key }, cache: 'no-store'
+    })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        var items = data && Array.isArray(data.items) ? data.items : [];
+        if (items.length) {
+          var item = items[items.length - 1];
+          var meta = { id: item.id, count: data.count || items.length };
+          if (item && item.id && fillSellFromOcr(item.text, meta)) {
+            setInboxBadge(items.length);
+            toast('已从后台收件箱导入，保存后自动清除');
+            return;
+          }
+        }
+        sellClipboardImport();
+      })
+      .catch(function () { sellClipboardImport(); });
+  }
   function ocrSellShot(file) {
+    usageTrack('action.sellOcr');
     var tip = $('#sShotTip');
+    if (isNarrow()) toast('首次识别要下载组件，可能要等一会儿');
     if (tip) tip.textContent = '正在识别…（第一次要下载识别组件）';
     getOcrWorker().then(function (w) {
       return w.recognize(file);
@@ -8315,8 +8384,10 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
         tip.textContent = got.length ? ('识别到 ' + got.join('、') + '，请核对')
           : '没识别到内容，手动填一下';
       }
+      if (isNarrow()) toast(got.length ? '识别完成，请核对' : '没识别到内容，可改用「快捷指令导入」');
     }).catch(function (err) {
       if (tip) tip.textContent = '识别用不了（' + (err && err.message ? err.message : '需要联网') + '），手动填一下';
+      if (isNarrow()) toast('截图识别失败，可改用「快捷指令导入」');
     });
   }
 
@@ -9822,6 +9893,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       $('#sellDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-sell-close]')) { closeSell(); return; }
         if (e.target.closest('#sPick')) { $('#sFile').click(); return; }
+        if (e.target.closest('#sQueue')) { sellShortcutImport(); return; }
         if (e.target.closest('#sSellSave')) { saveSell(); return; }
         if (e.target.closest('#sReturn')) { markReturn(); return; }
       });
