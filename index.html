@@ -805,6 +805,9 @@ tr.grp.open .gname{color:var(--accent)}
 .form{padding:18px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .sizemore-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sizemore-head .tip{font-size:12px;color:var(--txt-3)}
+.size-main-line{display:flex;align-items:center;gap:7px}
+.size-main-line #f_size{flex:1 1 auto;min-width:0}
+.size-main-line #f_mainSizeQty{flex:0 0 64px;width:64px;text-align:center}
 .size-extra{display:grid;grid-template-columns:minmax(0,1fr) 74px 32px;gap:7px;align-items:center;margin-top:7px}
 .size-extra input{
   height:34px;min-width:0;padding:0 9px;border-radius:8px;border:1px solid var(--line);
@@ -1620,6 +1623,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .size-extra{grid-template-columns:minmax(0,1fr) 66px 38px}
   .size-extra input{height:42px;font-size:16px}
   .size-extra .icon{width:38px;height:38px;font-size:14px}
+  .size-main-line #f_mainSizeQty{height:42px;font-size:16px;flex-basis:66px;width:66px}
   .check{height:42px}
   .modal-foot{position:sticky;bottom:0;background:var(--card);
     padding:12px 16px calc(4px + env(safe-area-inset-bottom));z-index:3}
@@ -2158,7 +2162,10 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
         </div>
         <div class="field">
           <label for="f_size">尺码 / 规格 <em class="req">必填</em></label>
-          <input type="text" id="f_size" name="size" placeholder="如：黑色8056  L  180/100A">
+          <div class="size-main-line">
+            <input type="text" id="f_size" name="size" placeholder="如：黑色8056  L  180/100A">
+            <input type="text" id="f_mainSizeQty" inputmode="numeric" placeholder="件数" value="1" title="第一个尺码的件数" aria-label="第一个尺码的件数" hidden>
+          </div>
         </div>
         <div class="field full" id="sizeMoreWrap">
           <div class="sizemore-head">
@@ -2166,6 +2173,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
             <button type="button" class="linkbtn" id="addSizeBtn">＋ 添加尺码</button>
           </div>
           <div id="sizeExtraList"></div>
+          <div class="tip" id="sizeQtyTip" hidden></div>
         </div>
       </div>
 
@@ -2184,7 +2192,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
           <input type="text" id="f_buyFund" name="buyFund" inputmode="decimal" placeholder="如 1000">
           <span class="tip">有购物金本金时填这里，保存时会加到购买金额</span>
         </div>
-        <div class="field"><label for="f_qty">件数</label>
+        <div class="field" id="qtyField"><label for="f_qty">件数</label>
           <input type="text" id="f_qty" name="qty" inputmode="numeric" placeholder="1">
           <span class="tip" id="qtyTip">填 3 就拆成 3 条记录，金额均摊</span>
           <div class="splitmode" id="splitMode" hidden>
@@ -2678,7 +2686,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-04 19:25:46</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 19:39:22</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3454,7 +3462,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"gmUK4210+ifBadqQ","ct":"oySBQCyra5IGeD8WffYcZUWPWL1b0R4rjcZ3ah2wMwo6KNbRxZUcSf1EbTBDqyYfkWWNKC4ab8DnSW4LYXT9hhe172eKbF/F+yPczdfFVBSgL6PDEmpIU6JAmEO7sxKdMDSnN0hzWVpiU2xnMQRRwRN+VJ6LQ3YfU84CRSanfiSlmUm9bx1MiR7qO25iIwkQny2g/ZYku8aDPNvp3XgJnkGGoyDfKM+DJUtXAW/pcCZs2VqvbC4FSrIsI7rQsmQDdI6FiwtcT3MwrA2r0gcfBJ1of17LKGI5qq+jkRdvodRqNcKuv5sF8G9yy26Okn46Ld155j4uBoSfByHiEV8smfXZvnADgAnrpespions9Zmvv5uOaGj2DcP98CWtWywjBDcDgBw9Bb2RE6OUwDhmEydH4ZbIuVMHZtj6mIPt182yw9fvik/Uacma8yG1sKL1uzPkM1kPjRaQD37vg5yf5NDqN7N7bkPHvSF6vA=="};
+  var ENC_CONFIG = {"v":1,"iv":"dc4R6+DkeKOZ6m2L","ct":"UnAtvPE+osnJcEYjvpiGJTA8YMod7um8IzlYNByTmhzPbEnwtPICt//vBySA7+y+dau4xrxLMlSkq6EjqHVEJgyzb+6N1BM4x2jJxvCHQipMINbEH7JSyIJ7sjmQ5iQqb8ZisdgZUZiC2JQ1KFs4kgdUZnZgVPJHQQf0HsifMGSHr2o0MEo1lcRB0ydEvTvSPe0rQMIXhkQhMIQ7paK5NQd0UMDc/GP96vVBAAxyjnSR5o2fU3Ncr7wBDT50jul3asXxCR02DNgHbgUub11DshJ+ZsuuVL7X9eCyqO5lhm6w4inbNEEFdw76o9z/Ek4mwzFuTNwXs5LECKT1IwrEHdSuSBve03TBdia3Dy/nouP39UcrXD6hjo9ZgcKJYOPL3+95bNqnooQLE3gfTF+LjerxGWqfMxmElaDzJa0SI1mdJ1hWmVWT23h95ETYYRsmaEOGFAJxTV+T0UCtcJgwnP53pQ343C2Bhw0HmQ=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7978,9 +7986,39 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     }
     return sum;
   }
+  function hasExtraSizeRows() {
+    var list = $('#sizeExtraList');
+    return !!(list && list.querySelectorAll('[data-size-extra]').length);
+  }
+  function mainQtyValue() {
+    var f = $('#form').elements;
+    var hasExtra = hasExtraSizeRows();
+    var el = hasExtra ? $('#f_mainSizeQty') : (f.qty || null);
+    return Math.max(1, Math.min(99, parseInt(el && el.value, 10) || 1));
+  }
+  function syncQtyMode() {
+    var main = $('#f_mainSizeQty');
+    var qtyField = $('#qtyField');
+    var qty = $('#form').elements.qty;
+    var hasExtra = hasExtraSizeRows();
+    if (hasExtra) {
+      if (main) {
+        main.hidden = false;
+        if (!main.value && qty) main.value = qty.value || '1';
+      }
+      if (qtyField) qtyField.hidden = true;
+    } else {
+      if (main) main.hidden = true;
+      if (qtyField) qtyField.hidden = false;
+      if (main && qty && main.value) qty.value = main.value;
+    }
+    updateQtyTip();
+  }
   function addSizeRow(size, qty) {
     var list = $('#sizeExtraList');
     if (!list || list.querySelectorAll('[data-size-extra]').length >= 10) return;
+    var wasExtra = hasExtraSizeRows();
+    var f = $('#form').elements;
     var row = document.createElement('div');
     row.className = 'size-extra';
     row.setAttribute('data-size-extra', '1');
@@ -7990,18 +8028,26 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     var nameEl = row.querySelector('.size-name');
     if (nameEl && size) nameEl.value = size;
     list.appendChild(row);
+    if (!wasExtra) {
+      var mainQty = $('#f_mainSizeQty');
+      if (mainQty && f.qty) mainQty.value = f.qty.value || '1';
+    }
     var qEl = row.querySelector('.size-qty');
     if (qEl) qEl.addEventListener('input', updateQtyTip);
     row.querySelector('[data-size-remove]').addEventListener('click', function () {
       row.remove();
-      updateQtyTip();
+      syncQtyMode();
     });
-    updateQtyTip();
+    syncQtyMode();
     try { if (nameEl) nameEl.focus({ preventScroll: true }); } catch (e) {}
   }
   function resetExtraSizes() {
     var list = $('#sizeExtraList');
     if (list) list.innerHTML = '';
+    var main = $('#f_mainSizeQty');
+    if (main) { main.hidden = true; main.value = '1'; }
+    var qtyField = $('#qtyField');
+    if (qtyField) qtyField.hidden = false;
     var more = $('#sizeMoreWrap');
     if (more) more.hidden = false;
     updateQtyTip();
@@ -8026,7 +8072,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if (!el) return;
     var f = $('#form').elements;
     if (!f.qty) return;
-    var q = Math.max(1, parseInt(f.qty.value, 10) || 1);
+    var q = mainQtyValue();
     var extraQty = extraSizeQty();
     var totalQty = q + extraQty;
     var buy = parseAmount(f.buyAmount.value);
@@ -8048,6 +8094,16 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       el.textContent = s;
     } else {
       el.textContent = '填 3 就拆成 3 条记录，金额均摊';
+    }
+    var st = $('#sizeQtyTip');
+    if (st) {
+      if (extraQty > 0) {
+        st.hidden = false;
+        st.textContent = el.textContent;
+      } else {
+        st.hidden = true;
+        st.textContent = '';
+      }
     }
   }
 
@@ -8092,7 +8148,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if (isSold(data) && !data.shipped && !data.orderAt) data.orderAt = nowISO();
     if (data.shipped && !data.shippedAt) data.shippedAt = nowISO();
     if (!isSold(data)) { data.orderAt = ''; data.shipped = false; data.shippedAt = ''; }
-    var splitCount = editingId ? 1 : Math.max(1, Math.min(99, parseInt(el.qty && el.qty.value, 10) || 1));
+    var splitCount = editingId ? 1 : mainQtyValue();
     var sizeUnits = [];
     if (!editingId) {
       var extraUnits = collectExtraSizeUnits();
@@ -10324,6 +10380,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       if (changed) formAutoProfit();
     });
     if ($('#f_qty')) $('#f_qty').addEventListener('input', updateQtyTip);
+    if ($('#f_mainSizeQty')) $('#f_mainSizeQty').addEventListener('input', updateQtyTip);
     if ($('#splitMode')) {
       $('#splitMode').addEventListener('click', function (e) {
         var b = e.target.closest('[data-sm]');
