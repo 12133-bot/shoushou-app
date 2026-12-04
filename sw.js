@@ -50,17 +50,17 @@ self.addEventListener('fetch', function (e) {
   }
 
   if (req.mode === 'navigate') {
+    // 启动优先用本地壳：先秒开，再后台拉新版本；避免弱网/冷启动一直等网络。
     e.respondWith(
-      fetch(req).then(function (r) {
-        if (r && r.ok) {
-          const cp = r.clone();
-          caches.open(CACHE).then(function (c) { c.put('/', cp); });
-        }
-        return r;
-      }).catch(function () {
-        return caches.match(req).then(function (hit) {
-          return hit || caches.match('/');
-        });
+      caches.match('/').then(function (hit) {
+        var network = fetch(req).then(function (r) {
+          if (r && r.ok) {
+            const cp = r.clone();
+            caches.open(CACHE).then(function (c) { c.put('/', cp); });
+          }
+          return r;
+        }).catch(function () { return hit; });
+        return hit || network;
       })
     );
     return;
@@ -80,4 +80,4 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-// build 2026-12-04 19:39:22
+// build 2026-12-04 19:56:59

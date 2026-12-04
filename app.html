@@ -2686,7 +2686,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-04 19:39:22</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 19:56:59</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3462,7 +3462,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"dc4R6+DkeKOZ6m2L","ct":"UnAtvPE+osnJcEYjvpiGJTA8YMod7um8IzlYNByTmhzPbEnwtPICt//vBySA7+y+dau4xrxLMlSkq6EjqHVEJgyzb+6N1BM4x2jJxvCHQipMINbEH7JSyIJ7sjmQ5iQqb8ZisdgZUZiC2JQ1KFs4kgdUZnZgVPJHQQf0HsifMGSHr2o0MEo1lcRB0ydEvTvSPe0rQMIXhkQhMIQ7paK5NQd0UMDc/GP96vVBAAxyjnSR5o2fU3Ncr7wBDT50jul3asXxCR02DNgHbgUub11DshJ+ZsuuVL7X9eCyqO5lhm6w4inbNEEFdw76o9z/Ek4mwzFuTNwXs5LECKT1IwrEHdSuSBve03TBdia3Dy/nouP39UcrXD6hjo9ZgcKJYOPL3+95bNqnooQLE3gfTF+LjerxGWqfMxmElaDzJa0SI1mdJ1hWmVWT23h95ETYYRsmaEOGFAJxTV+T0UCtcJgwnP53pQ343C2Bhw0HmQ=="};
+  var ENC_CONFIG = {"v":1,"iv":"n/Oey0ePSioj3s+C","ct":"BJCWJx25uhAMOdYtoxGfCknLUnTj8jGELxu9oKCdn9P1vpWPdBKXXhlpWtBJkFtzoaREPZMj9Nq89ALiAPzHO6YVv6nXOPTM7U6ZaDg00eyJqls1CEBet4E58N1qEMc9dvb3/7polW/07wjZVcpgtmaQJ+xr/W1LoWvtyuzkOHOs9h/skgnwGZTyhQG5Qt8e/HBjqCKpJ44zu1oYPQyiV/orf4PaRwGq8hsq3ebniVqBR+60404dPAwYNJxDxYtNehXfWazbRgBc3mDP+vGgR5Cm5bggSUH5swhyjr22tjgMJ3snVWDJoN65771hhdjH/HPmSTVI5dmioOuCF8AmKHVwbC9udQGLpDp1/MwGegF5ML5KzFQp5J1oxxzX9ITT4F9gopYOaUCbkjV27dXXYpR9T9cBCADOqD77Ho2cCxHZwHqdUKUVS1gMIR9zKpIT+Z57fXnf9l2d9D+U/ns5ym/BrO93I6WH7WamUA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -10862,7 +10862,15 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     var key = getPairKey();
     if (key && window.crypto && crypto.subtle && window.fetch) {
       try {
-        refreshRemoteConfig().then(function () { boot(); }).catch(function () { boot(); });
+        var started = false;
+        var go = function () {
+          if (started) return;
+          started = true;
+          boot();
+        };
+        // 读取远程配置不能挡住启动；600ms 没回来就先启动，配置回来后再生效
+        refreshRemoteConfig().then(go).catch(go);
+        window.setTimeout(go, 600);
         return;
       } catch (e) {}
     }
