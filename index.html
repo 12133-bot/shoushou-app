@@ -2678,7 +2678,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-04 19:15:04</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 19:25:46</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3454,7 +3454,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"v/FwymvXsrMzUIUh","ct":"9Z14dGLgbneGYipanvqhSEnfkiIrlLQc3QPgD4xtRrwt4S2T7br99E3ntpj5b/GdgzTRzkwmAaKoxrOKXzHR7p4XM0dpah+4YE+j2bF/YM8Zm8TMebIuQz8rqfA2+w5oMZ1cHtc/N8N2oOL/vMt1fk04M+6ozMskKf0mFWnU2NvAIzke7esWCk0SeYEKQbnjWvMwuHsuo/9bRiZXJSeO5NSzPZrp+NvGQ7epbS+1VnC5Pq/wDYJG7NHoiY+n+ZJWKCZ9C0awXn0mszXGTrPtyNTshtiSc1EsTGWn6QSh/j7DYFvZ+hqdxxbJ0k8wjUTFtbr3VL2N3jjt4cdXyIt1tiCIp1ZU6Vfw3sjWuU3qCS2xGP+t5LA7h4m2UCA1hPlkrVHaWPZwDrI6ALabfzQOL2vh/jnkp3G7bp/SJtWxDXfVzpXp0OzVV+X1FLJhM5nCxdXPY/v5E0pX9UHvf60jy2aYIA7kEVCXvw0VqQ=="};
+  var ENC_CONFIG = {"v":1,"iv":"gmUK4210+ifBadqQ","ct":"oySBQCyra5IGeD8WffYcZUWPWL1b0R4rjcZ3ah2wMwo6KNbRxZUcSf1EbTBDqyYfkWWNKC4ab8DnSW4LYXT9hhe172eKbF/F+yPczdfFVBSgL6PDEmpIU6JAmEO7sxKdMDSnN0hzWVpiU2xnMQRRwRN+VJ6LQ3YfU84CRSanfiSlmUm9bx1MiR7qO25iIwkQny2g/ZYku8aDPNvp3XgJnkGGoyDfKM+DJUtXAW/pcCZs2VqvbC4FSrIsI7rQsmQDdI6FiwtcT3MwrA2r0gcfBJ1of17LKGI5qq+jkRdvodRqNcKuv5sF8G9yy26Okn46Ld155j4uBoSfByHiEV8smfXZvnADgAnrpespions9Zmvv5uOaGj2DcP98CWtWywjBDcDgBw9Bb2RE6OUwDhmEydH4ZbIuVMHZtj6mIPt182yw9fvik/Uacma8yG1sKL1uzPkM1kPjRaQD37vg5yf5NDqN7N7bkPHvSF6vA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -8693,10 +8693,26 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   // 必须和实付款相加；购物金充值权益金是赠送的，不能加。
   function extractShoppingFund(text) {
     var t = normalizeDigits(text || '');
-    var m = /(?:购物金本金|本金)[^\d]{0,24}?[-—]?\s*[¥￥]?\s*([\d,]+(?:\.\d{1,2})?)/.exec(t);
-    if (!m) return null;
-    var v = Number(String(m[1]).replace(/,/g, ''));
-    return (isFinite(v) && v > 0) ? v : null;
+    var label = /购物金\s*本金/;
+    var lines = t.split(/\r?\n/);
+    var i, m, v;
+    // OCR 经常把金额和标签拉开很多空格，先按行找，最稳
+    for (i = 0; i < lines.length; i++) {
+      if (!label.test(lines[i])) continue;
+      var rest = lines[i].replace(/^.*?购物金\s*本金/, '');
+      m = /([\d,]+(?:\.\d{1,2})?)/.exec(rest);
+      if (m) {
+        v = Number(String(m[1]).replace(/,/g, ''));
+        if (isFinite(v) && v > 0) return v;
+      }
+    }
+    // 标签和金额被 OCR 拆到两行时兜底
+    m = /(?:购物金\s*本金)[^\d]{0,80}?[\-—]?\s*[¥￥]?\s*([\d,]+(?:\.\d{1,2})?)/.exec(t);
+    if (m) {
+      v = Number(String(m[1]).replace(/,/g, ''));
+      if (isFinite(v) && v > 0) return v;
+    }
+    return null;
   }
   // 把识别到的订单号/金额填进空的输入框，返回提示文案
   function applyOcrFields(text) {
