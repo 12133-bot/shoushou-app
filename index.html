@@ -803,6 +803,16 @@ tr.grp.open .gname{color:var(--accent)}
 }
 .modal-head h2{margin:0;font-size:15.5px;font-weight:650}
 .form{padding:18px 20px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sizemore-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sizemore-head .tip{font-size:12px;color:var(--txt-3)}
+.size-extra{display:grid;grid-template-columns:minmax(0,1fr) 74px 32px;gap:7px;align-items:center;margin-top:7px}
+.size-extra input{
+  height:34px;min-width:0;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--txt);font:inherit;font-size:12.5px;outline:none;
+}
+.size-extra input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.size-extra .size-qty{text-align:center}
+.size-extra .icon{width:30px;height:30px;font-size:12px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field.full{grid-column:1/-1}
 .field > label{font-size:12px;color:var(--txt-3)}
@@ -1607,6 +1617,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .field .date-row input[type=date]{height:42px;font-size:16px}
   .date-row .btn{height:42px}
   .field .shot-date-row input[type=date]{height:38px;font-size:16px}
+  .size-extra{grid-template-columns:minmax(0,1fr) 66px 38px}
+  .size-extra input{height:42px;font-size:16px}
+  .size-extra .icon{width:38px;height:38px;font-size:14px}
   .check{height:42px}
   .modal-foot{position:sticky;bottom:0;background:var(--card);
     padding:12px 16px calc(4px + env(safe-area-inset-bottom));z-index:3}
@@ -2147,6 +2160,13 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
           <label for="f_size">尺码 / 规格 <em class="req">必填</em></label>
           <input type="text" id="f_size" name="size" placeholder="如：黑色8056  L  180/100A">
         </div>
+        <div class="field full" id="sizeMoreWrap">
+          <div class="sizemore-head">
+            <span class="tip">同一订单有多个尺码？</span>
+            <button type="button" class="linkbtn" id="addSizeBtn">＋ 添加尺码</button>
+          </div>
+          <div id="sizeExtraList"></div>
+        </div>
       </div>
 
       <div class="fstep" data-step="3" hidden>
@@ -2158,6 +2178,11 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
         </div>
         <div class="field"><label for="f_buyAmount">购买金额</label>
           <input type="text" id="f_buyAmount" name="buyAmount" inputmode="decimal" placeholder="如 348.66，也支持 2911.72+220">
+          <span class="tip">有购物金时这里填实付款，本金填下一项</span>
+        </div>
+        <div class="field"><label for="f_buyFund">购物金本金（选填）</label>
+          <input type="text" id="f_buyFund" name="buyFund" inputmode="decimal" placeholder="如 1000">
+          <span class="tip">有购物金本金时填这里，保存时会加到购买金额</span>
         </div>
         <div class="field"><label for="f_qty">件数</label>
           <input type="text" id="f_qty" name="qty" inputmode="numeric" placeholder="1">
@@ -2653,7 +2678,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-03 21:34:21</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 19:15:04</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3429,7 +3454,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"ugPpXApnASek+jg+","ct":"2LbVRVKEWhqJzpcWdAmEGZuDWHQ5btWpANr/VpmsfNhOtP1nMlCPepMGMNIqJCOhyfhs6EpevNDVI68XIEodfQrJJB09ODajbdelZYNoFC7AvvFGQ1pjO29ordtUI+/R6UoVIYO5120oVhVWubzYg4S6SLgkSQiRARvg2B3/ZYdUiw+qWgug83YGBaFhlmaUOu2SOVcNt0eqGpjKMR2Fx4BxKeZLwEVL5r2Ukn4XSqeHAUIA/ZwE46Jnu2xdZX1iO7yE3eEkAcr5KWaH4LkiTWlFg62+nDOYoyb89EB0Fp1n24tc6jNyxHPhx+9VWgJp/dd1U3GyhULts6cWwikOOUwUd08qELupC0TCAmK8rSEh+FWa1JKvFkp3jWpM4H6MYDQuItCODcWYhZo9YjClJ0AsrM83+1xCg6p2uSbhi1uwcI4yjRrs7dlJR2tBKCwdRPzp8Ke2qWn9F1I6avCvtQL+1LAv3nbERgio8g=="};
+  var ENC_CONFIG = {"v":1,"iv":"v/FwymvXsrMzUIUh","ct":"9Z14dGLgbneGYipanvqhSEnfkiIrlLQc3QPgD4xtRrwt4S2T7br99E3ntpj5b/GdgzTRzkwmAaKoxrOKXzHR7p4XM0dpah+4YE+j2bF/YM8Zm8TMebIuQz8rqfA2+w5oMZ1cHtc/N8N2oOL/vMt1fk04M+6ozMskKf0mFWnU2NvAIzke7esWCk0SeYEKQbnjWvMwuHsuo/9bRiZXJSeO5NSzPZrp+NvGQ7epbS+1VnC5Pq/wDYJG7NHoiY+n+ZJWKCZ9C0awXn0mszXGTrPtyNTshtiSc1EsTGWn6QSh/j7DYFvZ+hqdxxbJ0k8wjUTFtbr3VL2N3jjt4cdXyIt1tiCIp1ZU6Vfw3sjWuU3qCS2xGP+t5LA7h4m2UCA1hPlkrVHaWPZwDrI6ALabfzQOL2vh/jnkp3G7bp/SJtWxDXfVzpXp0OzVV+X1FLJhM5nCxdXPY/v5E0pX9UHvf60jy2aYIA7kEVCXvw0VqQ=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7789,6 +7814,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     pushLayer();
     editingId = rec ? rec.id : null;
     wizMode = !rec;
+    resetExtraSizes();
+    if ($('#sizeMoreWrap')) $('#sizeMoreWrap').hidden = !!rec;
     profitTouched = rec ? rec.profitAuto === false : false;
     dateTouched = false;
     $('#modalTitle').textContent = rec ? '编辑记录' : '新增记录';
@@ -7800,6 +7827,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     f.elements.product.value = rec ? rec.product : '';
     f.elements.size.value = rec ? rec.size : '';
     f.elements.buyAmount.value = rec && rec.buyAmount != null ? rec.buyAmount : '';
+    if (f.elements.buyFund) f.elements.buyFund.value = '';
     if (f.elements.qty) f.elements.qty.value = rec ? '1' : '1';
     if (f.elements.qty) {
       var qf = f.elements.qty.parentNode;
@@ -7882,6 +7910,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     var f = $('#form').elements;
     var inc = parseAmount(f.income.value);
     var buy = parseAmount(f.buyAmount.value);
+    var buyFund = f.buyFund ? parseAmount(f.buyFund.value) : null;
+    if (buy != null || buyFund != null) buy = round((buy || 0) + (buyFund || 0), 2);
     var reb = parseAmount(f.rebate ? f.rebate.value : '') || 0;
     var cmp = parseAmount(f.comp ? f.comp.value : '') || 0;
     var ship = parseAmount(f.shipFee ? f.shipFee.value : '') || 0;
@@ -7935,25 +7965,85 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     return n;
   }
 
+  function extraSizeQty() {
+    var list = $('#sizeExtraList');
+    if (!list) return 0;
+    var sum = 0;
+    var rows = list.querySelectorAll('[data-size-extra]');
+    for (var i = 0; i < rows.length; i++) {
+      var nameEl = rows[i].querySelector('.size-name');
+      if (!nameEl || !nameEl.value.trim()) continue;
+      var qEl = rows[i].querySelector('.size-qty');
+      sum += Math.max(1, Math.min(99, parseInt(qEl && qEl.value, 10) || 1));
+    }
+    return sum;
+  }
+  function addSizeRow(size, qty) {
+    var list = $('#sizeExtraList');
+    if (!list || list.querySelectorAll('[data-size-extra]').length >= 10) return;
+    var row = document.createElement('div');
+    row.className = 'size-extra';
+    row.setAttribute('data-size-extra', '1');
+    row.innerHTML = '<input class="size-name" type="text" placeholder="另一个尺码，如 XL">' +
+      '<input class="size-qty" type="text" inputmode="numeric" value="' + Math.max(1, Math.min(99, parseInt(qty, 10) || 1)) + '" placeholder="件数">' +
+      '<button type="button" class="icon" data-size-remove="1" title="删除这个尺码">✕</button>';
+    var nameEl = row.querySelector('.size-name');
+    if (nameEl && size) nameEl.value = size;
+    list.appendChild(row);
+    var qEl = row.querySelector('.size-qty');
+    if (qEl) qEl.addEventListener('input', updateQtyTip);
+    row.querySelector('[data-size-remove]').addEventListener('click', function () {
+      row.remove();
+      updateQtyTip();
+    });
+    updateQtyTip();
+    try { if (nameEl) nameEl.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function resetExtraSizes() {
+    var list = $('#sizeExtraList');
+    if (list) list.innerHTML = '';
+    var more = $('#sizeMoreWrap');
+    if (more) more.hidden = false;
+    updateQtyTip();
+  }
+  function collectExtraSizeUnits() {
+    var list = $('#sizeExtraList');
+    var out = [];
+    if (!list) return out;
+    var rows = list.querySelectorAll('[data-size-extra]');
+    for (var i = 0; i < rows.length; i++) {
+      var nameEl = rows[i].querySelector('.size-name');
+      var qEl = rows[i].querySelector('.size-qty');
+      var name = nameEl ? nameEl.value.trim() : '';
+      if (!name) continue;
+      out.push({ size: name, qty: Math.max(1, Math.min(99, parseInt(qEl && qEl.value, 10) || 1)) });
+    }
+    return out;
+  }
+
   function updateQtyTip() {
     var el = $('#qtyTip');
     if (!el) return;
     var f = $('#form').elements;
     if (!f.qty) return;
     var q = Math.max(1, parseInt(f.qty.value, 10) || 1);
+    var extraQty = extraSizeQty();
+    var totalQty = q + extraQty;
     var buy = parseAmount(f.buyAmount.value);
+    var buyFund = f.buyFund ? parseAmount(f.buyFund.value) : null;
+    if (buy != null || buyFund != null) buy = round((buy || 0) + (buyFund || 0), 2);
     var ship = parseAmount(f.shipFee ? f.shipFee.value : '');
     var sm = $('#splitMode');
-    if (sm) sm.hidden = q <= 1;
-    if (q > 1) {
-      var s = '共 ' + q + ' 件，会拆成 ' + q + ' 条';
-      if (buy != null) s += ' · 每件约 ¥' + fmtMoney(round(buy / q, 2));
-      if (ship != null) s += ' · 快递每条 ¥' + fmtMoney(round(ship / q, 2));
+    if (sm) sm.hidden = totalQty <= 1;
+    if (totalQty > 1) {
+      var s = (extraQty ? ('共 ' + totalQty + ' 条（主尺码 ' + q + ' + 其他尺码 ' + extraQty + '）') : ('共 ' + q + ' 件，会拆成 ' + q + ' 条'));
+      if (buy != null) s += ' · 每件约 ¥' + fmtMoney(round(buy / totalQty, 2));
+      if (ship != null) s += ' · 快递每条 ¥' + fmtMoney(round(ship / totalQty, 2));
       var reb = parseAmount(f.rebate ? f.rebate.value : '');
       if (reb != null) {
         s += ' · 返现' + (splitRebateMode === 'unit'
           ? '每条 ¥' + fmtMoney(reb)
-          : '每条 ¥' + fmtMoney(round(reb / q, 2)));
+          : '每条 ¥' + fmtMoney(round(reb / totalQty, 2)));
       }
       el.textContent = s;
     } else {
@@ -7966,6 +8056,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if (!$('#ask').hidden) return;   // 已经在问日期了，别叠加
     if (wizMode && wizStep < 3) { nextStep(); return; }
     var el = $('#form').elements;
+    var buyBase = parseAmount(el.buyAmount.value);
+    var buyFund = el.buyFund ? parseAmount(el.buyFund.value) : null;
+    var buyTotal = (buyBase == null && buyFund == null) ? null : round((buyBase || 0) + (buyFund || 0), 2);
     var data = {
       date: el.date.value || todayISO(),
       model: el.model && el.model.value ? el.model.value.trim() : '',
@@ -7973,7 +8066,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       buyOrder: el.buyOrder.value.trim(),
       product: el.product.value.trim(),
       size: el.size.value.trim(),
-      buyAmount: parseAmount(el.buyAmount.value),
+      buyAmount: buyTotal,
       sellOrder: el.sellOrder.value.trim(),
       sellDate: el.sellDate ? (el.sellDate.value || '') : '',
       sellAmount: parseAmount(el.sellAmount.value),
@@ -8000,6 +8093,21 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if (data.shipped && !data.shippedAt) data.shippedAt = nowISO();
     if (!isSold(data)) { data.orderAt = ''; data.shipped = false; data.shippedAt = ''; }
     var splitCount = editingId ? 1 : Math.max(1, Math.min(99, parseInt(el.qty && el.qty.value, 10) || 1));
+    var sizeUnits = [];
+    if (!editingId) {
+      var extraUnits = collectExtraSizeUnits();
+      if (extraUnits.length) {
+        for (var qi = 0; qi < splitCount; qi++) sizeUnits.push(data.size);
+        extraUnits.forEach(function (u) {
+          for (var k = 0; k < u.qty; k++) sizeUnits.push(u.size);
+        });
+        if (sizeUnits.length > 99) {
+          alert('一次最多拆 99 条，请减少尺码或件数。');
+          return;
+        }
+        splitCount = sizeUnits.length;
+      }
+    }
     // 截图日期和记录日期不一致 → 保存前问一次，以截图为准
     var keepGoing = keepAfterSave;
     keepAfterSave = false;
@@ -8013,11 +8121,11 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
         no: '用记录日期 ' + fmtDate(data.date)
       }).then(function (useShot) {
         if (useShot) data.date = shotDatePending;
-        doSave(data, splitCount, keepGoing);
+        doSave(data, splitCount, keepGoing, sizeUnits);
       });
       return;
     }
-    doSave(data, splitCount, keepGoing);
+    doSave(data, splitCount, keepGoing, sizeUnits);
   }
 
   // 一件一行：把「件数」拆成多条记录，金额均摊（末条吸收四舍五入差）
@@ -8067,7 +8175,15 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     return out;
   }
 
-  // 单号 + 尺码 + 金额 全同，才认为是疑似重复（多件订单同单号但金额不同，不会误报）
+  // 多尺码订单：按尺码/件数展开成一条一件，金额仍沿用整单均摊
+  function splitDataBySizes(data, sizeUnits, rebateMode) {
+    if (!sizeUnits || !sizeUnits.length) return splitData(data, 1, rebateMode);
+    var parts = splitData(data, sizeUnits.length, rebateMode);
+    for (var i = 0; i < parts.length && i < sizeUnits.length; i++) {
+      parts[i].size = sizeUnits[i];
+    }
+    return parts;
+  }
   function findDupRec(data) {
     if (!data.buyOrder) return null;
     var amt = (data.buyAmount == null) ? null : data.buyAmount;
@@ -8081,7 +8197,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     return null;
   }
 
-  function doSave(data, splitCount, keepGoing) {
+  function doSave(data, splitCount, keepGoing, sizeUnits) {
     function putShot(target) {
       if (shotDatePending) target.shotDate = shotDatePending; else delete target.shotDate;
       if (!pendingShot) {
@@ -8122,7 +8238,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
         setShotDateText('', '');
         var f = $('#form').elements;
         f.size.value = '';
+        resetExtraSizes();
         f.buyAmount.value = '';
+        if (f.buyFund) f.buyFund.value = '';
         f.sellOrder.value = '';
         f.sellAmount.value = '';
         f.income.value = '';
@@ -8147,7 +8265,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       if (newId) focusRecord(newId);
     }
     function commitNew() {
-      var parts = splitData(data, splitCount, splitRebateMode);
+      var parts = (sizeUnits && sizeUnits.length > 1)
+        ? splitDataBySizes(data, sizeUnits, splitRebateMode)
+        : splitData(data, splitCount, splitRebateMode);
       var first = null;
       var newIds = [];
       parts.forEach(function (p, idx) {
@@ -8569,6 +8689,15 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if (n == null) n = pick(/[¥￥]\s*([\d,]+(?:\.\d{1,2})?)/);
     return n;
   }
+  // 从截图文字里找「购物金本金」。购物金本金是真实付出去的钱，
+  // 必须和实付款相加；购物金充值权益金是赠送的，不能加。
+  function extractShoppingFund(text) {
+    var t = normalizeDigits(text || '');
+    var m = /(?:购物金本金|本金)[^\d]{0,24}?[-—]?\s*[¥￥]?\s*([\d,]+(?:\.\d{1,2})?)/.exec(t);
+    if (!m) return null;
+    var v = Number(String(m[1]).replace(/,/g, ''));
+    return (isFinite(v) && v > 0) ? v : null;
+  }
   // 把识别到的订单号/金额填进空的输入框，返回提示文案
   function applyOcrFields(text) {
     var f = $('#form').elements;
@@ -8579,10 +8708,19 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       notes.push('订单号 ' + orderNo);
     }
     var amt = extractAmount(text);
+    var fund = extractShoppingFund(text);
     if (amt != null && f.buyAmount && !f.buyAmount.value.trim()) {
       f.buyAmount.value = amt;
+      notes.push('实付款 ¥' + fmtMoney(amt));
       try { f.buyAmount.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
-      notes.push('金额 ¥' + fmtMoney(amt));
+    }
+    if (fund != null && f.buyFund && !f.buyFund.value.trim()) {
+      f.buyFund.value = fund;
+      notes.push('购物金本金 ¥' + fmtMoney(fund));
+      try { f.buyFund.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    }
+    if (fund != null && amt != null) {
+      notes.push('真实支付 ¥' + fmtMoney(round(amt + fund, 2)));
     }
     return notes.length ? ('识别到 ' + notes.join('、') + '，请核对') : '';
   }
@@ -8763,7 +8901,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     var out = {
       kind: wanted, platform: '', date: d ? d.iso : '', orderNo: ocrOrderNo(raw),
       qty: ocrQty(raw), size: ocrSize(raw), model: ocrModel(raw), product: ocrProduct(raw),
-      buyUnit: null, buyTotal: null, rawBuy: null, amountMode: 'total', sellAmount: null, income: null,
+      buyUnit: null, buyTotal: null, buyCash: null, buyFund: null,
+      rawBuy: null, amountMode: 'total', sellAmount: null, income: null,
       note: '', raw: raw
     };
     if (/淘宝|天猫|店铺优惠|平台优惠|购物金|消费券/.test(t)) out.platform = '淘宝';
@@ -8780,6 +8919,9 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       var unit = ocrAmountAfter(t, '实付价|单价');
       var dao = ocrAmountAfter(t, '到手价|到手');
       var paid = ocrAmountAfter(t, '实付款|实付|合计|总计|订单金额');
+      var fund = extractShoppingFund(raw);
+      // 有购物金本金时，实付款才是现金部分；按整单算，再补上本金
+      if (fund != null && paid != null) { unit = null; dao = null; }
       if (unit != null) {
         out.buyUnit = unit;
         out.rawBuy = unit;
@@ -8800,6 +8942,11 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
         out.buyTotal = out.rawBuy;
       }
       ocrApplyBuyMode(out, preferMode);
+      if (fund != null) {
+        out.buyFund = fund;
+        out.buyCash = out.buyTotal;
+        if (out.buyCash != null) out.buyTotal = round(out.buyCash + fund, 2);
+      }
     }
     return out;
   }
@@ -8882,6 +9029,10 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       html += ocrInfoRow('订单号', p.orderNo);
       html += ocrInfoRow('数量', String(p.qty));
       html += ocrInfoRow('买入金额', amount);
+      if (p.buyFund != null && p.buyCash != null) {
+        html += ocrInfoRow('真实支付', '实付 ¥' + fmtMoney(p.buyCash) +
+          ' + 购物金本金 ¥' + fmtMoney(p.buyFund) + ' = ¥' + fmtMoney(p.buyTotal));
+      }
       if (p.rawBuy != null && p.qty > 1) {
         html += '<div class="ocrline"><span class="k">金额算法</span><span class="v ocr-amt">' +
           '<button type="button" data-ocr-amt="unit" class="' + (p.amountMode === 'unit' ? 'on' : '') + '">按单价 × ' + p.qty + '</button>' +
@@ -8977,7 +9128,12 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       if (p.date) f.date.value = p.date;
       if (p.platform) f.platform.value = p.platform;
       if (p.orderNo) f.buyOrder.value = p.orderNo;
-      if (p.buyTotal != null) f.buyAmount.value = p.buyTotal;
+      if (p.buyFund != null) {
+        if (f.buyAmount) f.buyAmount.value = (p.buyCash != null ? p.buyCash : p.buyTotal);
+        if (f.buyFund) f.buyFund.value = p.buyFund;
+      } else if (p.buyTotal != null && f.buyAmount) {
+        f.buyAmount.value = p.buyTotal;
+      }
       if (p.model) f.model.value = p.model;
       if (p.product) f.product.value = p.product;
       if (p.size) f.size.value = p.size;
@@ -9767,6 +9923,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
 
     $('#addBtn').addEventListener('click', function () { openModal(null); });
     $('#fabAdd').addEventListener('click', function () { openModal(null); });
+    if ($('#addSizeBtn')) $('#addSizeBtn').addEventListener('click', function () { addSizeRow('', 1); });
     if ($('#wizNext')) $('#wizNext').addEventListener('click', function () { nextStep(); });
     if ($('#wizPrev')) $('#wizPrev').addEventListener('click', function () { setStep(wizStep - 1); });
 

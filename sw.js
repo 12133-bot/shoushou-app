@@ -80,4 +80,4 @@ self.addEventListener('fetch', function (e) {
   );
 });
 
-// build 2026-12-03 21:34:21
+// build 2026-12-04 19:15:04
