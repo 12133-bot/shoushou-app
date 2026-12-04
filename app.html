@@ -2686,7 +2686,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-04 20:44:27</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 21:06:19</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3462,7 +3462,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"OiOmuA9yjP8NTfgA","ct":"iVcQZwdR0Y+5a1Am2NQvAkop5nnVzpEyB0v8GONvEfPL23KzRSVqmxhZLsjOAp+U+xMm9t+OVY2z/zo94Ch6TDIR/8MjEeIOiF1ipG5iAw2C3iH9NmExCPlyuuShDPbhacPI9chv1hPA85UMf5mePaYleJrsGPj+7AivEuljM/Oyef0bWuyYoXPteAzNCEnCCb3T02EgHnWiA0n9cX7qNd3hZ1U5pzwy+CbSjBXZ7eqNpiP855O7fsCMr81lV8VfSN8p0VhosjZjOUDQBC5tTywGKQ9sbmWgQeD+OZbHXJ84r1jEvcSUGdXZfJ7dXweI+S4+cJTixD2eByBV7qyfEhAH6AkibYTQJVxt9ijFXt31KQBBo39XEqq2p25Ykx8cWDSP1a3ov3xqVghCQhkZR4Km7SJLyA2hjP9hchviw1DU4k77kqXcB7ZoLD8GxRJvMNN922jFu98Sf9W3j1foyrRcyV989l4hzMaJcg=="};
+  var ENC_CONFIG = {"v":1,"iv":"e6JV7d0ilShhu1e4","ct":"pICD6om24+pwpVEpNCFFJugxGtkgfL8Ci+1v3yB33QIeDQ4vAUDGCTiSUMUAFMdPv2So3QKdiZVfLGV8D/1Zrw3rsDXzxbP/Zg+6Rt5xgxYmtEecMBgdzLxlqXYgYiSFZ6ttZ+qtBlADJRlj93IOZSMJuD1emYIkJjXimJ9a70CbsF9ooEOThMg/m+HXni/zTALjeVj6tu3qvmV6OvPpVF0xgvjQnfJJy2pZWYoq6Am4XRAFm6Wa4J8T89DtTQEIA02FYarqjoEa/mQOaCUGEyMzTfGExd90leD5KYWcgQ3xnnYH+R26qUN7TukSrwaRL0hmoqgnW8g26KchtbKGYoLzuugk+uRYPVNtHSS4yhFf5MYNrm3uJUE6ETrch49DphPvr7A50N0VI6X2WvyG89cYkoat+Oei9AVC2C0xu+Ojvr/tD3ICcsOrcr/6v0nV2gZJiP4EqYjEKyXvBotgLxNWVe4+gKKxZ6bOKA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7938,6 +7938,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     if ($('#fMore')) $('#fMore').open = !!rec;
     setStep(1);
     $('#modal').hidden = false;
+    window.setTimeout(warmOcr, 500);
     updateDateTip(rec ? 'edit' : 'new');
     window.setTimeout(function () {
       if (!rec) return;
@@ -8671,10 +8672,14 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   function ocrSellShot(file) {
     usageTrack('action.sellOcr');
     var tip = $('#sShotTip');
-    if (isNarrow()) toast('首次识别要下载组件，可能要等一会儿');
-    if (tip) tip.textContent = '正在识别…（第一次要下载识别组件）';
-    getOcrWorker().then(function (w) {
-      return w.recognize(file);
+    if (isNarrow()) toast('正在识别，首次需要加载识别组件');
+    if (tip) tip.textContent = '正在识别…';
+    readAsDataURL(file).then(function (orig) {
+      return compressImage(orig, 1400, 0.7);
+    }).then(function (img) {
+      return getOcrWorker().then(function (w) {
+        return w.recognize(img);
+      });
     }).then(function (res) {
       var text = (res && res.data && res.data.text) ? res.data.text : '';
       var got = [];
@@ -8722,6 +8727,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   var ocrWorker = null;
   var tesseractLoading = null;
   var ocrRunToken = 0;
+  var ocrWarmStarted = false;
 
   function readAsDataURL(file) {
     return new Promise(function (resolve, reject) {
@@ -9418,6 +9424,16 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     });
   }
 
+  // 打开新增/编辑弹窗后就悄悄预热识别引擎；用户选图时通常已经准备好
+  function warmOcr() {
+    if (ocrWarmStarted || !OCR_LOCAL_BASE || !navigator.onLine) return;
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (c && c.saveData) return;
+    if (c && /(^|-)2g$|(^|-)3g$/.test(c.effectiveType || '')) return;
+    ocrWarmStarted = true;
+    getOcrWorker().catch(function () { ocrWarmStarted = false; });
+  }
+
   function runOcr(file, force) {
     var t0 = Date.now();
     var runToken = ++ocrRunToken;
@@ -9461,7 +9477,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       setShotAndMark(small);
       setShotDateText('', '');
       noteShotMismatch();
-      return runOcr(file, false);   // 手机/电脑都先自动试一次；失败了也不影响手动填
+      lastOcrFile = small;   // 用压缩后的图识别，比原图快很多；重试也用它
+      return runOcr(small, false);   // 手机/电脑都先自动试一次；失败了也不影响手动填
     }).catch(function (err) {
       $('#shotTip').textContent = '图片处理失败：' + (err && err.message ? err.message : err);
     });
