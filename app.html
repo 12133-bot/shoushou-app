@@ -2686,7 +2686,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-04 19:56:59</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 20:35:03</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3462,7 +3462,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"n/Oey0ePSioj3s+C","ct":"BJCWJx25uhAMOdYtoxGfCknLUnTj8jGELxu9oKCdn9P1vpWPdBKXXhlpWtBJkFtzoaREPZMj9Nq89ALiAPzHO6YVv6nXOPTM7U6ZaDg00eyJqls1CEBet4E58N1qEMc9dvb3/7polW/07wjZVcpgtmaQJ+xr/W1LoWvtyuzkOHOs9h/skgnwGZTyhQG5Qt8e/HBjqCKpJ44zu1oYPQyiV/orf4PaRwGq8hsq3ebniVqBR+60404dPAwYNJxDxYtNehXfWazbRgBc3mDP+vGgR5Cm5bggSUH5swhyjr22tjgMJ3snVWDJoN65771hhdjH/HPmSTVI5dmioOuCF8AmKHVwbC9udQGLpDp1/MwGegF5ML5KzFQp5J1oxxzX9ITT4F9gopYOaUCbkjV27dXXYpR9T9cBCADOqD77Ho2cCxHZwHqdUKUVS1gMIR9zKpIT+Z57fXnf9l2d9D+U/ns5ym/BrO93I6WH7WamUA=="};
+  var ENC_CONFIG = {"v":1,"iv":"M9phNi6sHgbnXOd0","ct":"kZkgyvA5G/kvfMd8WSZHmKgoctEZ1KklI0xYxFSTZvb/y1vK6wLn4IhqA+B82z7mfuOqzcuxnKk7lsUo95lJaZI92hgOZn8YquSmWX0ZB6/oP+GsVbbb7BdsNVQJvtio4vviJF3MsF418NE3k7nKcDYHvWCdjzVTUnResDkLRDMXzYaJRzIwkw1dyAtfHS62YZeJy5qt2s44IR/VwfigONU4nQtBWJ1akUgCdRT0ztCnytjOudI0ZOE0Q7aHiOEd1r0ViayCwy7GmFLE85hq58HJY3FXl1LxRiwIIhdoj/mbgcAahjwT5NRSzcX38lEALGBcaKn3cpnsh4gZBPoSsAYgFIQPlNgxixVK1H77WdHmQcGnIC0DGnXZjuiK410lFnQFXJ+I08Vfa1Blh4LoNxrlEi81Exsvf5HLcemHl9ZuYK+iVL60/HBy4b9eNU1+6R62qsHUv+gl48hNAKOdAJT54AoyisF9FJ7xAg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -6780,16 +6780,26 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   function duplicate(tr) {
     var rec = findRec(tr.getAttribute('data-id'));
     if (!rec) return;
-    var i = state.records.indexOf(rec);
-    var copy = JSON.parse(JSON.stringify(rec));
-    copy.id = uid();
-    copy.paid = false; copy.paidAt = '';
-    copy.sellOrder = ''; copy.sellAmount = null; copy.income = null; copy.profit = null;
-    delete copy.batchNote; delete copy.profitAuto;
-    state.records.splice(i + 1, 0, copy);
-    state.open[modelKeyOf(copy)] = true;
-    render(); scheduleSave();
-    toast('已复制一条（售出信息已清空）');
+    ask({
+      title: '复制一条记录？',
+      body: '会新增一条和 <b>' + esc(dupRecordLabel(rec)) + '</b> 相同的记录，售出信息会清空。<br>' +
+        '如果是同款不同件，建议用新增里的多尺码。',
+      yes: '复制',
+      no: '取消'
+    }).then(function (ok) {
+      if (!ok) return;
+      var i = state.records.indexOf(rec);
+      if (i < 0) return;
+      var copy = JSON.parse(JSON.stringify(rec));
+      copy.id = uid();
+      copy.paid = false; copy.paidAt = '';
+      copy.sellOrder = ''; copy.sellAmount = null; copy.income = null; copy.profit = null;
+      delete copy.batchNote; delete copy.profitAuto;
+      state.records.splice(i + 1, 0, copy);
+      state.open[modelKeyOf(copy)] = true;
+      render(); scheduleSave();
+      toast('已复制一条（售出信息已清空）');
+    });
   }
   function removeRec(tr) {
     var rec = findRec(tr.getAttribute('data-id'));
@@ -7073,6 +7083,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
 
   /* ---------------- 快捷卖出 ---------------- */
   var sellRecId = null;
+  var sellDupConfirmed = false;
 
   function openSell(id) {
     usageTrack('action.sell');
@@ -7121,8 +7132,31 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     var wasSold = isSold(r);
     var amt = parseAmount($('#s_sellAmount').value);
     if (amt == null || amt < 0) { toast('售出金额填一下'); return; }
+    var sellOrderInput = $('#s_sellOrder').value.trim();
+    if (!sellDupConfirmed && sellOrderInput) {
+      var otherSold = null;
+      for (var si = 0; si < state.records.length; si++) {
+        var sx = state.records[si];
+        if (String(sx.id) === String(r.id)) continue;
+        if (String(sx.sellOrder || '').trim() === sellOrderInput) { otherSold = sx; break; }
+      }
+      if (otherSold) {
+        ask({
+          title: '可能重复卖出',
+          body: '售出单号 <b>' + esc(sellOrderInput) + '</b> 已经用在：<br>' +
+            '<div style="margin-top:5px">· ' + esc(dupRecordLabel(otherSold)) + '</div>' +
+            '<br>确定要把当前这条也登记成同一个售出单号吗？',
+          yes: '仍然保存',
+          no: '取消'
+        }).then(function (ok) {
+          if (ok) { sellDupConfirmed = true; saveSell(); }
+        });
+        return;
+      }
+    }
+    sellDupConfirmed = false;
     var snap = snapRecords([r.id]);
-    r.sellOrder = $('#s_sellOrder').value.trim();
+    r.sellOrder = sellOrderInput;
     r.sellAmount = amt;
     r.sellDate = $('#s_sellDate').value || todayISO();
     r.shipMode = SHIP_HOURS[$('#s_shipMode') ? $('#s_shipMode').value : ''] ? $('#s_shipMode').value : 'spot';
@@ -8240,17 +8274,50 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     }
     return parts;
   }
-  function findDupRec(data) {
-    if (!data.buyOrder) return null;
-    var amt = (data.buyAmount == null) ? null : data.buyAmount;
+  // 新增/复制前的重复提醒：同购买单号，或同日期+型号+尺码+金额
+  function dupRecordLabel(r) {
+    return [
+      fmtDate(r.date),
+      modelKeyOf(r),
+      r.size || '',
+      r.buyAmount == null ? '' : ('¥' + fmtMoney(r.buyAmount))
+    ].filter(Boolean).join(' · ');
+  }
+  function findDupReasons(data, excludeId) {
+    var out = [];
+    var order = String(data.buyOrder || '').trim();
+    var date = String(data.date || '');
+    var size = String(data.size || '');
+    var model = modelKeyOf(data);
+    var amt = (data.buyAmount == null) ? null : Number(data.buyAmount);
+    var sameOrder = [];
+    var exact = [];
     for (var i = 0; i < state.records.length; i++) {
       var r = state.records[i];
-      if (r.buyOrder !== data.buyOrder) continue;
-      if ((r.size || '') !== (data.size || '')) continue;
-      var ra = (r.buyAmount == null) ? null : r.buyAmount;
-      if (ra === amt) return r;
+      if (excludeId && String(r.id) === String(excludeId)) continue;
+      if (order && String(r.buyOrder || '').trim() === order) {
+        sameOrder.push(r);
+        continue;
+      }
+      if (!order && date && model &&
+          String(r.date || '') === date &&
+          modelKeyOf(r) === model &&
+          String(r.size || '') === size &&
+          amt != null && r.buyAmount != null && Number(r.buyAmount) === amt) {
+        exact.push(r);
+      }
     }
-    return null;
+    if (sameOrder.length) {
+      out.push({ type: 'order', records: sameOrder, label: '购买订单号相同' });
+    }
+    if (exact.length) {
+      out.push({ type: 'exact', records: exact, label: '同一天、同型号、同尺码、同金额' });
+    }
+    return out;
+  }
+  function findDupRec(data, excludeId) {
+    var rs = findDupReasons(data, excludeId);
+    return rs.length ? rs[0].records[0] : null;
   }
 
   function doSave(data, splitCount, keepGoing, sizeUnits) {
@@ -8357,13 +8424,28 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       offerUndo('已保存修改', snapEdit);
       return;
     }
-    var dup = (splitCount > 1) ? null : findDupRec(data);
-    if (dup) {
+    var dupReasons = findDupReasons(data, editingId);
+    if (dupReasons.length) {
+      var seenIds = {};
+      var dupList = [];
+      dupReasons.forEach(function (g) {
+        g.records.forEach(function (r) {
+          if (seenIds[r.id]) return;
+          seenIds[r.id] = 1;
+          dupList.push(r);
+        });
+      });
+      var body = '检测到 <b>' + dupList.length + ' 条可能重复的记录：</b><br>';
+      dupList.slice(0, 4).forEach(function (r) {
+        body += '<div style="margin-top:5px">· ' + esc(dupRecordLabel(r)) +
+          (isSold(r) ? '（已卖出）' : '') + '</div>';
+      });
+      if (dupList.length > 4) body += '<div style="margin-top:5px">· 还有 ' + (dupList.length - 4) + ' 条…</div>';
+      body += '<br>如果这是同一订单的不同尺码或不同件数，确认后再添加。';
       ask({
-        title: '可能是重复记录',
-        body: '单号 <b>' + esc(data.buyOrder) + '</b>、尺码、金额都一样，' +
-          fmtDate(dup.date) + ' 已经录过一条了。<br>确定还要再加一条吗？',
-        yes: '继续添加',
+        title: '可能重复添加',
+        body: body,
+        yes: '仍然添加',
         no: '取消'
       }).then(function (ok) { if (ok) commitNew(); });
       return;
@@ -9475,6 +9557,14 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       var list = Array.isArray(obj) ? obj : (obj && obj.records);
       if (!Array.isArray(list)) { alert('备份里找不到 records 数据。'); return; }
       var incoming = list.map(normalize);
+      if (importMode === 'merge') {
+        var suspected = 0;
+        incoming.forEach(function (r) {
+          if (findDupReasons(r).length) suspected++;
+        });
+        if (suspected && !confirm('备份中有 ' + suspected +
+          ' 条可能和现有记录重复。\n仍要合并吗？')) return;
+      }
       if (Array.isArray(obj && obj.models)) {
         state.modelBook = normBook(obj.models)
           .filter(function (m) { return m; });
