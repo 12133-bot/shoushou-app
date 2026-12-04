@@ -2686,7 +2686,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-04 20:35:03</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-04 20:44:27</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3462,7 +3462,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"M9phNi6sHgbnXOd0","ct":"kZkgyvA5G/kvfMd8WSZHmKgoctEZ1KklI0xYxFSTZvb/y1vK6wLn4IhqA+B82z7mfuOqzcuxnKk7lsUo95lJaZI92hgOZn8YquSmWX0ZB6/oP+GsVbbb7BdsNVQJvtio4vviJF3MsF418NE3k7nKcDYHvWCdjzVTUnResDkLRDMXzYaJRzIwkw1dyAtfHS62YZeJy5qt2s44IR/VwfigONU4nQtBWJ1akUgCdRT0ztCnytjOudI0ZOE0Q7aHiOEd1r0ViayCwy7GmFLE85hq58HJY3FXl1LxRiwIIhdoj/mbgcAahjwT5NRSzcX38lEALGBcaKn3cpnsh4gZBPoSsAYgFIQPlNgxixVK1H77WdHmQcGnIC0DGnXZjuiK410lFnQFXJ+I08Vfa1Blh4LoNxrlEi81Exsvf5HLcemHl9ZuYK+iVL60/HBy4b9eNU1+6R62qsHUv+gl48hNAKOdAJT54AoyisF9FJ7xAg=="};
+  var ENC_CONFIG = {"v":1,"iv":"OiOmuA9yjP8NTfgA","ct":"iVcQZwdR0Y+5a1Am2NQvAkop5nnVzpEyB0v8GONvEfPL23KzRSVqmxhZLsjOAp+U+xMm9t+OVY2z/zo94Ch6TDIR/8MjEeIOiF1ipG5iAw2C3iH9NmExCPlyuuShDPbhacPI9chv1hPA85UMf5mePaYleJrsGPj+7AivEuljM/Oyef0bWuyYoXPteAzNCEnCCb3T02EgHnWiA0n9cX7qNd3hZ1U5pzwy+CbSjBXZ7eqNpiP855O7fsCMr81lV8VfSN8p0VhosjZjOUDQBC5tTywGKQ9sbmWgQeD+OZbHXJ84r1jEvcSUGdXZfJ7dXweI+S4+cJTixD2eByBV7qyfEhAH6AkibYTQJVxt9ijFXt31KQBBo39XEqq2p25Ykx8cWDSP1a3ov3xqVghCQhkZR4Km7SJLyA2hjP9hchviw1DU4k77kqXcB7ZoLD8GxRJvMNN922jFu98Sf9W3j1foyrRcyV989l4hzMaJcg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5227,7 +5227,21 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
       if (!map[k]) { map[k] = []; order.push(k); }
       map[k].push(rows[i]);
     }
-    return order.map(function (k) { return { key: k, list: map[k] }; });
+    // 明细排名：在每组内把已售出的排到最后；整组全部售出的，整组自动沉到最下面
+    var activeGroups = [], soldGroups = [];
+    order.forEach(function (key) {
+      var activeRows = [], soldRows = [];
+      map[key].forEach(function (r) {
+        if (isSold(r)) soldRows.push(r);
+        else activeRows.push(r);
+      });
+      map[key] = activeRows.concat(soldRows);
+      if (activeRows.length) activeGroups.push(key);
+      else soldGroups.push(key);
+    });
+    return activeGroups.concat(soldGroups).map(function (key) {
+      return { key: key, list: map[key] };
+    });
   }
 
   function grpHTML(g, open) {
