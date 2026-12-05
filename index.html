@@ -1798,14 +1798,6 @@ html[data-theme="dark"] #intro::before{
 .intro-bar{transform-box:fill-box;transform-origin:bottom;animation:introBar .5s cubic-bezier(.22,1,.36,1) both}
 .intro-bar:nth-of-type(2){animation-delay:.08s}
 .intro-bar:nth-of-type(3){animation-delay:.16s}
-.intro-title{
-  margin-top:18px;font-size:24px;font-weight:700;letter-spacing:.055em;
-  animation:introText .5s .16s cubic-bezier(.2,.8,.2,1) both;
-}
-.intro-sub{
-  margin-top:7px;font-size:12px;color:var(--txt-3);letter-spacing:.14em;
-  animation:introText .5s .28s cubic-bezier(.2,.8,.2,1) both;
-}
 .intro-line{
   margin-top:24px;width:128px;height:2px;border-radius:2px;overflow:hidden;background:var(--line);
   animation:introText .4s .28s ease-out both;
@@ -1845,8 +1837,6 @@ html.intro-skip #intro{display:none !important}
         <rect class="intro-bar" x="30" y="8" width="8" height="30" rx="3" fill="#ffffff"/>
       </svg>
     </div>
-    <div class="intro-title">收售利润表</div>
-    <div class="intro-sub">每一笔，都算得清楚</div>
     <div class="intro-line"><i></i></div>
   </div>
 </div>
@@ -2784,7 +2774,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-05 17:28:38</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-05 17:43:48</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3560,7 +3550,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"rO/1+L+clJDpNxgX","ct":"NFIcCit6uftKAM+KmHwli+XPN9QezjMmUUmIodHIXe4eoZb556Cme0YAPU3/C8+OPQxBIO2l7rKZ5gpumL05lKsW7gdBQ7M93SrBYn/PTYjYUeeq0z6o4NDwNwjTJ8RP9nLSpbtsHtCm+ub82hPHdA/38MaJef6z5ACLF1a7FreL9U1ysxNB3cf7xjyQVqOm1JMaPY67LxetSjlOD8ZqQHyz1nt/BRDtNvNWHZ8Frh2Ar1nH0PUy81I7NafSkXju86WW3nMkQ1RE8QgFXx8qAvdJGuNm0CwymbrMif/Bll8JMmO74RU2bsd8KRF0/Aw8LtIwKV76uDIWZcSUshmovg/6Gk0ONmr7xWnsObQ36tTC3Guj9j7h31k3V6IL8OflacILnTXZ+GSgIiu9S5Db2eT03g/hsvw3FBgMaio5QpjfMgKjql+1Bx4X/1jTq1siaZWTwFAecyafHiHt7f3/A6KVNhLOz3q5HBIlQA=="};
+  var ENC_CONFIG = {"v":1,"iv":"2vqX+rySrCGMfFS1","ct":"wfPAQcEY3t+e/0S0BmM98eBGlgNdVzUWMnGIFYC5eAQ8BHjxWHQki9VU5RRJQ90t7JFunuGYuDc2e2/NsMJhIc8K6rkRpLJNvxqs9vnEuCk09eYmsQ3upXrXrErmwl/S7PeKoYcdDrsLtgPs2QIMXs/qWEagZ9gSrXJxIN0SEcu7e25PUICFQ4paF7s1Ge0j13o1i077vvTXXwbOByAdesYtXuBfRD48CFOATDQ4ij/0tXEskoO3eSGYM4qFmLNl+suzkB5ZrNIuKhzAXLhQO7dWi2oIUiOnGHcsC0+BEEEXB+18/134GL3e45f5ZF4kBrqeSfQFWsmIjp0GJwS04B/hHe6+YYx1Wi+917TnHTC/Jk0hp54Rty7cE2zBDY8jSv7tyEDGQDx2zSxWI5ISDmUAhOo5YDRf6Ys6ch1YDnylhNYGpAIrtl+Qd9CFH4AESBvxaZNPoYc8/8WZXV6kU0oC4tiRH6S8VKBHtg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
