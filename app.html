@@ -2497,7 +2497,7 @@ html.intro-skip #intro{display:none !important}
             <div class="field"><label for="f_sellMode">卖出方式</label>
               <select id="f_sellMode" name="sellMode">
                 <option value="">不填</option>
-                <option value="platform">平台发货</option>
+                <option value="platform">普通发货</option>
                 <option value="instant">立即变现</option>
                 <option value="flash">闪电仓发</option>
               </select>
@@ -2793,7 +2793,7 @@ html.intro-skip #intro{display:none !important}
         <div class="field"><label for="s_sellMode">卖出方式</label>
           <select id="s_sellMode">
             <option value="">不填</option>
-            <option value="platform">平台发货</option>
+            <option value="platform">普通发货</option>
             <option value="instant">立即变现</option>
             <option value="flash">闪电仓发</option>
           </select>
@@ -3040,7 +3040,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 17:17:20</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 17:21:29</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3827,7 +3827,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"YAN66PuhTa8AdREZ","ct":"e7+8JkTGj/onRicrwsLdwL6wv1jO3iGXD+VXghE4fce9D5WF9IdWl5zTmF5ak3rM4iRLwlFxwxwa900+S37RkJAH1f9cTMfGRn+b1SsqSC6Uh4FNcP8p4yz4xMeV64FkIIKnhCaHMKN/pYua7mSIjMFuGTta7jYT7s0WfjudEJmI4jCkCqqHAPhfMwRoSEZl3HaMMLYxyIkVNwZDXQ3See+405JkkvLAB5Oy3eaprHpUEQshbVANjBmjdHKXIS1pgQc6HUQ+0y0N+l0MI8EznCNNCOADVVQATMvhHo+PZQkHspgn2R+IIMe3Kg64F/BTg9w9q0eOgnnG21g/h5QoQvmrmnYo2sLa6UMFS2otxVa8aLtS7qVTZ1lMRS1vIvOPsCLHA5TYsXLq3U5v9WT/aPKxCYvfs0M/HIpL8rmA6qkBWOjKkaIA5+nw4vdeP3idr66RR7MVaNO5XEOKjU7ThV9eyWUTXQ8QXPRzfA=="};
+  var ENC_CONFIG = {"v":1,"iv":"RUfKW3RIEeyh6u4Y","ct":"/bMkQTcBtWFGMCNGRHqXleaVg8KaRLG4glhJ/QJFdN62KzeCz40SrxQkyP8rXCa1oCzlTVbYYtIaKIjulncgvre15/QQt8j2QdqRFqnt5kshw1J5XSlNP7MMDKU7UUNbd99vUT1EOiauhlMCYrpdFnTDXwBzHl1Ytivrp31zx+whTBR1QDNDZs9H+G66wWeGF5hWa0PKFKVfiKpEHrZxok/1ET5kyuXSB2+rd4vDXFIAE0MbDm7XRh3YlcJ0A2vNkYjCjCkOtGdZI/4RXd2zuDZ56BJCFmTzdsZ+FvKmQT+taZ+xClV3lzCu/4/qyjwR6ngBKMRN60Q/Xv4JQ9o8ANMmndObmsMjlnFNLj0y/0sGmy7KawCGd519LdYHY507oEsMzg0FwJpmnq8d5f7QgF0DqcWx9JLYzOprRhi+G6HUesuVL2V6WyQkF7qMQCAUFZAAg9Ij879WKoRzD2woEMrEydiExAfab5/Qtg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5608,7 +5608,7 @@ html.intro-skip #intro{display:none !important}
   }
   var SHIP_HOURS = { spot: 36, fast: 24, direct: 24 };
   var SHIP_LABEL = { spot: '现货', fast: '极速', direct: '直发' };
-  var SELL_MODE_LABEL = { platform: '平台发货', instant: '立即变现', flash: '闪电仓发' };
+  var SELL_MODE_LABEL = { platform: '普通发货', instant: '立即变现', flash: '闪电仓发' };
   function isSold(r) {
     return r.income != null || r.sellAmount != null || r.profit != null || !!r.sellOrder;
   }
