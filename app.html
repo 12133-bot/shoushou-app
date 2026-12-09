@@ -2493,6 +2493,7 @@ html.intro-skip #intro{display:none !important}
                 <option value="售后无忧">售后无忧</option>
               </select>
               <span class="tip">影响预计回款日：7天无理由约 10 天，售后无忧按发货后 2 小时</span>
+              <span class="tip" id="afterSaleAutoTip" hidden>转95分：自动按 72 小时无理由</span>
             </div>
             <div class="field"><label for="f_sellMode">卖出方式</label>
               <select id="f_sellMode" name="sellMode">
@@ -2500,6 +2501,7 @@ html.intro-skip #intro{display:none !important}
                 <option value="platform">普通发货</option>
                 <option value="instant">立即变现</option>
                 <option value="flash">闪电仓发</option>
+                <option value="transfer95">转95分</option>
               </select>
               <span class="tip">选「闪电仓发」会自动标记已发货</span>
             </div>
@@ -2796,6 +2798,7 @@ html.intro-skip #intro{display:none !important}
             <option value="platform">普通发货</option>
             <option value="instant">立即变现</option>
             <option value="flash">闪电仓发</option>
+                <option value="transfer95">转95分</option>
           </select>
           <span class="tip">闪电仓发保存后自动标记已发货</span></div>
         <div class="field"><label for="s_income">实际收入</label>
@@ -2805,7 +2808,8 @@ html.intro-skip #intro{display:none !important}
             <option value="">不填</option>
             <option value="7天无理由">7天无理由</option>
             <option value="售后无忧">售后无忧</option>
-          </select></div>
+          </select>
+          <span class="tip" id="sAfterSaleAutoTip" hidden>转95分：自动按 72 小时无理由</span></div>
       </div>
       <div class="sellrow">
         <label class="sellcheck"><input type="checkbox" id="s_paid"><span>钱已到账</span></label>
@@ -3040,7 +3044,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 17:21:29</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 18:07:10</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3827,7 +3831,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"RUfKW3RIEeyh6u4Y","ct":"/bMkQTcBtWFGMCNGRHqXleaVg8KaRLG4glhJ/QJFdN62KzeCz40SrxQkyP8rXCa1oCzlTVbYYtIaKIjulncgvre15/QQt8j2QdqRFqnt5kshw1J5XSlNP7MMDKU7UUNbd99vUT1EOiauhlMCYrpdFnTDXwBzHl1Ytivrp31zx+whTBR1QDNDZs9H+G66wWeGF5hWa0PKFKVfiKpEHrZxok/1ET5kyuXSB2+rd4vDXFIAE0MbDm7XRh3YlcJ0A2vNkYjCjCkOtGdZI/4RXd2zuDZ56BJCFmTzdsZ+FvKmQT+taZ+xClV3lzCu/4/qyjwR6ngBKMRN60Q/Xv4JQ9o8ANMmndObmsMjlnFNLj0y/0sGmy7KawCGd519LdYHY507oEsMzg0FwJpmnq8d5f7QgF0DqcWx9JLYzOprRhi+G6HUesuVL2V6WyQkF7qMQCAUFZAAg9Ij879WKoRzD2woEMrEydiExAfab5/Qtg=="};
+  var ENC_CONFIG = {"v":1,"iv":"NVXVsSNgwOnuaLfy","ct":"kmyiR+pptNbPnh/+HXALggh08Gr+9soGAgt3OMfv7gXo8NJL/aOKdbldEusTnYPOSdm86YJqwH1V7QKy65t9YCOo1wczu68M4XTdrQ2aPb7LFtv4x18kClm7Ztc2G9EfrdefJXvWPJ3Cc65sWvpiw4x8RONTQvxgEaBn8A5Vk1jBCyrDP3FXbWfePfOGfzBBMLijLfApziCBcOlUwY0S2L4cxXkOfc/i2+OYUa3j4VQ6L7TRjt9B72ys0H3qrvoJVOk8ThUVWrHyMcl0tTA3SFT2n2xyuVEZqL3o7yp0Uok3SsEa7yD7yJZUmUl4RFhgIKQ2qS1k9LeyLjuVC39JH3vKwR0XeRoh7uuceFgo816yqiuZZrLp7LYDQv0TN/gsK9ZrmKPx+Djja9flsBpLAYo3CAILIkzZEBYfE0CMhUHPx/OUAdJk4OIVGWWLKMGgGVjdANP9BebzrYxU1QcjBLz3ctdtC7iYPQ/O7Q=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5608,7 +5612,11 @@ html.intro-skip #intro{display:none !important}
   }
   var SHIP_HOURS = { spot: 36, fast: 24, direct: 24 };
   var SHIP_LABEL = { spot: '现货', fast: '极速', direct: '直发' };
-  var SELL_MODE_LABEL = { platform: '普通发货', instant: '立即变现', flash: '闪电仓发' };
+  var SELL_MODE_LABEL = { platform: '普通发货', instant: '立即变现', flash: '闪电仓发', transfer95: '转95分' };
+  var AFTER_SALE_95 = '72小时无理由';
+  function effectiveAfterSale(sellMode, picked) {
+    return sellMode === 'transfer95' ? AFTER_SALE_95 : (picked || '');
+  }
   function isSold(r) {
     return r.income != null || r.sellAmount != null || r.profit != null || !!r.sellOrder;
   }
@@ -7819,6 +7827,7 @@ html.intro-skip #intro{display:none !important}
     if ($('#s_shipMode')) $('#s_shipMode').value = r.shipMode || 'spot';
     $('#s_income').value = (r.income == null ? '' : r.income);
     if ($('#s_afterSale')) $('#s_afterSale').value = r.afterSale || '';
+    syncSellDialogMode();
     $('#s_paid').checked = !!r.paid;
     $('#sShotTip').textContent = '贴得物订单截图，自动填单号 / 金额 / 日期';
     if ($('#sPick')) $('#sPick').textContent = isNarrow() ? '相册识别' : '贴截图识别';
@@ -7882,8 +7891,8 @@ html.intro-skip #intro{display:none !important}
     r.sellDate = $('#s_sellDate').value || todayISO();
     var smVal = $('#s_shipMode') ? $('#s_shipMode').value : (r.shipMode || 'spot');
     r.shipMode = SHIP_HOURS[smVal] ? smVal : 'spot';
-    r.afterSale = $('#s_afterSale') ? $('#s_afterSale').value : '';
     r.sellMode = $('#s_sellMode') ? $('#s_sellMode').value : '';
+    r.afterSale = effectiveAfterSale(r.sellMode, $('#s_afterSale') ? $('#s_afterSale').value : '');
     var inc = parseAmount($('#s_income').value);
     r.income = (inc == null) ? null : inc;
     if (r.returned) { r.returned = false; delete r.returnedAt; }
@@ -8590,11 +8599,28 @@ html.intro-skip #intro{display:none !important}
   function syncSellModeShipped() {
     var f = $('#form').elements;
     if (!f.sellMode || !f.shipped) return;
+    var is95 = f.sellMode.value === 'transfer95';
     if (f.sellMode.value === 'flash') {
       f.shipped.checked = true;
       f.shipped.disabled = true;
     } else {
       f.shipped.disabled = false;
+    }
+    var hint = $('#afterSaleAutoTip');
+    if (hint) hint.hidden = !is95;
+    if (f.afterSale) {
+      if (is95) { f.afterSale.value = ''; f.afterSale.disabled = true; }
+      else f.afterSale.disabled = false;
+    }
+  }
+  function syncSellDialogMode() {
+    var mode = $('#s_sellMode') ? $('#s_sellMode').value : '';
+    var hint = $('#sAfterSaleAutoTip');
+    if (hint) hint.hidden = mode !== 'transfer95';
+    var after = $('#s_afterSale');
+    if (after) {
+      if (mode === 'transfer95') { after.value = ''; after.disabled = true; }
+      else after.disabled = false;
     }
   }
 
@@ -8924,7 +8950,8 @@ html.intro-skip #intro{display:none !important}
     var buyBase = parseAmount(el.buyAmount.value);
     var buyFund = el.buyFund ? parseAmount(el.buyFund.value) : null;
     var buyTotal = (buyBase == null && buyFund == null) ? null : round((buyBase || 0) + (buyFund || 0), 2);
-    var afterSaleVal = el.afterSale ? el.afterSale.value : '';
+    var afterSaleVal = effectiveAfterSale(el.sellMode ? el.sellMode.value : '',
+      el.afterSale ? el.afterSale.value : '');
     var paidFieldVal = el.paidAt.value;
     var oldRec = editingId ? findRec(editingId) : null;
     var shipAtForPaid = oldRec && oldRec.shippedAt ? oldRec.shippedAt : '';
@@ -9358,6 +9385,7 @@ html.intro-skip #intro{display:none !important}
   function settleDaysFor(afterSale) {
     var st = state.settings || {};
     if ((st.settleMode || 'dewu7') === 'off') return null;
+    if (afterSale === AFTER_SALE_95) return 3;
     var mode = afterSale === '7天无理由' ? 'dewu7'
       : (afterSale === '售后无忧' ? 'dewu0' : '');
     if (!mode) return settleDays();
@@ -9368,6 +9396,7 @@ html.intro-skip #intro{display:none !important}
   function settleLabelFor(afterSale) {
     if (afterSale === '7天无理由') return '7天无理由';
     if (afterSale === '售后无忧') return '售后无忧';
+    if (afterSale === AFTER_SALE_95) return AFTER_SALE_95;
     return settleModeLabel();
   }
   function addDays(iso, n) {
@@ -9406,7 +9435,7 @@ html.intro-skip #intro{display:none !important}
     var f = $('#form').elements;
     if (!f.sellDate || !f.paidAt) return;
     var sd = f.sellDate.value;
-    var as = f.afterSale ? f.afterSale.value : '';
+    var as = effectiveAfterSale(f.sellMode ? f.sellMode.value : '', f.afterSale ? f.afterSale.value : '');
     var tip = $('#paidAtTip');
     if (!sd) { if (tip) tip.textContent = ''; return; }
     var isAuto = f.paidAt.getAttribute('data-auto') === '1';
@@ -11610,9 +11639,10 @@ html.intro-skip #intro{display:none !important}
     if ($('#f_sellMode')) {
       $('#f_sellMode').addEventListener('change', function () {
         syncSellModeShipped();
-        autoFillPaidAt(false);
+        autoFillPaidAt(true);
       });
     }
+    if ($('#s_sellMode')) $('#s_sellMode').addEventListener('change', syncSellDialogMode);
     if ($('#f_shipped')) {
       $('#f_shipped').addEventListener('change', function () { autoFillPaidAt(false); });
     }
