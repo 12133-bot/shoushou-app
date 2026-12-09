@@ -1913,7 +1913,8 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   .sellgrid input,.sellgrid select{width:100%;max-width:100%;min-width:0}
   /* iOS 原生日期控件有最小宽度：用外壳画边框，内部裁切，避免把右边撑出屏幕 */
   .datefield{
-    position:relative;height:42px;border:1px solid var(--line);border-radius:9px;
+    position:relative;height:42px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    border:1px solid var(--line);border-radius:9px;
     background:var(--card-2);overflow:hidden;
   }
   .datefield:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -2509,7 +2510,7 @@ html.intro-skip #intro{display:none !important}
                 <option value="7天无理由">7天无理由</option>
                 <option value="售后无忧">售后无忧</option>
               </select>
-              <span class="tip">影响预计回款日：7天无理由约 10 天，售后无忧按发货后 2 小时</span>
+              <span class="tip">影响预计回款日：7天无理由约 10 天，售后无忧按卖出当天 +2 小时估算</span>
               <span class="tip" id="afterSaleAutoTip" hidden>转95分：自动按 72 小时无理由</span>
             </div>
             <div class="field"><label for="f_sellMode">卖出方式</label>
@@ -3061,7 +3062,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 18:22:40</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 18:27:50</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3852,7 +3853,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"DQRSO9HiRMXuG8vN","ct":"WkGyY5ClvsKBfwk9cKnbPycKcbwPLNJXdeROrnIG+up/dvVWWqfZHYk3/062MTMp0M+MeUpfYvo+TWB2jwohSf+tWLwifJo0QeFUi7E/qghNdaCR7nyWRJ7/JeCwGpmZeNgV7nImrfstPpPyGKb47jqrdRicwMUUJOGlrUQYiuFX/WZCpsaOIqSuUuc1b1387MufXZ284M7+hjiPBIGdHk4fo58v+bzApLzNnZseFoEusZY4RVZqEgzacClA5ZxUjaW/ckUQOY+1KXTycsEopVtGZAWohGdH3F0BTMLEwCijyoBWucJOfugMJmE4k36Bc1Tzn+mEIrb4qPYOwAKif79yj/peYmtohPss384Vg5fDCN3uQRWB/ijNbiTMMZZBM7UFi3RenWooo/VfTXvaYReNX9NiY1sMnCrHhnq2LLryorwyC5JjCaJPwIoJhAiIkVJOulfdmJqPPUGXPfA4win8sPsi3Aq37em+Mg=="};
+  var ENC_CONFIG = {"v":1,"iv":"k3Dzrc7IuPYe/LWn","ct":"WxQifnHeNcMjz8a+fBOzwwcI4AvHzs/WUTLkeZPQG/u5dO5TjMASTKRsigytqZTTeUEOoDhp3xycUhAn3aS0v++9G6cxQSRhMG8KeaL2K20VpMe5BI4O5zGWiQcuxypD/x9HkwjNIOIIr92Dt505xqHIPJZbidAO4PQEybu3K/oyX5j68kdpRIY1CqsJ6/Iax7SJb1ZLYqn80wZO0UpyOxX+Rj7IemT2ZqCfTASs+tgroUz0fncHyO/9RVGtUP4dti25Kbay/XcrO+m4IhP/guxd30b49d6KU/pdpEOTlDayKqF1+7uItkUzC3qZYMC/cSkC7GVXa+XgLrCQxJKHg5Vbo7acwcMKmoU6ORrbyFhYq2i24QoYzV2sYkXuM43x8RH0022wCXxS9gR8JH4wvXZ44j4rTdbEUpsA/6zJMwjahMoClA1E7UunPbXM4VcoZUzQxd2xnp+cPa5jn2aSLdxBscdmEBeJRC3Wfg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -8360,7 +8361,7 @@ html.intro-skip #intro{display:none !important}
     if (n == null) { toast('当前是「不自动推算」，先在规则里选一个'); return; }
     ask({
       title: '重算回款日期',
-      body: '会按每条记录的<b>保障方式</b>重算：7天无理由约 10 天，售后无忧按发货后 2 小时。<br>' +
+      body: '会按每条记录的<b>保障方式</b>重算：7天无理由约 10 天，售后无忧按卖出当天 +2 小时估算。<br>' +
         '只改已填卖出日期的记录，<b>不会改「是否回款」</b>。确定吗？',
       yes: '重算',
       no: '取消'
@@ -8693,6 +8694,11 @@ html.intro-skip #intro{display:none !important}
           expectPaidDate(rec.sellDate, '售后无忧', rec.shippedAt),
           expectPaidDate(rec.sellDate, '', rec.shippedAt)
         ];
+        // 旧版售后无忧按「标记发货时间 +2 小时」算过，识别出来以便自动纠正
+        if (rec.afterSale === '售后无忧' && rec.shippedAt) {
+          var _st = Date.parse(String(rec.shippedAt));
+          if (isFinite(_st)) expList.push(isoOf(new Date(_st + 2 * 3600000)));
+        }
         if (expList.indexOf(rec.paidAt) >= 0) paidAuto = true;
       }
       if (paidAuto) f.elements.paidAt.setAttribute('data-auto', '1');
@@ -9403,7 +9409,7 @@ html.intro-skip #intro{display:none !important}
     var st = state.settings || {};
     return (SETTLE_PRESETS[st.settleMode] || SETTLE_PRESETS.dewu7).label;
   }
-  // 保障方式优先：7天无理由按支持退货约10天，售后无忧按平台快速结算约1天
+  // 保障方式优先：7天无理由按支持退货约10天，售后无忧按卖出当天+2小时估算
   function settleDaysFor(afterSale) {
     var st = state.settings || {};
     if ((st.settleMode || 'dewu7') === 'off') return null;
@@ -9427,14 +9433,14 @@ html.intro-skip #intro{display:none !important}
     var d = new Date(t + Math.round(n) * 86400000);
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
-  // 卖出日期 + 保障方式 → 预计回款日期
-  // 售后无忧按「发货后 2 小时」；7天无理由按配置天数
+  // 售后无忧按卖出当天发货估算（+2 小时，日期仍为卖出日期）；
+  // 7天无理由按配置天数，转95分按 72 小时约 3 天。
   function expectPaidDate(sellDate, afterSale, shippedAt) {
     if (afterSale === '售后无忧') {
-      if (!shippedAt) return '';
-      var t = Date.parse(String(shippedAt));
-      if (!isFinite(t)) return '';
-      return isoOf(new Date(t + 2 * 3600000));
+      if (!sellDate) return '';
+      var t0 = Date.parse(String(sellDate) + 'T00:00:00');
+      if (!isFinite(t0)) return '';
+      return isoOf(new Date(t0 + 2 * 3600000));
     }
     var n = settleDaysFor(afterSale);
     if (n == null || !sellDate) return '';
@@ -9461,22 +9467,12 @@ html.intro-skip #intro{display:none !important}
     var tip = $('#paidAtTip');
     if (!sd) { if (tip) tip.textContent = ''; return; }
     var isAuto = f.paidAt.getAttribute('data-auto') === '1';
-    var old = editingId ? findRec(editingId) : null;
-    var shipAt = old && old.shippedAt ? old.shippedAt : '';
-    if (f.shipped && f.shipped.checked && !shipAt) shipAt = nowISO();
     var iso = '';
     var tipText = '';
     if (as === '售后无忧') {
-      iso = expectPaidDate(sd, as, shipAt);
-      if (!iso) {
-        if (isAuto) {
-          f.paidAt.value = '';
-          f.paidAt.removeAttribute('data-auto');
-        }
-        if (tip) tip.textContent = '售后无忧：发货后 2 小时回款，标记发货后自动算';
-        return;
-      }
-      tipText = '售后无忧：发货后 2 小时 → 预计 ' + fmtDate(iso) + ' 回款';
+      iso = expectPaidDate(sd, as, '');
+      if (!iso) return;
+      tipText = '售后无忧：按卖出当天发货 +2 小时估算 → 预计 ' + fmtDate(iso) + ' 回款';
     } else {
       var n = settleDaysFor(as);
       if (n == null) { if (tip) tip.textContent = '（未开启自动推算）'; return; }
