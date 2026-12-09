@@ -1907,6 +1907,7 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
     height:40px;width:100%;max-width:100%;min-width:0;border:0;border-radius:0;
     background:transparent;box-shadow:none;padding:0 10px;font-size:16px;text-align:left;
   }
+  .datefield input[type=date]::-webkit-date-and-time-value{text-align:left}
   .datefield input[type=date]:focus{border:0;box-shadow:none;background:transparent}
   /* 卖出弹窗：勾选/截图提示/识别按钮在手机上不要互相挤 */
   .sellrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
@@ -2482,7 +2483,7 @@ html.intro-skip #intro{display:none !important}
               <input type="text" id="f_sellAmount" name="sellAmount" inputmode="decimal" placeholder="买家实付">
             </div>
             <div class="field"><label for="f_sellDate">卖出日期</label>
-              <input type="date" id="f_sellDate" name="sellDate">
+              <div class="datefield"><input type="date" id="f_sellDate" name="sellDate"></div>
               <span class="tip">填了才能按「成交月」统计利润</span>
             </div>
             <div class="field"><label for="f_afterSale">保障方式</label>
@@ -3022,7 +3023,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 17:04:04</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 17:12:32</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3809,7 +3810,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"hpvtEQcYklSKRmay","ct":"YIB1NP/rwUe9b1enaxrUhJb56cUbqSPsfyKAdxpSecb1uB0CvXucm6bJn5rJcaiz2sdCLIGfZzFQNyh+5bjaA7w5oVSCvZcYFFG8iC06p7Zh2/M7PYlAXw6Swp9sppCvy/phT4TpsPSEUCUt1WdQTufTWPtlSDjZdNIA505LVvYmr4SV5Ctwe5iQsvkP/zvQ71g25n/g7Kbw/o+/XD9AdgxVKPN6PRO7qnVwVY3kg2/kCVxTKziR0WKc/hVVgq7V2dHuyTkbRzhjFRX9SiYoHaL0Ok1q0z1c7fmFDBO/ZyruYFN1Nw+TG0G3o3cA+6wdoZshjZKbgCALMo8YTh/bEUc1U7hLetP6R52nzz2DFQEJw5+/rQ0ypIclCTe4A5XgzmfQ+6i5G2+HQGIfmEDglfk0/MR1cfOLnch5dueDITue153Og5T9iQLm8iAucd8rco7GuKocxq69uZzyemgqZ9kKer0zEHn8s34I0w=="};
+  var ENC_CONFIG = {"v":1,"iv":"cI9A072U4sFdxWsx","ct":"LFebuac8t7lbwuNM6saoQl5M1VMPvUtiariSzZJKxy/xk0BsWP4A1fs7JAr0weHdG3uXecBVl40qAhzYgGf2kDy4xmmYDM63rNOjdYoOtmSg+Ak6T9B3kAkiCGU8BRjap7FxsL/N8wg2XdZ3j8kjqtjgp8ViZw/qcVbu8AfIZ4WnT5tngZGMPBNJ0vNGdNDlF5cs/J2TJl7bKM7QHV0lvL7OjaEuzWUqHfgT/LTCnEqaYCePxsWKRQcEg7FUSCEpoSRmq3YIo+4rlm1/8w9L3gAbD6MuUdHhfnuX1+ezu0fkN9a7vmLMES84NFigS4EyOGwykH0C4twycelCLmbXXtIlRCK19552jbLgNxwNInruliYYry4G80LJfGNK0YjdaFnpytsBZUlNSBlTzeAatsajC+bgvmoM1VS3yAOZXzfnGmDi8TSehDzlCsGZz3maRI158WqxPBsIurQux7NZ6nRqVXSWxEe/Y3ATwg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
