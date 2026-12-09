@@ -986,9 +986,9 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   max-width:calc(100vw - 40px);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
-.toast.has-act{pointer-events:auto}
+.toast.has-act{pointer-events:auto;display:block;text-align:center;padding:10px 18px}
 .toast-act{
-  margin-left:12px;padding:3px 11px;border-radius:7px;border:0;
+  display:block;margin:7px auto 0;padding:3px 14px;border-radius:7px;border:0;
   background:rgba(255,255,255,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer;
 }
 
@@ -2484,13 +2484,13 @@ html.intro-skip #intro{display:none !important}
               <input type="date" id="f_sellDate" name="sellDate">
               <span class="tip">填了才能按「成交月」统计利润</span>
             </div>
-            <div class="field"><label for="f_shipMode">履约方式</label>
+            <div class="field"><label for="f_shipMode">发货时效</label>
               <select id="f_shipMode" name="shipMode">
-                <option value="spot">现货（36 小时）</option>
-                <option value="fast">极速（24 小时）</option>
-                <option value="direct">直发（24 小时）</option>
+                <option value="spot">现货 · 36 小时内发货</option>
+                <option value="fast">极速 · 24 小时内发货</option>
+                <option value="direct">直发 · 24 小时内发货</option>
               </select>
-              <span class="tip">用于首页待发货倒计时</span>
+              <span class="tip">只用于首页待发货倒计时，不影响利润；不确定选现货即可</span>
             </div>
             <div class="field"><label>发货状态</label>
               <div class="check"><input type="checkbox" id="f_shipped" name="shipped"><label for="f_shipped">已发货</label></div>
@@ -2506,7 +2506,7 @@ html.intro-skip #intro{display:none !important}
             <div class="field"><label>是否回款</label>
               <div class="check"><input type="checkbox" id="f_paid" name="paid"><label for="f_paid">已回款</label></div>
             </div>
-            <div class="field"><label for="f_paidAt">回款日期</label>
+            <div class="field"><label for="f_paidAt">回款日期（预计）</label>
   <input type="date" id="f_paidAt" name="paidAt">
   <span class="tip" id="paidAtTip"></span>
 </div>
@@ -2779,11 +2779,11 @@ html.intro-skip #intro{display:none !important}
           <input type="text" id="s_sellAmount" inputmode="decimal" placeholder="买家实付"></div>
         <div class="field"><label for="s_sellDate">卖出日期</label>
           <div class="datefield"><input type="date" id="s_sellDate"></div></div>
-        <div class="field"><label for="s_shipMode">履约方式</label>
+        <div class="field"><label for="s_shipMode">发货时效</label>
           <select id="s_shipMode">
-            <option value="spot">现货（36 小时）</option>
-            <option value="fast">极速（24 小时）</option>
-            <option value="direct">直发（24 小时）</option>
+            <option value="spot">现货 · 36 小时内</option>
+            <option value="fast">极速 · 24 小时内</option>
+            <option value="direct">直发 · 24 小时内</option>
           </select></div>
         <div class="field"><label for="s_income">实际收入</label>
           <input type="text" id="s_income" inputmode="decimal" placeholder="到手金额"></div>
@@ -3027,7 +3027,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 15:31:18</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 16:39:04</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3814,7 +3814,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"qm7loqAr0vSevHJ8","ct":"DQY7TuLuAoMh4tLN4pWtBacs2GPpcHUe6yTZt3afRLJSbvL4ZL4z7KFkkrOmAeleblwVKlRDmwD7vltfWUJ6t5IBFo4okrwDrn18FItCXvG5Rq95crfKRprqkRc5G3fcZCltY3Tdk3tZjkq6mN3E0Bn5M3tdCFiVmbgBi7OCt81tpNLVY3CX6niGqM2GFe+ckHaII5nuDzpWgZ+YYdRM6u/lOyjqtVh+PgZXmtiFa1Z4eAbH9LCanDsmwDmBVlGnbBnsZAwd0BJ/XHDrD5D9vsDkTkWIjdEpEF67rE9GEk2ZXgVEtktuWj9k/kZfIN1/RycC0dl2h2xUrpjYVU0YHZ2sLoSpqgcqNwzpoJyZOiOnVOLxBWaVtDB/7OFc/OC6Ej6pfju4V+HWkpnz86wnxpINZIWxNHQYJ7y4La29EUWF6UpE4HylfpPvVgRGFfQxUDUqsUMGDFh5ILgXzqnwxN09+JxCwiyi8ZoZLw=="};
+  var ENC_CONFIG = {"v":1,"iv":"5n0XbmEVdjzVTg3q","ct":"Djpp6hYE5/jLRv6IjmapSuU99wx1M2yYYOUKwA28X5KL8iB28r6lqCJeSM+6+pMghF3jgnHhn8pWwwhs4u5NvBL6qdFimzX9thrC6bLczct3pL2jcLcy7Hr6GPTea2Yr+2p7K+dO8tLBBSwujHLgl5mvOH/C+4p6GTOs6zw62Vt4jyC5m9ZSJ92puoaioCmDtPSTFtrYcCVcofcjh1akGwUtvtuyHB2blKILddkMqIsj8Flg4nytnAVtYbimcF0Jv8ml2O4Lq4ExJpp6Xsa9hrbHypx2TR2Rw0KUh2rTpnl2yP0m8oOH0BoNnmo+n+wWH74H7Y7gqRLrf9kfah0Ped5Bbcc4pdsvsooT73h3nqMifpeNYmPqGMCoWVTRsij5h7NTqgJOhy6fXh+Ky25xGzqOQ2krGAcCwDQfmneyptoKDbtl3DRlNzudU8BSHgWFPFgXRrDNzGP/aIy4YzklMMt7zfyaC7FW0qj8kA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7868,6 +7868,8 @@ html.intro-skip #intro{display:none !important}
     if (r.returned) { r.returned = false; delete r.returnedAt; }
     if ($('#s_paid').checked) { if (!r.paid) { r.paid = true; if (!r.paidAt) r.paidAt = todayISO(); } }
     else { r.paid = false; }
+    // 还没填回款日期时，按卖出日期自动补一个预计日期
+    if (!r.paidAt) r.paidAt = expectPaidDate(r.sellDate) || '';
     if (!wasSold) { r.orderAt = nowISO(); r.shipped = false; r.shippedAt = ''; }
     else if (r.shipped === undefined) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
     if (r.paid) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
@@ -8593,6 +8595,8 @@ html.intro-skip #intro{display:none !important}
     f.elements.paid.checked = rec ? !!rec.paid : false;
     f.elements.paidAt.value = rec ? (rec.paidAt || '') : '';
     f.elements.remark.value = rec ? rec.remark : '';
+    // 编辑旧记录时也补算预计回款日；已有回款日期不覆盖
+    autoFillPaidAt();
     pendingShot = '';
     pendingShotId = '';
     shotDirty = false;
@@ -8657,6 +8661,7 @@ html.intro-skip #intro{display:none !important}
     if (!f.sellDate || f.sellDate.value) return;
     if (parseAmount(f.sellAmount.value) != null || parseAmount(f.income.value) != null) {
       f.sellDate.value = todayISO();
+      autoFillPaidAt();
     }
   }
 
@@ -8877,7 +8882,7 @@ html.intro-skip #intro{display:none !important}
       income: parseAmount(el.income.value),
       profit: parseAmount(el.profit.value),
       paid: el.paid.checked,
-      paidAt: el.paidAt.value || '',
+      paidAt: el.paidAt.value || (el.sellDate && el.sellDate.value ? expectPaidDate(el.sellDate.value) : ''),
       remark: el.remark.value.trim(),
       shipFee: parseAmount(el.shipFee ? el.shipFee.value : ''),
       rebate: parseAmount(el.rebate.value),
@@ -10572,7 +10577,7 @@ html.intro-skip #intro{display:none !important}
     toastTimer = window.setTimeout(function () {
       el.classList.remove('show');
       toastAction = null;
-    }, ms || (hasAct ? 6000 : 1900));
+    }, ms || (hasAct ? 5500 : 1900));
   }
 
   /* ---------------- 删除 / 撤销 ---------------- */
@@ -10685,7 +10690,7 @@ html.intro-skip #intro{display:none !important}
   function offerUndo(label, snap) {
     if (!snap || !Object.keys(snap).length) return;
     undoSnap = { label: label, items: snap };
-    toast(label, '撤销', function () { applyUndo(); }, 30000);
+    toast(label, '撤销', function () { applyUndo(); }, 5500);
   }
   function applyUndo() {
     if (!undoSnap) return;
@@ -11463,8 +11468,8 @@ html.intro-skip #intro{display:none !important}
     if ($('#f_shipFee')) $('#f_shipFee').addEventListener('input', function () { formAutoProfit(); updateQtyTip(); });
     // 备注里写了「返150 / 补偿25」，自动带进对应输入框
     if ($('#f_sellDate')) {
-      $('#f_sellDate').addEventListener('change', autoFillPaidAt);
-      $('#f_sellDate').addEventListener('input', autoFillPaidAt);
+      $('#f_sellDate').addEventListener('change', function () { autoFillPaidAt(false); });
+      $('#f_sellDate').addEventListener('input', function () { autoFillPaidAt(false); });
     }
     if ($('#f_remark')) $('#f_remark').addEventListener('change', function () {
       var f = $('#form').elements;
