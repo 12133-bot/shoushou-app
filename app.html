@@ -2494,6 +2494,15 @@ html.intro-skip #intro{display:none !important}
               </select>
               <span class="tip">影响预计回款日：7天无理由约 10 天，售后无忧按发货后 2 小时</span>
             </div>
+            <div class="field"><label for="f_sellMode">卖出方式</label>
+              <select id="f_sellMode" name="sellMode">
+                <option value="">不填</option>
+                <option value="platform">平台发货</option>
+                <option value="instant">立即变现</option>
+                <option value="flash">闪电仓发</option>
+              </select>
+              <span class="tip">选「闪电仓发」会自动标记已发货</span>
+            </div>
             <div class="field"><label>发货状态</label>
               <div class="check"><input type="checkbox" id="f_shipped" name="shipped"><label for="f_shipped">已发货</label></div>
             </div>
@@ -2781,6 +2790,14 @@ html.intro-skip #intro{display:none !important}
           <input type="text" id="s_sellAmount" inputmode="decimal" placeholder="买家实付"></div>
         <div class="field"><label for="s_sellDate">卖出日期</label>
           <div class="datefield"><input type="date" id="s_sellDate"></div></div>
+        <div class="field"><label for="s_sellMode">卖出方式</label>
+          <select id="s_sellMode">
+            <option value="">不填</option>
+            <option value="platform">平台发货</option>
+            <option value="instant">立即变现</option>
+            <option value="flash">闪电仓发</option>
+          </select>
+          <span class="tip">闪电仓发保存后自动标记已发货</span></div>
         <div class="field"><label for="s_income">实际收入</label>
           <input type="text" id="s_income" inputmode="decimal" placeholder="到手金额"></div>
         <div class="field"><label for="s_afterSale">保障方式</label>
@@ -3023,7 +3040,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 17:12:32</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 17:17:20</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3810,7 +3827,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"cI9A072U4sFdxWsx","ct":"LFebuac8t7lbwuNM6saoQl5M1VMPvUtiariSzZJKxy/xk0BsWP4A1fs7JAr0weHdG3uXecBVl40qAhzYgGf2kDy4xmmYDM63rNOjdYoOtmSg+Ak6T9B3kAkiCGU8BRjap7FxsL/N8wg2XdZ3j8kjqtjgp8ViZw/qcVbu8AfIZ4WnT5tngZGMPBNJ0vNGdNDlF5cs/J2TJl7bKM7QHV0lvL7OjaEuzWUqHfgT/LTCnEqaYCePxsWKRQcEg7FUSCEpoSRmq3YIo+4rlm1/8w9L3gAbD6MuUdHhfnuX1+ezu0fkN9a7vmLMES84NFigS4EyOGwykH0C4twycelCLmbXXtIlRCK19552jbLgNxwNInruliYYry4G80LJfGNK0YjdaFnpytsBZUlNSBlTzeAatsajC+bgvmoM1VS3yAOZXzfnGmDi8TSehDzlCsGZz3maRI158WqxPBsIurQux7NZ6nRqVXSWxEe/Y3ATwg=="};
+  var ENC_CONFIG = {"v":1,"iv":"YAN66PuhTa8AdREZ","ct":"e7+8JkTGj/onRicrwsLdwL6wv1jO3iGXD+VXghE4fce9D5WF9IdWl5zTmF5ak3rM4iRLwlFxwxwa900+S37RkJAH1f9cTMfGRn+b1SsqSC6Uh4FNcP8p4yz4xMeV64FkIIKnhCaHMKN/pYua7mSIjMFuGTta7jYT7s0WfjudEJmI4jCkCqqHAPhfMwRoSEZl3HaMMLYxyIkVNwZDXQ3See+405JkkvLAB5Oy3eaprHpUEQshbVANjBmjdHKXIS1pgQc6HUQ+0y0N+l0MI8EznCNNCOADVVQATMvhHo+PZQkHspgn2R+IIMe3Kg64F/BTg9w9q0eOgnnG21g/h5QoQvmrmnYo2sLa6UMFS2otxVa8aLtS7qVTZ1lMRS1vIvOPsCLHA5TYsXLq3U5v9WT/aPKxCYvfs0M/HIpL8rmA6qkBWOjKkaIA5+nw4vdeP3idr66RR7MVaNO5XEOKjU7ThV9eyWUTXQ8QXPRzfA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5556,6 +5573,7 @@ html.intro-skip #intro{display:none !important}
     if (r.orderAt) out.orderAt = String(r.orderAt);
     if (r.shipMode && SHIP_HOURS[r.shipMode]) out.shipMode = r.shipMode;
     if (r.afterSale) out.afterSale = String(r.afterSale);
+    if (r.sellMode && SELL_MODE_LABEL[r.sellMode]) out.sellMode = r.sellMode;
     if (typeof r.shipped === 'boolean') out.shipped = r.shipped;
     if (r.shippedAt) out.shippedAt = String(r.shippedAt);
     return out;
@@ -5590,6 +5608,7 @@ html.intro-skip #intro{display:none !important}
   }
   var SHIP_HOURS = { spot: 36, fast: 24, direct: 24 };
   var SHIP_LABEL = { spot: '现货', fast: '极速', direct: '直发' };
+  var SELL_MODE_LABEL = { platform: '平台发货', instant: '立即变现', flash: '闪电仓发' };
   function isSold(r) {
     return r.income != null || r.sellAmount != null || r.profit != null || !!r.sellOrder;
   }
@@ -5847,10 +5866,11 @@ html.intro-skip #intro{display:none !important}
           '<span class="chip' + (r.paid ? ' ok' : '') + '">' + (r.paid ? '是' : '否') + '</span>' +
           (r.paidAt ? '<span class="sub2"> ' + esc(fmtDate(r.paidAt)) + '</span>' : '') + '</div>';
       case 'remark':
-        return '<div class="lcell remark c-remark' + (r.remark || hasShot(r) || r.shipFee || r.returned || r.afterSale ? '' : ' is-empty') + '" data-label="备注" data-edit="remark" title="' + esc(r.remark) + '">' +
+        return '<div class="lcell remark c-remark' + (r.remark || hasShot(r) || r.shipFee || r.returned || r.afterSale || r.sellMode ? '' : ' is-empty') + '" data-label="备注" data-edit="remark" title="' + esc(r.remark) + '">' +
           (hasShot(r) ? '<span class="shotdot" data-shot="1" title="查看购买截图">📷</span>' : '') +
           (r.returned ? '<span class="shotdot riso" title="退过货（' + esc(fmtDate(r.returnedAt || '')) + '）">↩</span>' : '') +
           (r.shipFee ? '<span class="shotdot" title="快递费 ¥' + fmtMoney(r.shipFee) + '">🚚</span>' : '') +
+          (r.sellMode ? '<span class="asbadge" title="卖出方式">' + esc(SELL_MODE_LABEL[r.sellMode] || '') + '</span>' : '') +
           (r.afterSale ? '<span class="asbadge" title="保障方式">' + esc(r.afterSale) + '</span>' : '') +
           textOrDash(r.remark) + '</div>';
     }
@@ -7795,6 +7815,7 @@ html.intro-skip #intro{display:none !important}
     $('#s_sellOrder').value = r.sellOrder || '';
     $('#s_sellAmount').value = (r.sellAmount == null ? '' : r.sellAmount);
     $('#s_sellDate').value = r.sellDate || todayISO();
+    if ($('#s_sellMode')) $('#s_sellMode').value = r.sellMode || '';
     if ($('#s_shipMode')) $('#s_shipMode').value = r.shipMode || 'spot';
     $('#s_income').value = (r.income == null ? '' : r.income);
     if ($('#s_afterSale')) $('#s_afterSale').value = r.afterSale || '';
@@ -7862,6 +7883,7 @@ html.intro-skip #intro{display:none !important}
     var smVal = $('#s_shipMode') ? $('#s_shipMode').value : (r.shipMode || 'spot');
     r.shipMode = SHIP_HOURS[smVal] ? smVal : 'spot';
     r.afterSale = $('#s_afterSale') ? $('#s_afterSale').value : '';
+    r.sellMode = $('#s_sellMode') ? $('#s_sellMode').value : '';
     var inc = parseAmount($('#s_income').value);
     r.income = (inc == null) ? null : inc;
     if (r.returned) { r.returned = false; delete r.returnedAt; }
@@ -7870,6 +7892,7 @@ html.intro-skip #intro{display:none !important}
     if (!wasSold) { r.orderAt = nowISO(); r.shipped = false; r.shippedAt = ''; }
     else if (r.shipped === undefined) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
     if (r.paid) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
+    if (r.sellMode === 'flash') { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
     if (isSold(r) && !r.shipped && !r.orderAt) r.orderAt = nowISO();
     // 还没填回款日期时，按卖出日期 + 保障方式补一个预计日期
     if (!r.paidAt) {
@@ -8564,6 +8587,17 @@ html.intro-skip #intro{display:none !important}
     if (closeTopLayer() && topLayerOpen()) pushLayer();
   });
 
+  function syncSellModeShipped() {
+    var f = $('#form').elements;
+    if (!f.sellMode || !f.shipped) return;
+    if (f.sellMode.value === 'flash') {
+      f.shipped.checked = true;
+      f.shipped.disabled = true;
+    } else {
+      f.shipped.disabled = false;
+    }
+  }
+
   function openModal(rec) {
     usageTrack(rec ? 'action.edit' : 'action.add');
     pushLayer();
@@ -8600,6 +8634,8 @@ html.intro-skip #intro{display:none !important}
     f.elements.paid.checked = rec ? !!rec.paid : false;
     f.elements.paidAt.value = rec ? (rec.paidAt || '') : '';
     if (f.elements.afterSale) f.elements.afterSale.value = rec ? (rec.afterSale || '') : '';
+    if (f.elements.sellMode) f.elements.sellMode.value = rec ? (rec.sellMode || '') : '';
+    syncSellModeShipped();
     if (f.elements.paidAt) {
       var paidAuto = rec && rec.paidAtAuto;
       if (rec && rec.paidAt && rec.sellDate && !paidAuto) {
@@ -8914,6 +8950,7 @@ html.intro-skip #intro{display:none !important}
       paidAt: paidFieldVal || expectedPaid,
       paidAtAuto: !!paidAuto,
       afterSale: afterSaleVal,
+      sellMode: el.sellMode ? el.sellMode.value : '',
       remark: el.remark.value.trim(),
       shipFee: parseAmount(el.shipFee ? el.shipFee.value : ''),
       rebate: parseAmount(el.rebate.value),
@@ -8932,6 +8969,14 @@ html.intro-skip #intro{display:none !important}
     if (isSold(data) && !data.shipped && !data.orderAt) data.orderAt = nowISO();
     if (data.shipped && !data.shippedAt) data.shippedAt = nowISO();
     if (!isSold(data)) { data.orderAt = ''; data.shipped = false; data.shippedAt = ''; }
+    if (isSold(data) && data.sellMode === 'flash') {
+      data.shipped = true;
+      if (!data.shippedAt) data.shippedAt = nowISO();
+      if (data.shippedAt && (!data.paidAt || data.paidAtAuto)) {
+        var flashPaid = expectPaidDate(data.sellDate, data.afterSale, data.shippedAt);
+        if (flashPaid) { data.paidAt = flashPaid; data.paidAtAuto = true; }
+      }
+    }
     var splitCount = editingId ? 1 : mainQtyValue();
     var sizeUnits = [];
     if (!editingId) {
@@ -11561,6 +11606,12 @@ html.intro-skip #intro{display:none !important}
     }
     if ($('#f_afterSale')) {
       $('#f_afterSale').addEventListener('change', function () { autoFillPaidAt(true); });
+    }
+    if ($('#f_sellMode')) {
+      $('#f_sellMode').addEventListener('change', function () {
+        syncSellModeShipped();
+        autoFillPaidAt(false);
+      });
     }
     if ($('#f_shipped')) {
       $('#f_shipped').addEventListener('change', function () { autoFillPaidAt(false); });
