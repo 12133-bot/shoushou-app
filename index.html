@@ -994,13 +994,13 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 }
 .toast{
   position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1100;
-  width:min(520px,calc(100vw - 24px));max-width:none;
+  width:fit-content;max-width:min(520px,calc(100vw - 32px));
   background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:12px;
   font-size:13px;line-height:1.45;text-align:center;box-shadow:var(--shadow-lg);
   opacity:0;transition:.2s;pointer-events:none;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
-.toast.has-act{pointer-events:auto;display:block;text-align:center;padding:10px 18px}
+.toast.has-act{pointer-events:auto;display:block;text-align:center;padding:10px 18px;width:fit-content}
 .toast-act{
   display:block;margin:7px auto 0;padding:3px 14px;border-radius:7px;border:0;
   background:rgba(255,255,255,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer;
@@ -3061,7 +3061,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 18:13:10</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 18:22:40</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3852,7 +3852,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"GtGQqFt7B91P5R42","ct":"zdMCQBKCJ69pa4IqjtECGK1Q4Eioh7Z/LKmVlavrwB3jaB4wlWEEbhQsJ3dx+ChKNGMpj6pc3yUYik4aGWQoMM9+ur5pexOKaaQjTesEf7ylsIqw4sL7cilnlBeeXbFHsVTO5QZ+SoUqoylwAYHEZugwPRRoFksWPQPxg0a0rnMh1P8JVcXQ07CCavtQpmeSm+1+Jj9hIF08gOikR1A7UViw7DZYD7s+fHjeqsYz2d/8Z6lSexNthUQE+cj+3/HlYVqZJgclg0Jv9DoPvO+9HSGACyoE6EaMxS1Ve/k6GkVvNYx7Ajbx0Q5xoPMDxC9c0U+yKaeGPRIFUR5irMdpeGPy5dPAq27Lm0+WmQrxV823fEV/lUy98+s869TO7g7yJ5diph4A+XdbHDxo27s5eTOwh9wEzaojVy5OR5/m0hDr3Hvj7aNPcm3CpQ4+a3eDMOE0/yPKxpXu1H1CVsTE8LDPNr4uRVmUvgUNWA=="};
+  var ENC_CONFIG = {"v":1,"iv":"DQRSO9HiRMXuG8vN","ct":"WkGyY5ClvsKBfwk9cKnbPycKcbwPLNJXdeROrnIG+up/dvVWWqfZHYk3/062MTMp0M+MeUpfYvo+TWB2jwohSf+tWLwifJo0QeFUi7E/qghNdaCR7nyWRJ7/JeCwGpmZeNgV7nImrfstPpPyGKb47jqrdRicwMUUJOGlrUQYiuFX/WZCpsaOIqSuUuc1b1387MufXZ284M7+hjiPBIGdHk4fo58v+bzApLzNnZseFoEusZY4RVZqEgzacClA5ZxUjaW/ckUQOY+1KXTycsEopVtGZAWohGdH3F0BTMLEwCijyoBWucJOfugMJmE4k36Bc1Tzn+mEIrb4qPYOwAKif79yj/peYmtohPss384Vg5fDCN3uQRWB/ijNbiTMMZZBM7UFi3RenWooo/VfTXvaYReNX9NiY1sMnCrHhnq2LLryorwyC5JjCaJPwIoJhAiIkVJOulfdmJqPPUGXPfA4win8sPsi3Aq37em+Mg=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
