@@ -253,10 +253,23 @@ body.selecting .lhead,body.selecting .lfoot{padding-left:46px}
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
   padding:10px 12px;margin-bottom:12px;box-shadow:var(--shadow);
 }
+.searchwrap{position:relative;flex:1 1 210px;min-width:160px;display:flex;align-items:center}
 .search{
   flex:1 1 210px;min-width:160px;height:34px;padding:0 12px;border-radius:9px;
   border:1px solid var(--line);background:var(--card-2);outline:none;
 }
+.searchwrap .search{flex:1 1 auto;width:100%;min-width:0;padding-right:36px}
+.search::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.search-clear{
+  position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;padding:0;border:0;border-radius:8px;
+  display:none;align-items:center;justify-content:center;
+  background:var(--line);color:var(--txt-2);font:inherit;font-size:14px;line-height:1;
+  cursor:pointer;
+}
+.search-clear:hover{background:var(--line-3);color:var(--txt)}
+.search-clear:not([hidden]){display:flex}
+.search-clear[hidden]{display:none !important}
 .search:focus{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px var(--accent-soft)}
 select.f{
   height:34px;padding:0 28px 0 10px;border-radius:9px;border:1px solid var(--line);
@@ -1442,6 +1455,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .stat .delta i{display:none}
 
   .toolbar{padding:7px;gap:6px;margin-bottom:10px}
+  .searchwrap{flex:1 1 0;min-width:0}
   .search{flex:1 1 0;min-width:0;height:34px;font-size:15px}
   select.f{flex:1 1 calc(50% - 3px);min-width:0;height:34px;font-size:14px}
   .hint{display:none}
@@ -2133,7 +2147,10 @@ html.intro-skip #intro{display:none !important}
     </div>
     <button type="button" class="btn ghost selbtn" id="selBtn" title="批量选择">批量</button>
     <button type="button" class="btn ghost backbtn" id="backToStat" hidden>← 返回汇总</button>
-      <input class="search" id="q" type="search" placeholder="搜索商品 / 订单号 / 尺码 / 备注…">
+      <div class="searchwrap">
+        <input class="search" id="q" type="search" placeholder="搜索商品 / 订单号 / 尺码 / 备注…">
+        <button type="button" class="search-clear" id="qClear" aria-label="清空搜索" title="清空搜索" hidden>✕</button>
+      </div>
       <button type="button" class="btn ghost filterbtn" id="filterBtn">筛选</button>
       <div class="filterwrap collapsed" id="filterWrap">
       <select class="f" id="fRange" title="时间范围">
@@ -3044,7 +3061,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 18:07:10</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 18:13:10</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3781,6 +3798,10 @@ html.intro-skip #intro{display:none !important}
 
   var saveTimer = null;
   var searchTimer = null;
+  function updateSearchClear() {
+    var q = $('#q'), b = $('#qClear');
+    if (q && b) b.hidden = !q.value;
+  }
   function scheduleSave() {
     if (!storageOk) { setSaveState('未保存（浏览器禁用了本地存储）', true); return; }
     clearTimeout(saveTimer);
@@ -3831,7 +3852,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"NVXVsSNgwOnuaLfy","ct":"kmyiR+pptNbPnh/+HXALggh08Gr+9soGAgt3OMfv7gXo8NJL/aOKdbldEusTnYPOSdm86YJqwH1V7QKy65t9YCOo1wczu68M4XTdrQ2aPb7LFtv4x18kClm7Ztc2G9EfrdefJXvWPJ3Cc65sWvpiw4x8RONTQvxgEaBn8A5Vk1jBCyrDP3FXbWfePfOGfzBBMLijLfApziCBcOlUwY0S2L4cxXkOfc/i2+OYUa3j4VQ6L7TRjt9B72ys0H3qrvoJVOk8ThUVWrHyMcl0tTA3SFT2n2xyuVEZqL3o7yp0Uok3SsEa7yD7yJZUmUl4RFhgIKQ2qS1k9LeyLjuVC39JH3vKwR0XeRoh7uuceFgo816yqiuZZrLp7LYDQv0TN/gsK9ZrmKPx+Djja9flsBpLAYo3CAILIkzZEBYfE0CMhUHPx/OUAdJk4OIVGWWLKMGgGVjdANP9BebzrYxU1QcjBLz3ctdtC7iYPQ/O7Q=="};
+  var ENC_CONFIG = {"v":1,"iv":"GtGQqFt7B91P5R42","ct":"zdMCQBKCJ69pa4IqjtECGK1Q4Eioh7Z/LKmVlavrwB3jaB4wlWEEbhQsJ3dx+ChKNGMpj6pc3yUYik4aGWQoMM9+ur5pexOKaaQjTesEf7ylsIqw4sL7cilnlBeeXbFHsVTO5QZ+SoUqoylwAYHEZugwPRRoFksWPQPxg0a0rnMh1P8JVcXQ07CCavtQpmeSm+1+Jj9hIF08gOikR1A7UViw7DZYD7s+fHjeqsYz2d/8Z6lSexNthUQE+cj+3/HlYVqZJgclg0Jv9DoPvO+9HSGACyoE6EaMxS1Ve/k6GkVvNYx7Ajbx0Q5xoPMDxC9c0U+yKaeGPRIFUR5irMdpeGPy5dPAq27Lm0+WmQrxV823fEV/lUy98+s869TO7g7yJ5diph4A+XdbHDxo27s5eTOwh9wEzaojVy5OR5/m0hDr3Hvj7aNPcm3CpQ4+a3eDMOE0/yPKxpXu1H1CVsTE8LDPNr4uRVmUvgUNWA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -7276,6 +7297,7 @@ html.intro-skip #intro{display:none !important}
   }
 
   function render() {
+    updateSearchClear();
     var t = Date.now();
     var rows = filtered();
     renderList(rows);
@@ -11128,8 +11150,21 @@ html.intro-skip #intro{display:none !important}
 
     $('#q').addEventListener('input', function (e) {
       state.filter.q = e.target.value;
+      updateSearchClear();
       clearTimeout(searchTimer);
       searchTimer = setTimeout(render, 160);   // 打字时不要每敲一下就整表重绘
+    });
+    $('#q').addEventListener('search', function (e) {
+      state.filter.q = e.target.value;
+      updateSearchClear();
+      render();
+    });
+    if ($('#qClear')) $('#qClear').addEventListener('click', function () {
+      $('#q').value = '';
+      state.filter.q = '';
+      updateSearchClear();
+      render();
+      try { $('#q').focus({ preventScroll: true }); } catch (e) { try { $('#q').focus(); } catch (e2) {} }
     });
     $('#fStatus').addEventListener('change', function (e) { state.filter.status = e.target.value; render(); });
     if ($('#fAfterSale')) $('#fAfterSale').addEventListener('change', function (e) {
