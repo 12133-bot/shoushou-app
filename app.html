@@ -3062,7 +3062,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 18:33:30</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 18:45:45</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3853,7 +3853,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"+CxeG5I/+NrULiZs","ct":"SZStXU4kuy5b/nmgLR9HsCmMji26UWQ3cV0z6gXLMDqPtnAhalvW1CxVCnZ/DhS6buFOAjvfxQKiiVpqDAxUXB/jMD4jWDBrFtVQLSV9ZNtRClqa6EiiGzrQdu61qLwAVB8AfAEC9LXJCFV2SN2/zxxMD6d7QJJxYECv37XiSF2F1yiZBjG+R7T3sljwaFOMfPiGreLw5hH911DUu5ZH0CI5+bpMSOXRzrpF8Flkcg9a1fW5zOKILlUoog1fP7gLS0LxS5pLQnxz4hnwbNuJygmyS/oYCjWCD8qAlTJ06dFHcD3UGy2AFgdgji7Ga79b1HVM43fEtmnFe0wFCMKFamwQo8FGJgxONCT8KpRdjF7KPh2H+AjVdQbdBx7d9EjZFdp2xgD+EUMZCs3oE8qlk7y9OgrGgijDrUcLxgTykPELEz+3JwEt7I6Fwe0vB1MhlhJTP2+nTbpuRCYY4hsIcriddWcwUuILF759EQ=="};
+  var ENC_CONFIG = {"v":1,"iv":"djayC7GsZY62JH7G","ct":"gf6953f6ZWjATQpUykP58OKN1xCBJZm2Myl1N9AsM9X8HZOMjKBKX8LPOt6oaUI85K+MAvvkRXCDXP5I49W8Nc069Er7ggRB3NQHU4DuLq8myzsz8w2vqP2GqhcmjzJ78CO1ZsLllSsYPvvSIrRSblXxs7eUfRj9ip/sB7HL+VVPsITnf0HD45rhCE4xhrvHTpwBeifYrIEBaJJtJzjt5XoWdzfqTnbscTshRfeAvVqOl5eI3rHMKBzd2/V0orLOzVtHgx+lSV46DtJiHFbg4b4GpEhLUSt/XQnX83sAWEmR+6C6+x1o0K7cNwZTOKA7o0u8GO3rJ8VCpCnSE1IV2BRj7bA2hxWcJ3vlYsfUz+6mCjB/Yha2CdDC3is/Jw2JsieDqtTZBJjSgeskTIrk3oNSKbYX8vZ8A2GrxRmyU02RbvKIpEdIck86aUKCG4aVwPcuu0KveO6tOyShTeA7sf8cHj3FzMkfZlwG3Q=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -4268,7 +4268,7 @@ html.intro-skip #intro{display:none !important}
   }
   function inboxFeedback(res) {
     if (res.state === 'ok') {
-      if (!res.items.length) { toast('收件箱：没有新截图'); return; }
+      if (!res.items.length) return;   // 空队列不弹底部提示，避免每次启动/回前台都提示
       toast('收件箱有 ' + res.count + ' 条待确认 · ' + inboxPreview(res.items[res.items.length - 1].text, 34),
         '现在导入', function () { openInbox(); }, 8000);
       return;
