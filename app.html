@@ -1898,16 +1898,16 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
   .sellgrid .field{grid-column:1/-1;min-width:0}
   .sellgrid input,.sellgrid select{width:100%;max-width:100%;min-width:0}
   /* iOS 原生日期控件有最小宽度：用外壳画边框，内部裁切，避免把右边撑出屏幕 */
-  .sellgrid .datefield{
+  .datefield{
     position:relative;height:42px;border:1px solid var(--line);border-radius:9px;
     background:var(--card-2);overflow:hidden;
   }
-  .sellgrid .datefield:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .sellgrid .datefield input[type=date]{
+  .datefield:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .datefield input[type=date]{
     height:40px;width:100%;max-width:100%;min-width:0;border:0;border-radius:0;
-    background:transparent;box-shadow:none;padding:0 10px;font-size:16px;
+    background:transparent;box-shadow:none;padding:0 10px;font-size:16px;text-align:left;
   }
-  .sellgrid .datefield input[type=date]:focus{border:0;box-shadow:none;background:transparent}
+  .datefield input[type=date]:focus{border:0;box-shadow:none;background:transparent}
   /* 卖出弹窗：勾选/截图提示/识别按钮在手机上不要互相挤 */
   .sellrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .sellrow .sellcheck{flex:0 0 auto}
@@ -2491,7 +2491,7 @@ html.intro-skip #intro{display:none !important}
                 <option value="7天无理由">7天无理由</option>
                 <option value="售后无忧">售后无忧</option>
               </select>
-              <span class="tip">影响预计回款日：7天无理由约 10 天，售后无忧约 1 天</span>
+              <span class="tip">影响预计回款日：7天无理由约 10 天，售后无忧按发货后 2 小时</span>
             </div>
             <div class="field"><label>发货状态</label>
               <div class="check"><input type="checkbox" id="f_shipped" name="shipped"><label for="f_shipped">已发货</label></div>
@@ -2508,7 +2508,7 @@ html.intro-skip #intro{display:none !important}
               <div class="check"><input type="checkbox" id="f_paid" name="paid"><label for="f_paid">已回款</label></div>
             </div>
             <div class="field"><label for="f_paidAt">回款日期（预计）</label>
-  <input type="date" id="f_paidAt" name="paidAt">
+  <div class="datefield"><input type="date" id="f_paidAt" name="paidAt"></div>
   <span class="tip" id="paidAtTip"></span>
 </div>
             <div class="field full"><label for="f_remark">备注</label>
@@ -3022,7 +3022,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 16:49:41</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 17:04:04</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3809,7 +3809,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"u10H3X30PbfYcqnk","ct":"AIM26nrP5GOOSgDxHy+7I1gmUg21rPDRLYuWN7Y9YG/KRCS87fl+bo9dRiD/cly5FwwAiQaLUNkThB/LpjRTcdHzrcKbeeT4bWyVkIgN8+BJrKH+ClBQ//Vu3hwK3h2k2S7aD9aOIvB/biZO8nBNeuq0yYs1mk4VchI8mNMKASzUZV0tFJc9BeTxld6y33zYwDNDvpjN6xoH18uek5ODTdzQ8XnNsWxI7mV4zFHLR5El4k1o9x0NK3eagVCP053tr8XHRXAUnJdUhdUmeN3a/Ia5dJdhXbNoP132GOqa/QXkdM5QbWWb/TfqFgw3KN1QhtRzAuK9YrWmMHCN2eteFcNmPI6ZIGdLR7ZtRdzK20EyhAFKUMUixW6gsiRa9NIj6Qhd71Mv2lfGeN3YB8uQ70uIr8M4bPp1VUr7nIwZvIFe/eWwKQNopB+cbxY6Pzo2/kWAYc9pB+kJp1+VwZNSNygKzUrN6WN0MDfIxg=="};
+  var ENC_CONFIG = {"v":1,"iv":"hpvtEQcYklSKRmay","ct":"YIB1NP/rwUe9b1enaxrUhJb56cUbqSPsfyKAdxpSecb1uB0CvXucm6bJn5rJcaiz2sdCLIGfZzFQNyh+5bjaA7w5oVSCvZcYFFG8iC06p7Zh2/M7PYlAXw6Swp9sppCvy/phT4TpsPSEUCUt1WdQTufTWPtlSDjZdNIA505LVvYmr4SV5Ctwe5iQsvkP/zvQ71g25n/g7Kbw/o+/XD9AdgxVKPN6PRO7qnVwVY3kg2/kCVxTKziR0WKc/hVVgq7V2dHuyTkbRzhjFRX9SiYoHaL0Ok1q0z1c7fmFDBO/ZyruYFN1Nw+TG0G3o3cA+6wdoZshjZKbgCALMo8YTh/bEUc1U7hLetP6R52nzz2DFQEJw5+/rQ0ypIclCTe4A5XgzmfQ+6i5G2+HQGIfmEDglfk0/MR1cfOLnch5dueDITue153Og5T9iQLm8iAucd8rco7GuKocxq69uZzyemgqZ9kKer0zEHn8s34I0w=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5673,6 +5673,7 @@ html.intro-skip #intro{display:none !important}
     if (!r) return;
     r.shipped = true;
     r.shippedAt = nowISO();
+    fillGuaranteePaidAt(r);
     saveNow();
     render();
     if (!$('#shipDlg').hidden) renderShipDlg();
@@ -6084,7 +6085,7 @@ html.intro-skip #intro{display:none !important}
         var age = ageOfRec(r, today);
         if (age != null && age >= 30) { slowN++; slowAmt += num(r.buyAmount) || 0; }
       } else if (!r.paid) {
-        var exp = expectPaidDate(r.sellDate, r.afterSale);
+        var exp = expectPaidDate(r.sellDate, r.afterSale, r.shippedAt);
         if (exp && exp < today) overdueN++;
       }
     });
@@ -7865,15 +7866,15 @@ html.intro-skip #intro{display:none !important}
     if (r.returned) { r.returned = false; delete r.returnedAt; }
     if ($('#s_paid').checked) { if (!r.paid) { r.paid = true; if (!r.paidAt) r.paidAt = todayISO(); } }
     else { r.paid = false; }
-    // 还没填回款日期时，按卖出日期 + 保障方式补一个预计日期
-    if (!r.paidAt) {
-      r.paidAt = expectPaidDate(r.sellDate, r.afterSale) || '';
-      if (r.paidAt) r.paidAtAuto = true;
-    }
     if (!wasSold) { r.orderAt = nowISO(); r.shipped = false; r.shippedAt = ''; }
     else if (r.shipped === undefined) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
     if (r.paid) { r.shipped = true; r.shippedAt = r.shippedAt || nowISO(); }
     if (isSold(r) && !r.shipped && !r.orderAt) r.orderAt = nowISO();
+    // 还没填回款日期时，按卖出日期 + 保障方式补一个预计日期
+    if (!r.paidAt) {
+      r.paidAt = expectPaidDate(r.sellDate, r.afterSale, r.shippedAt) || '';
+      if (r.paidAt) r.paidAtAuto = true;
+    }
     if (r.profitAuto !== false) {
       var p = autoProfitOf(r);
       if (p != null) r.profit = p;
@@ -8304,7 +8305,7 @@ html.intro-skip #intro{display:none !important}
     if (n == null) { toast('当前是「不自动推算」，先在规则里选一个'); return; }
     ask({
       title: '重算回款日期',
-      body: '会按每条记录的<b>保障方式</b>重算：7天无理由约 10 天，售后无忧约 1 天。<br>' +
+      body: '会按每条记录的<b>保障方式</b>重算：7天无理由约 10 天，售后无忧按发货后 2 小时。<br>' +
         '只改已填卖出日期的记录，<b>不会改「是否回款」</b>。确定吗？',
       yes: '重算',
       no: '取消'
@@ -8314,9 +8315,7 @@ html.intro-skip #intro{display:none !important}
       state.records.forEach(function (r) {
         if (!r.sellDate) return;
         if (!isSold(r)) return;
-        var n2 = settleDaysFor(r.afterSale);
-        if (n2 == null) return;
-        var d2 = addDays(r.sellDate, n2);
+        var d2 = expectPaidDate(r.sellDate, r.afterSale, r.shippedAt);
         if (d2 && r.paidAt !== d2) {
           r.paidAt = d2;
           r.paidAtAuto = true;
@@ -8360,7 +8359,7 @@ html.intro-skip #intro{display:none !important}
       if (r.paidAt && r.sellDate && r.paidAt < r.sellDate) {
         add(['日期倒挂', '回款日期 ' + fmtDate(r.paidAt) + ' 比卖出日期 ' + fmtDate(r.sellDate) + ' 还早']);
       }
-      var _exp = expectPaidDate(r.sellDate, r.afterSale);
+      var _exp = expectPaidDate(r.sellDate, r.afterSale, r.shippedAt);
       if (_exp && isSold(r) && !r.paid && _exp < today) {
         add(['回款逾期', '按规则 ' + fmtDate(_exp) + ' 应回款，但还没标已回款']);
       }
@@ -8601,7 +8600,17 @@ html.intro-skip #intro{display:none !important}
     f.elements.paidAt.value = rec ? (rec.paidAt || '') : '';
     if (f.elements.afterSale) f.elements.afterSale.value = rec ? (rec.afterSale || '') : '';
     if (f.elements.paidAt) {
-      if (rec && rec.paidAtAuto) f.elements.paidAt.setAttribute('data-auto', '1');
+      var paidAuto = rec && rec.paidAtAuto;
+      if (rec && rec.paidAt && rec.sellDate && !paidAuto) {
+        var expList = [
+          expectPaidDate(rec.sellDate, rec.afterSale, rec.shippedAt),
+          expectPaidDate(rec.sellDate, '7天无理由', rec.shippedAt),
+          expectPaidDate(rec.sellDate, '售后无忧', rec.shippedAt),
+          expectPaidDate(rec.sellDate, '', rec.shippedAt)
+        ];
+        if (expList.indexOf(rec.paidAt) >= 0) paidAuto = true;
+      }
+      if (paidAuto) f.elements.paidAt.setAttribute('data-auto', '1');
       else f.elements.paidAt.removeAttribute('data-auto');
     }
     f.elements.remark.value = rec ? rec.remark : '';
@@ -8880,7 +8889,12 @@ html.intro-skip #intro{display:none !important}
     var buyTotal = (buyBase == null && buyFund == null) ? null : round((buyBase || 0) + (buyFund || 0), 2);
     var afterSaleVal = el.afterSale ? el.afterSale.value : '';
     var paidFieldVal = el.paidAt.value;
-    var expectedPaid = (el.sellDate && el.sellDate.value) ? expectPaidDate(el.sellDate.value, afterSaleVal) : '';
+    var oldRec = editingId ? findRec(editingId) : null;
+    var shipAtForPaid = oldRec && oldRec.shippedAt ? oldRec.shippedAt : '';
+    if (el.shipped && el.shipped.checked && !shipAtForPaid) shipAtForPaid = nowISO();
+    var expectedPaid = (el.sellDate && el.sellDate.value)
+      ? expectPaidDate(el.sellDate.value, afterSaleVal, el.shipped && el.shipped.checked ? shipAtForPaid : '')
+      : '';
     var paidAuto = el.paidAt.getAttribute('data-auto') === '1' || (!paidFieldVal && !!expectedPaid);
     var data = {
       date: el.date.value || todayISO(),
@@ -8909,7 +8923,6 @@ html.intro-skip #intro{display:none !important}
     if (!data.model) { alert('请填写「产品型号」。'); return; }
     if (!data.product) { alert('请填写「商品名称」。'); return; }
     if (!data.size) { alert('请填写「尺码」。'); return; }
-    var oldRec = editingId ? findRec(editingId) : null;
     if (!el.shipMode && oldRec && oldRec.shipMode) data.shipMode = oldRec.shipMode;
     data.shipMode = SHIP_HOURS[data.shipMode] ? data.shipMode : 'spot';
     data.orderAt = oldRec && oldRec.orderAt ? oldRec.orderAt : '';
@@ -9318,10 +9331,29 @@ html.intro-skip #intro{display:none !important}
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
   // 卖出日期 + 保障方式 → 预计回款日期
-  function expectPaidDate(sellDate, afterSale) {
+  // 售后无忧按「发货后 2 小时」；7天无理由按配置天数
+  function expectPaidDate(sellDate, afterSale, shippedAt) {
+    if (afterSale === '售后无忧') {
+      if (!shippedAt) return '';
+      var t = Date.parse(String(shippedAt));
+      if (!isFinite(t)) return '';
+      return isoOf(new Date(t + 2 * 3600000));
+    }
     var n = settleDaysFor(afterSale);
     if (n == null || !sellDate) return '';
     return addDays(sellDate, n);
+  }
+  // 标记发货后补预计回款日期；只改还没有回款日期或原本自动算的
+  function fillGuaranteePaidAt(rec) {
+    if (!rec || !rec.sellDate) return false;
+    var exp = expectPaidDate(rec.sellDate, rec.afterSale, rec.shippedAt);
+    if (!exp) return false;
+    if (!rec.paidAt || rec.paidAtAuto) {
+      rec.paidAt = exp;
+      rec.paidAtAuto = true;
+      return true;
+    }
+    return false;
   }
 
   function autoFillPaidAt(force) {
@@ -9331,19 +9363,36 @@ html.intro-skip #intro{display:none !important}
     var as = f.afterSale ? f.afterSale.value : '';
     var tip = $('#paidAtTip');
     if (!sd) { if (tip) tip.textContent = ''; return; }
-    var n = settleDaysFor(as);
-    if (n == null) { if (tip) tip.textContent = '（未开启自动推算）'; return; }
-    var iso = addDays(sd, n);
-    if (!iso) return;
     var isAuto = f.paidAt.getAttribute('data-auto') === '1';
+    var old = editingId ? findRec(editingId) : null;
+    var shipAt = old && old.shippedAt ? old.shippedAt : '';
+    if (f.shipped && f.shipped.checked && !shipAt) shipAt = nowISO();
+    var iso = '';
+    var tipText = '';
+    if (as === '售后无忧') {
+      iso = expectPaidDate(sd, as, shipAt);
+      if (!iso) {
+        if (isAuto) {
+          f.paidAt.value = '';
+          f.paidAt.removeAttribute('data-auto');
+        }
+        if (tip) tip.textContent = '售后无忧：发货后 2 小时回款，标记发货后自动算';
+        return;
+      }
+      tipText = '售后无忧：发货后 2 小时 → 预计 ' + fmtDate(iso) + ' 回款';
+    } else {
+      var n = settleDaysFor(as);
+      if (n == null) { if (tip) tip.textContent = '（未开启自动推算）'; return; }
+      iso = addDays(sd, n);
+      if (!iso) return;
+      tipText = settleLabelFor(as) + '：卖出后 ' + n + ' 天 → 预计 ' + fmtDate(iso) + ' 回款' +
+        (iso <= todayISO() ? '（已到期）' : '');
+    }
     if (!f.paidAt.value || isAuto || force) {
       f.paidAt.value = iso;
       f.paidAt.setAttribute('data-auto', '1');
     }
-    if (tip) {
-      tip.textContent = settleLabelFor(as) + '：卖出后 ' + n + ' 天 → 预计 ' + fmtDate(iso) + ' 回款' +
-        (iso <= todayISO() ? '（已到期）' : '');
-    }
+    if (tip) tip.textContent = tipText;
   }
 
   /* ---------------- 卖出截图识别 ---------------- */
@@ -11351,7 +11400,7 @@ html.intro-skip #intro{display:none !important}
           }).then(function (ok) {
             if (!ok) return;
             var now = nowISO();
-            rows.forEach(function (r) { r.shipped = true; r.shippedAt = now; });
+            rows.forEach(function (r) { r.shipped = true; r.shippedAt = now; fillGuaranteePaidAt(r); });
             saveNow(); render(); renderShipDlg(); updateShipBar();
             toast('已标记 ' + rows.length + ' 单发货');
           });
@@ -11510,7 +11559,10 @@ html.intro-skip #intro{display:none !important}
       $('#f_sellDate').addEventListener('input', function () { autoFillPaidAt(false); });
     }
     if ($('#f_afterSale')) {
-      $('#f_afterSale').addEventListener('change', function () { autoFillPaidAt(false); });
+      $('#f_afterSale').addEventListener('change', function () { autoFillPaidAt(true); });
+    }
+    if ($('#f_shipped')) {
+      $('#f_shipped').addEventListener('change', function () { autoFillPaidAt(false); });
     }
     if ($('#f_paidAt')) {
       $('#f_paidAt').addEventListener('input', function () { this.removeAttribute('data-auto'); });
