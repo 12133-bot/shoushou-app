@@ -122,6 +122,17 @@ body.selecting .lhead,body.selecting .lfoot{padding-left:46px}
 }
 .selbar button.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
 .selbar button.danger{color:var(--red)}
+/* 批量条的两组按钮：桌面端摊平成一行（保持原样），手机端才分成两行 */
+.selbar .sbtop,.selbar .sbtns{display:contents}
+.selbar .sbtop #selCount{order:0}
+.selbar .sbtop [data-batch="all"]{order:1}
+.selbar .sbtns [data-batch="paid"]{order:2}
+.selbar .sbtns [data-batch="unpaid"]{order:3}
+.selbar .sbtns [data-batch="platform"]{order:4}
+.selbar .sbtns [data-batch="model"]{order:5}
+.selbar .sbtns [data-batch="ship"]{order:6}
+.selbar .sbtns [data-batch="del"]{order:7}
+.selbar .sbtop [data-batch="cancel"]{order:8}
 .save-state{font-size:12px;color:var(--txt-3);white-space:nowrap;padding-right:2px}
 .btn.icobtn{
   width:34px;padding:0;justify-content:center;flex:none;
@@ -1208,6 +1219,116 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
 /* 数字跳变平滑一点 */
 .chip,.stat .v,.lcell.num{transition:color .12s}
 
+/* ---------- 只在手机端出现的入口（桌面保持原样） ---------- */
+.monly{display:none !important}
+/* 明细行操作按钮上的文字：桌面仍是纯图标，手机才显示 */
+.actxt{display:none}
+
+/* ---------- 快捷指令收件箱 ---------- */
+.inboxdlg-card{width:min(520px,100%)}
+.inboxbody{padding:12px 16px 6px}
+.inboxstat{
+  display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:10px;
+  background:var(--card-2);border:1px solid var(--line-2);
+  font-size:12.5px;line-height:1.65;color:var(--txt-2);
+}
+.inboxstat .idot{width:8px;height:8px;border-radius:50%;background:var(--txt-3);flex:none;margin-top:6px}
+.inboxstat b{color:var(--txt)}
+.inboxstat.ok .idot{background:var(--green)}
+.inboxstat.warn .idot{background:var(--amber)}
+.inboxstat.bad .idot{background:var(--red)}
+.inboxstat .ibtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.inboxstat .ibtns .btn{height:28px;padding:0 10px;font-size:12px}
+.inboxlist{margin-top:8px}
+.inboxitem{
+  display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;
+  padding:10px 6px;border:0;border-bottom:1px solid var(--line-2);
+  background:transparent;border-radius:8px;
+}
+.inboxitem:last-child{border-bottom:0}
+.inboxitem:hover{background:var(--accent-soft)}
+.inboxitem .ikind{
+  flex:none;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:20px;
+  background:var(--accent-soft);color:var(--accent);margin-top:1px;white-space:nowrap;
+}
+.inboxitem .ikind.sell{background:var(--green-soft);color:var(--green)}
+.inboxitem .iprev{
+  flex:1 1 auto;min-width:0;font-size:12.5px;color:var(--txt);line-height:1.55;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;word-break:break-all;
+}
+.inboxitem .iact{flex:none;font-size:12px;color:var(--accent);font-weight:600;margin-top:1px;white-space:nowrap}
+.inboxitem .idrop{
+  flex:none;width:28px;height:28px;border-radius:7px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt-3);font-size:12px;line-height:1;margin-top:-2px;
+}
+.inboxitem .idrop:hover{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+.inbox-empty{padding:24px 6px;text-align:center;color:var(--txt-3);font-size:12.5px;line-height:1.8}
+.inbox-empty b{color:var(--txt-2)}
+.inboxfoot{justify-content:flex-start;flex-wrap:wrap}
+.inboxfoot .btn{flex:0 0 auto}
+.qbadge{
+  display:inline-block;min-width:16px;height:16px;padding:0 4px;margin-left:5px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;line-height:16px;
+  text-align:center;vertical-align:1px;
+}
+
+/* ---------- 快捷指令设置（3 步） ---------- */
+.scdlg-card{width:min(520px,100%)}
+.scbody{padding:4px 16px 4px}
+.scstep{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.scstep:last-of-type{border-bottom:0}
+.scnum{
+  flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px;
+}
+.scmain{flex:1 1 auto;min-width:0}
+.scmain h4{margin:0 0 4px;font-size:12.5px;font-weight:650;color:var(--txt)}
+.scmain p{margin:0 0 7px;font-size:11.5px;color:var(--txt-3);line-height:1.65}
+.scmain p b{color:var(--txt-2);font-weight:650}
+.scrow{display:flex;gap:6px;min-width:0}
+.scrow input{
+  flex:1 1 auto;min-width:0;height:34px;padding:0 9px;border-radius:8px;
+  border:1px solid var(--line);background:var(--bg);color:var(--txt);
+  font:inherit;font-size:12px;outline:none;
+}
+.scrow input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.scrow .btn{flex:none;height:34px;padding:0 10px;font-size:12px}
+.sccode{
+  margin:7px 0 0;padding:9px 10px;border-radius:8px;background:var(--card-2);
+  border:1px solid var(--line-2);font-size:11px;line-height:1.65;color:var(--txt-2);
+  white-space:pre-wrap;word-break:break-all;max-height:132px;overflow:auto;
+}
+.scstate{
+  margin-top:10px;padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.65;
+  background:var(--card-2);color:var(--txt-2);border-left:3px solid var(--line-3);
+}
+.scstate.ok{color:var(--green);border-left-color:var(--green)}
+.scstate.warn{color:var(--amber);border-left-color:var(--amber)}
+.scstate.bad{color:var(--red);border-left-color:var(--red)}
+.scacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scacts .btn{flex:0 0 auto}
+.scnote{margin:10px 0 0;font-size:11px;color:var(--txt-3);line-height:1.75}
+.scnote code{
+  padding:1px 5px;border-radius:4px;background:var(--card-2);
+  border:1px solid var(--line-2);font-size:10.5px;
+}
+.scimp{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;
+  padding:9px 11px;border-radius:10px;border:1px dashed var(--line);
+  background:var(--card-2);
+}
+.scimp .scimp-tip{font-size:11px;color:var(--txt-3);line-height:1.5}
+/* 编辑已有记录时用 hidden 真正隐藏：手机端 .scimp{display:flex!important} 也不能盖过它 */
+.scimp[hidden]{display:none !important}
+.sellqrow{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:8px 0 2px;font-size:11.5px;line-height:1.6;color:var(--txt-3);
+}
+.sellqrow.warn{color:var(--amber)}
+.sellqrow.bad{color:var(--red)}
+.sellqrow .linkbtn{flex:none;font-size:11.5px}
+
 /* ================= 手机 / 平板 ================= */
 @media (max-width:1240px){
   .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1233,11 +1354,27 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .lrow.sel-mode{padding-left:44px}
   body.selecting .lfoot{padding-left:44px}
   .lrow.sel-mode .rowcheck{top:12px;transform:none;left:13px}
+  /* 批量操作条：抬到拇指区，两行网格，按钮 44px，320 宽也不横向溢出 */
   .selbar{
-    left:10px;right:10px;transform:none;bottom:10px;
-    overflow-x:auto;padding:9px 10px;gap:6px;
+    left:8px;right:8px;transform:none;
+    bottom:calc(14px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:minmax(0,1fr);
+    gap:8px;padding:10px;overflow:visible;white-space:normal;
+    border-radius:16px;
   }
-  .selbar button{padding:0 10px;flex:none}
+  .selbar .sbtop{
+    display:flex;align-items:center;gap:8px;min-width:0;
+  }
+  .selbar .sbtop #selCount{flex:1 1 auto;min-width:0;overflow:hidden;
+    text-overflow:ellipsis;font-size:13px;margin-right:0}
+  .selbar .sbtns{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  }
+  .selbar button{
+    height:44px;min-width:0;padding:0 6px;font-size:13.5px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .selbar .sbtop button{padding:0 14px;flex:none}
 
   /* 「更多」菜单：手机上按钮靠左，改成向右展开，避免跑出屏幕 */
   .menu{
@@ -1252,7 +1389,7 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   body:not(.view-list) .fab{display:none !important}
   /* 批量选择时：隐藏悬浮「＋」，避免它压住批量操作条 */
   body.selecting .fab{display:none !important}
-  body.selecting{padding-bottom:64px}
+  body.selecting{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
   .selbar{z-index:900}
 
   .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -1470,12 +1607,21 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .lcell::before{font-size:11px}
   .lcell.c-date{order:1;font-weight:600}
   .lcell.c-platform{order:2}
-  /* 操作按钮收到右上角，省掉一整行 */
+  /* 明细四操作：不再叠在日期/金额上，改成卡片底部独立一整行 */
   .lcell.c-act{
-    position:absolute;right:6px;top:7px;display:flex;gap:0;
-    padding:0;margin:0;width:auto;
+    position:static;right:auto;top:auto;width:auto;order:30;grid-column:1/-1;
+    margin:7px 0 0;padding:7px 0 0;display:grid;
+    grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;
+    border-top:1px dashed var(--line-2);text-align:left;
   }
-  .lcell.c-act .icon{width:28px;height:28px;font-size:13px;border-radius:7px}
+  .lcell.c-act .icon{
+    width:100%;height:40px;padding:0 4px;border-radius:9px;
+    border:1px solid var(--line);background:var(--card-2);
+    color:var(--txt-2);font-size:13px;font-weight:400;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+  }
+  .lcell.c-act .icon .actxt{display:inline;font-size:11.5px;line-height:1;white-space:nowrap}
+  .lcell.c-act .icon.danger{color:var(--red)}
   .lcell.c-size{order:3;margin-top:1px;font-size:12.5px}
   .lcell.c-buyAmount{order:4}
   .lcell.c-sellAmount{order:5}
@@ -1593,6 +1739,16 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   .anhint{display:block;font-size:11px;color:var(--txt-3);padding:2px 8px 8px;text-align:right}
 
   .toast{bottom:calc(88px + env(safe-area-inset-bottom));font-size:13px}
+  /* 批量条更高：提示条跟着抬起来，别互相压 */
+  body.selecting .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
+
+  /* 手机端顶部精简：分享 / 剪贴板快捷指令不再占主工具栏，统一收进「更多」 */
+  #shareBtn,#ocrBtn{display:none !important}
+  .monly{display:inline-flex !important}
+  .menu button.monly{display:block !important}
+  .menu .menu-label.monly{display:block !important}
+  .scimp{display:flex !important}
+  .lcell.c-act .icon:active{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 }
 
 /* 很矮的手机（横屏或 320×568）：悬浮＋会盖住筛选按钮，改为顶栏小＋ */
@@ -1763,6 +1919,11 @@ html[data-theme="dark"] .toolbar .tab.active{box-shadow:0 5px 16px rgba(79,134,2
 @media (max-width:360px){
   .modal-foot{flex-wrap:wrap}
   .modal-foot .btn{flex:1 1 calc(50% - 6px)}
+  /* 320 宽：四/五个操作按钮还要放得下，文字再小一点 */
+  .lcell.c-act{gap:5px}
+  .lcell.c-act .icon{gap:3px;padding:0 2px;font-size:12px}
+  .lcell.c-act .icon .actxt{font-size:10.5px}
+  .selbar button{font-size:12.5px;padding:0 4px}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
@@ -1910,6 +2071,11 @@ html.intro-skip #intro{display:none !important}
           <button data-act="models">型号管理</button>
           <button data-act="exportCsv">导出表格（CSV）</button>
           <button data-act="exportJson">导出备份（JSON）</button>
+          <div class="menu-label monly">截图与快捷指令</div>
+          <button data-act="inbox" class="monly">从快捷指令导入…<span class="qbadge" id="menuInboxBadge" hidden></span></button>
+          <button data-act="inboxSetup" class="monly">快捷指令设置…</button>
+          <button data-act="ocrImport" class="monly">从剪贴板导入（备用）</button>
+          <button data-act="share" class="monly">分享统计（图片）</button>
           <div class="menu-label">设置与高级</div>
           <button data-act="settings">设置与高级…</button>
           <div class="menu-note" id="perfNote"></div>
@@ -2235,6 +2401,10 @@ html.intro-skip #intro{display:none !important}
                 </div>
               </div>
               <input type="file" id="shotFile" accept="image/*" hidden>
+            </div>
+            <div class="scimp monly" id="fQueueWrap">
+              <button type="button" class="linkbtn" id="fQueue">⚡ 从快捷指令导入</button>
+              <span class="scimp-tip" id="fQueueTip">自动填订单号 / 日期 / 金额 / 商品，填完还能改</span>
             </div>
       </div>
 
@@ -2627,9 +2797,13 @@ html.intro-skip #intro{display:none !important}
       <div class="sellrow">
         <label class="sellcheck"><input type="checkbox" id="s_paid"><span>钱已到账</span></label>
         <span class="tip" id="sShotTip">贴得物订单截图，自动填单号 / 金额 / 日期</span>
-        <button type="button" class="linkbtn" id="sQueue" title="导入快捷指令识别出的文字">快捷指令导入</button>
+        <button type="button" class="linkbtn" id="sQueue" title="从快捷指令收件箱导入卖出截图">快捷指令导入<span class="qbadge" id="sQueueBadge" hidden></span></button>
         <button type="button" class="linkbtn" id="sPick">贴截图识别</button>
         <input type="file" id="sFile" accept="image/*" hidden>
+      </div>
+      <div class="sellqrow" id="sQueueTip" hidden>
+        <span id="sQueueMsg"></span>
+        <button type="button" class="linkbtn" id="sGoList" hidden>去明细确认型号/尺码</button>
       </div>
       <div class="sellnote" id="sNote"></div>
     </div>
@@ -2677,7 +2851,86 @@ html.intro-skip #intro{display:none !important}
     </div>
     <div class="modal-foot">
       <button type="button" class="btn" data-ocr-close="1">取消</button>
+      <button type="button" class="btn" id="ocrGoList" hidden>去明细确认型号 / 尺码</button>
       <button type="button" class="btn primary" id="ocrGo">去填写</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="inboxDlg" hidden>
+  <div class="modal-mask" data-inbox-close="1"></div>
+  <div class="modal-card inboxdlg-card">
+    <div class="modal-head">
+      <h2>快捷指令收件箱</h2>
+      <button type="button" class="icon" data-inbox-close="1" title="关闭">✕</button>
+    </div>
+    <div class="inboxbody">
+      <div class="inboxstat" id="inboxState">
+        <i class="idot"></i>
+        <div id="inboxStateText">正在检查…</div>
+      </div>
+      <div class="inboxlist" id="inboxList"></div>
+    </div>
+    <div class="modal-foot inboxfoot">
+      <button type="button" class="btn" id="inboxRecheck">重新检查</button>
+      <button type="button" class="btn" id="inboxSetOpen">快捷指令设置</button>
+      <button type="button" class="btn primary" data-inbox-close="1">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="inboxSetDlg" hidden>
+  <div class="modal-mask" data-inbox-set-close="1"></div>
+  <div class="modal-card scdlg-card">
+    <div class="modal-head">
+      <h2>快捷指令设置</h2>
+      <button type="button" class="icon" data-inbox-set-close="1" title="关闭">✕</button>
+    </div>
+    <div class="scbody">
+      <div class="scstep">
+        <div class="scnum">1</div>
+        <div class="scmain">
+          <h4>上传地址（URL）</h4>
+          <p>快捷指令里「获取 URL 内容」填这个地址，方法选 <b>POST</b>。</p>
+          <div class="scrow">
+            <input type="text" id="scUrl" placeholder="https://…/api/inbox" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn" id="scCopyUrl">复制</button>
+          </div>
+        </div>
+      </div>
+      <div class="scstep">
+        <div class="scnum">2</div>
+        <div class="scmain">
+          <h4>请求头 X-Inbox-Key（不是 URL 参数）</h4>
+          <p>填在「请求头」里：名 <b>X-Inbox-Key</b>，值就是下面这串；正文用 JSON，字段名 <b>text</b>。</p>
+          <div class="scrow">
+            <input type="text" id="scKey" placeholder="收件箱 key" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn" id="scShowKey">显示</button>
+            <button type="button" class="btn" id="scCopyKey">复制</button>
+          </div>
+          <pre class="sccode" id="scExample"></pre>
+          <div class="scacts">
+            <button type="button" class="btn" id="scCopyExample">复制请求示例</button>
+          </div>
+        </div>
+      </div>
+      <div class="scstep">
+        <div class="scnum">3</div>
+        <div class="scmain">
+          <h4>保存并测试连接</h4>
+          <p>保存后点「测试连接」，能读到收件箱就算配好了；以后在「更多 → 从快捷指令导入」里随时看。</p>
+          <div class="scacts">
+            <button type="button" class="btn primary" id="scSaveTest">保存并测试</button>
+            <button type="button" class="btn" id="scTest">只测试</button>
+            <button type="button" class="btn" id="scReset">用配对里的配置</button>
+          </div>
+          <div class="scstate" id="scState">还没测试。</div>
+        </div>
+      </div>
+      <p class="scnote">iOS 快捷指令顺序：<b>提取图像文字</b> → <b>获取 URL 内容</b>（POST 到上面的地址，请求头带 X-Inbox-Key，JSON 正文 text = 文字）→ <b>删除照片</b>。key 只存在这台手机和电脑上，别发到群里。</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-inbox-set-close="1">关闭</button>
     </div>
   </div>
 </div>
@@ -2774,7 +3027,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-05 17:43:48</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-09 15:31:18</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -2934,17 +3187,20 @@ html.intro-skip #intro{display:none !important}
         <section id="h-ocr">
           <h3>截图导入（苹果快捷指令）</h3>
           <ol>
-            <li>在 iPhone「快捷指令」里新建：提取图像文本 → POST 到收件箱 → 删除照片。</li>
-            <li>iOS 27 以上可以在「自动化 → 截图」里设为自动运行；旧系统用分享菜单或背面轻点。</li>
-            <li>快捷指令上传后，App 启动或回到前台会自动弹确认；也可以点顶栏单据图标走剪贴板备用。</li>
-            <li>确认是买入还是卖出，核对金额、订单号、日期；卖出时选一条未售库存。</li>
-            <li>买入会填好新增记录，卖出会填好卖出弹窗，最后手动保存。</li>
+            <li>打开「更多 → 快捷指令设置…」，本页会给出<b>上传地址</b>和<b>X-Inbox-Key</b>，
+                点一下就能复制（请求示例也能整段复制）。</li>
+            <li>iPhone「快捷指令」里新建三步：提取图像文字 → 获取 URL 内容（POST 到上面的地址，
+                请求头带 X-Inbox-Key，JSON 正文 text = 识别文字）→ 删除照片。</li>
+            <li>上传后回到本 App：启动、切回前台都会检查；也可以「更多 → 从快捷指令导入…」手动看。
+                有截图会列出<b>待确认数量和文字预览</b>，点一条就进买入/卖出确认，字段都能改。</li>
+            <li>买入会填好新增记录，卖出会填好卖出弹窗并自动匹配库存；匹配不到会提示去明细确认型号/尺码。</li>
           </ol>
           <div class="hnote">收件箱状态：<span id="inboxHealth">未检查</span>
             <button type="button" class="btn sm" id="inboxCheckBtn" style="margin-left:8px">检查</button>
+            <button type="button" class="btn sm" id="helpInboxSetup" style="margin-left:6px">快捷指令设置</button>
           </div>
-          <p>截图不会存进账本；删除的照片会在「最近删除」保留 30 天。详细配置见电脑上的
-            「苹果快捷指令-截图导入.txt」。</p>
+          <p>截图不会存进账本；删除的照片会在「最近删除」保留 30 天。连不上时按提示分清：未配置 / Worker 没部署 /
+            没网 / key 失效 / 没有新截图，每种都会给出下一步。</p>
         </section>
 
         <section id="h-model">
@@ -3168,15 +3424,19 @@ html.intro-skip #intro{display:none !important}
 
 <input type="file" id="fileInput" accept=".json,application/json" hidden>
 <div class="selbar" id="selBar" hidden>
-  <span id="selCount">已选 0 条</span>
-  <button type="button" data-batch="all">全选</button>
-  <button type="button" data-batch="paid" class="primary">标已回款</button>
-  <button type="button" data-batch="unpaid">标未回款</button>
-  <button type="button" data-batch="platform">改平台</button>
-  <button type="button" data-batch="model">改型号</button>
-  <button type="button" data-batch="ship">摊快递费</button>
-  <button type="button" data-batch="del" class="danger">删除</button>
-  <button type="button" data-batch="cancel">退出</button>
+  <div class="sbtop">
+    <span id="selCount">已选 0 条</span>
+    <button type="button" data-batch="all">全选</button>
+    <button type="button" data-batch="cancel">退出</button>
+  </div>
+  <div class="sbtns">
+    <button type="button" data-batch="paid" class="primary">标已回款</button>
+    <button type="button" data-batch="unpaid">标未回款</button>
+    <button type="button" data-batch="platform">改平台</button>
+    <button type="button" data-batch="model">改型号</button>
+    <button type="button" data-batch="ship">摊快递费</button>
+    <button type="button" data-batch="del" class="danger">删除</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3299,6 +3559,10 @@ html.intro-skip #intro{display:none !important}
     'menu.guide': '使用说明',
     'menu.usage': '使用统计',
     'menu.settings': '设置与高级',
+    'menu.inbox': '从快捷指令导入',
+    'menu.inboxSetup': '快捷指令设置',
+    'menu.ocrImport': '从剪贴板导入',
+    'menu.share': '分享统计（更多）',
     'settings.versions': '设置 · 历史版本',
     'settings.health': '设置 · 数据体检',
     'settings.importReplace': '设置 · 导入替换',
@@ -3550,7 +3814,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"2vqX+rySrCGMfFS1","ct":"wfPAQcEY3t+e/0S0BmM98eBGlgNdVzUWMnGIFYC5eAQ8BHjxWHQki9VU5RRJQ90t7JFunuGYuDc2e2/NsMJhIc8K6rkRpLJNvxqs9vnEuCk09eYmsQ3upXrXrErmwl/S7PeKoYcdDrsLtgPs2QIMXs/qWEagZ9gSrXJxIN0SEcu7e25PUICFQ4paF7s1Ge0j13o1i077vvTXXwbOByAdesYtXuBfRD48CFOATDQ4ij/0tXEskoO3eSGYM4qFmLNl+suzkB5ZrNIuKhzAXLhQO7dWi2oIUiOnGHcsC0+BEEEXB+18/134GL3e45f5ZF4kBrqeSfQFWsmIjp0GJwS04B/hHe6+YYx1Wi+917TnHTC/Jk0hp54Rty7cE2zBDY8jSv7tyEDGQDx2zSxWI5ISDmUAhOo5YDRf6Ys6ch1YDnylhNYGpAIrtl+Qd9CFH4AESBvxaZNPoYc8/8WZXV6kU0oC4tiRH6S8VKBHtg=="};
+  var ENC_CONFIG = {"v":1,"iv":"qm7loqAr0vSevHJ8","ct":"DQY7TuLuAoMh4tLN4pWtBacs2GPpcHUe6yTZt3afRLJSbvL4ZL4z7KFkkrOmAeleblwVKlRDmwD7vltfWUJ6t5IBFo4okrwDrn18FItCXvG5Rq95crfKRprqkRc5G3fcZCltY3Tdk3tZjkq6mN3E0Bn5M3tdCFiVmbgBi7OCt81tpNLVY3CX6niGqM2GFe+ckHaII5nuDzpWgZ+YYdRM6u/lOyjqtVh+PgZXmtiFa1Z4eAbH9LCanDsmwDmBVlGnbBnsZAwd0BJ/XHDrD5D9vsDkTkWIjdEpEF67rE9GEk2ZXgVEtktuWj9k/kZfIN1/RycC0dl2h2xUrpjYVU0YHZ2sLoSpqgcqNwzpoJyZOiOnVOLxBWaVtDB/7OFc/OC6Ej6pfju4V+HWkpnz86wnxpINZIWxNHQYJ7y4La29EUWF6UpE4HylfpPvVgRGFfQxUDUqsUMGDFh5ILgXzqnwxN09+JxCwiyi8ZoZLw=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -3736,113 +4000,442 @@ html.intro-skip #intro{display:none !important}
      快捷指令 POST 到 Pages Worker /api/inbox，
      Worker 用 AES-GCM 加密后放进私有仓库，App 读取时由 Worker 解密。
      原始 OCR 不直接进 Git 历史。 */
-  var INBOX = { busy: false, current: null, seen: {}, count: 0, warned: false };
+  var INBOX = {
+    busy: false, pending: null, current: null, seen: {}, count: 0,
+    last: null, at: 0, warned: false, popAt: 0, hiddenAt: 0
+  };
+  var INBOX_CFG_KEY = 'ss_inbox_cfg';
+  var INBOX_STATES = {
+    unconfigured: {
+      tone: 'warn', title: '未配置收件箱',
+      text: '还没拿到上传地址或 key。先扫码连一次云端（自动更新配对），或点下面「快捷指令设置」手动填。'
+    },
+    offline: {
+      tone: 'warn', title: '现在没有网络',
+      text: '连上 Wi-Fi / 移动网络再检查。已上传的截图不会丢，队列会在后台等着。'
+    },
+    worker: {
+      tone: 'bad', title: '收件箱服务连不上',
+      text: '多半是 Worker 没部署或地址写错。确认上传地址以 /api/inbox 结尾；也可以先用「相册识别」。'
+    },
+    auth: {
+      tone: 'bad', title: 'key 失效了',
+      text: '收件箱 key 对不上（可能换过 key）。点「快捷指令设置」重新复制 key 到快捷指令的请求头，再测试连接。'
+    },
+    empty: {
+      tone: 'empty', title: '没有新截图',
+      text: '队列是空的。截一张订单图，跑一次快捷指令就会出现在这里。'
+    },
+    ok: { tone: 'ok', title: '已连接', text: '' }
+  };
   function setInboxBadge(n) {
     n = Number(n) || 0;
     INBOX.count = n;
-    var b = $('#ocrBadge');
-    if (!b) return;
-    if (n > 0) {
-      b.hidden = false;
-      b.textContent = n > 9 ? '9+' : String(n);
-      b.title = n + ' 条截图待确认';
-    } else {
-      b.hidden = true;
-      b.textContent = '';
-      b.removeAttribute('title');
+    var txt = n > 9 ? '9+' : String(n);
+    function paint(el) {
+      if (!el) return;
+      if (n > 0) {
+        el.hidden = false;
+        el.textContent = txt;
+        el.title = n + ' 条截图待确认';
+      } else {
+        el.hidden = true;
+        el.textContent = '';
+        el.removeAttribute('title');
+      }
+    }
+    paint($('#ocrBadge'));
+    paint($('#menuInboxBadge'));
+    paint($('#sQueueBadge'));
+    var fq = $('#fQueueTip');
+    if (fq && $('#modal') && !$('#modal').hidden) {
+      fq.textContent = n > 0
+        ? ('收件箱有 ' + n + ' 条待确认，点左边「从快捷指令导入」')
+        : '自动填订单号 / 日期 / 金额 / 商品，填完还能改';
     }
   }
+  function inboxManualCfg() {
+    try {
+      var o = JSON.parse(localStorage.getItem(INBOX_CFG_KEY) || 'null');
+      if (o && typeof o === 'object') return o;
+    } catch (e) {}
+    return null;
+  }
+  function inboxAutoCfg() {
+    return {
+      url: String((CLOUD && (CLOUD.inboxUrl || (CLOUD.inbox && CLOUD.inbox.url))) || '').trim(),
+      key: String((CLOUD && (CLOUD.inboxKey || (CLOUD.inbox && CLOUD.inbox.key))) || '').trim()
+    };
+  }
   function inboxEndpoint() {
-    var u = (CLOUD && (CLOUD.inboxUrl || (CLOUD.inbox && CLOUD.inbox.url))) || '';
-    if (!u) u = location.origin + '/api/inbox';
-    return String(u).replace(/\/+$/, '');
+    var manual = inboxManualCfg();
+    var u = (manual && manual.url) || inboxAutoCfg().url;
+    if (!u && /^https?:$/.test(location.protocol)) u = location.origin + '/api/inbox';
+    return String(u || '').replace(/\/+$/, '');
   }
   function inboxAuthKey() {
-    return String((CLOUD && (CLOUD.inboxKey || (CLOUD.inbox && CLOUD.inbox.key))) || '').trim();
+    var manual = inboxManualCfg();
+    return String((manual && manual.key) || inboxAutoCfg().key || '').trim();
   }
+  function inboxCfgSource() {
+    var manual = inboxManualCfg();
+    if (manual && (manual.url || manual.key)) return 'manual';
+    if (inboxAuthKey()) return 'cloud';
+    return 'none';
+  }
+  function inboxConfigured() { return !!(window.fetch && inboxAuthKey()); }
   function inboxCanPop() {
     if (typeof state === 'undefined') return false;
     if (state.editing) return false;
     if (!$('#modal').hidden || !$('#ocrDlg').hidden || !$('#sellDlg').hidden) return false;
     if (!$('#guide').hidden || !$('#setupDlg').hidden) return false;
     if (!$('#ask').hidden || !$('#mmDlg').hidden || !$('#cloudDlg').hidden) return false;
+    if (!$('#inboxDlg').hidden || !$('#inboxSetDlg').hidden) return false;
     var ae = document.activeElement;
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return false;
     return true;
   }
-  function inboxCheck(force) {
-    if (!CLOUD || !window.fetch || INBOX.busy) return;
-    var key = inboxAuthKey();
-    if (!key) return;
-    if (!inboxCanPop()) return;
-    INBOX.busy = true;
-    fetch(inboxEndpoint() + '?_=' + Date.now(), {
+  /* 统一取一次收件箱：把「未配置 / 没网 / Worker 没部署 / key 失效 / 没数据」分开 */
+  function inboxFetch(cfg) {
+    var auto = inboxAutoCfg();
+    var manual = inboxManualCfg();
+    var url = String((cfg && cfg.url) || (manual && manual.url) || auto.url || '').replace(/\/+$/, '');
+    if (!url && /^https?:$/.test(location.protocol)) url = location.origin + '/api/inbox';
+    var key = String((cfg && cfg.key) || (manual && manual.key) || auto.key || '').trim();
+    if (!window.fetch) return Promise.resolve({ state: 'unconfigured', reason: 'nosupport' });
+    if (!key || !url) return Promise.resolve({ state: 'unconfigured' });
+    if (navigator.onLine === false) return Promise.resolve({ state: 'offline' });
+    return fetch(url + '?_=' + Date.now(), {
       headers: { 'X-Inbox-Key': key }, cache: 'no-store'
-    })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        var ct = (r.headers && r.headers.get('content-type')) || '';
-        if (ct.indexOf('json') < 0) throw new Error('not-worker');
-        return r.json();
-      })
-      .then(function (data) {
-        var items = data && Array.isArray(data.items) ? data.items : [];
-        setInboxBadge(items.length);
-        if (!items.length) return;
-        var item = items[items.length - 1];
-        if (!item || !item.id || (!force && INBOX.seen[item.id])) return;
-        var txt = String(item.text || '');
-        if (!txt.trim()) return;
-        INBOX.seen[item.id] = 1;
-        if (!inboxCanPop()) return;
-        openOcrImport(txt, { id: item.id, count: data.count || items.length });
-      })
-      .catch(function () {
-        if (!INBOX.warned) {
-          INBOX.warned = true;
-          toast('收件箱 Worker 未连接；截图可先用顶部「截图导入」剪贴板备用',
-            '看说明', function () { openHelp(); }, 12000);
-        }
-      })
-      .then(function () { INBOX.busy = false; });
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) return { state: 'auth', status: r.status, url: url };
+      if (!r.ok) return { state: 'worker', status: r.status, url: url };
+      var ct = (r.headers && r.headers.get('content-type')) || '';
+      if (ct.indexOf('json') < 0) return { state: 'worker', reason: 'not-worker', url: url };
+      return r.json().then(function (data) {
+        var items = (data && Array.isArray(data.items)) ? data.items.filter(function (it) {
+          return it && it.id && String(it.text || '').trim();
+        }) : [];
+        var n = (data && data.count != null) ? Number(data.count) : items.length;
+        if (!isFinite(n) || n < 0) n = items.length;
+        return { state: 'ok', items: items, count: n, url: url };
+      }, function () { return { state: 'worker', reason: 'bad-json', url: url }; });
+    }).catch(function () {
+      return { state: (navigator.onLine === false) ? 'offline' : 'worker', url: url };
+    });
+  }
+  function inboxProbe(cfg) { return inboxFetch(cfg); }
+  function inboxSquash(text) { return String(text || '').replace(/\s+/g, ' ').trim(); }
+  function inboxKind(text) { return ocrDetectKind(text) === 'sell' ? 'sell' : 'buy'; }
+  function inboxPreview(text, max) {
+    var s = inboxSquash(text);
+    max = max || 80;
+    if (!s) return '（这段文字是空的）';
+    return s.length > max ? (s.slice(0, max) + '…') : s;
+  }
+  function inboxStateBtns(state) {
+    if (state === 'unconfigured' || state === 'auth') {
+      return '<button type="button" class="btn primary" data-inbox-act="setup">去填地址 / key</button>' +
+        '<button type="button" class="btn" data-inbox-act="retry">重试</button>';
+    }
+    if (state === 'worker') {
+      return '<button type="button" class="btn primary" data-inbox-act="setup">检查地址</button>' +
+        '<button type="button" class="btn" data-inbox-act="retry">重试</button>';
+    }
+    if (state === 'offline') {
+      return '<button type="button" class="btn" data-inbox-act="retry">重试</button>';
+    }
+    return '';
+  }
+  function inboxStateRender(res) {
+    var box = $('#inboxState'), txt = $('#inboxStateText');
+    if (!box || !txt) return;
+    box.className = 'inboxstat';
+    if (!res || res.state === 'checking') {
+      box.classList.add('warn');
+      txt.innerHTML = '正在检查收件箱…';
+      return;
+    }
+    if (res.state === 'ok') {
+      box.classList.add('ok');
+      txt.innerHTML = res.items.length
+        ? ('<b>已连接 · 待确认 ' + res.count + ' 条</b><div>点一条直接导入：买入进新增记录，卖出自动匹配库存。</div>')
+        : '<b>已连接 · 没有新截图</b><div>队列是空的。跑一次快捷指令再回来。</div>';
+      return;
+    }
+    var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+    box.classList.add(st.tone || 'warn');
+    var html = '<b>' + esc(st.title) + '</b>';
+    var detail = st.text;
+    if (res.state === 'worker' && res.status) detail += '（HTTP ' + res.status + '）';
+    html += '<div>' + esc(detail) + '</div>';
+    var btns = inboxStateBtns(res.state);
+    if (btns) html += '<div class="ibtns">' + btns + '</div>';
+    txt.innerHTML = html;
+  }
+  function renderInboxDlg(res) {
+    if (!$('#inboxDlg') || $('#inboxDlg').hidden) return;
+    res = res || INBOX.last || { state: 'checking' };
+    inboxStateRender(res);
+    var box = $('#inboxList');
+    if (!box) return;
+    if (res.state !== 'ok') { box.innerHTML = ''; return; }
+    if (!res.items.length) {
+      box.innerHTML = '<div class="inbox-empty"><b>没有新截图</b><br>截一张订单图，跑一次快捷指令再回来。</div>';
+      return;
+    }
+    box.innerHTML = res.items.slice().reverse().map(function (it) {
+      var kind = inboxKind(it.text);
+      return '<div class="inboxitem" data-inbox-id="' + esc(it.id) + '">' +
+        '<span class="ikind' + (kind === 'sell' ? ' sell' : '') + '">' +
+          (kind === 'sell' ? '卖出' : '买入') + '</span>' +
+        '<span class="iprev" data-inbox-pick="' + esc(it.id) + '">' + esc(inboxPreview(it.text, 96)) + '</span>' +
+        '<span class="iact" data-inbox-pick="' + esc(it.id) + '">导入 ›</span>' +
+        '<button type="button" class="idrop" data-inbox-drop="' + esc(it.id) + '" title="忽略这条">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+  function findInboxItem(id) {
+    var res = INBOX.last;
+    if (!res || !res.items) return null;
+    for (var i = 0; i < res.items.length; i++) {
+      if (res.items[i] && res.items[i].id === id) return res.items[i];
+    }
+    return null;
+  }
+  function inboxImportItem(id) {
+    var item = findInboxItem(id);
+    if (!item) { toast('这条收件已经处理或过期了'); inboxCheck({ manual: true }); return; }
+    var count = (INBOX.last && INBOX.last.items.length) || 1;
+    closeInbox(true);
+    window.setTimeout(function () {
+      openOcrImport(item.text, { id: item.id, count: count });
+    }, 60);
+  }
+  function inboxDropItem(id) {
+    if (!id) return;
+    var key = inboxAuthKey();
+    if (!key || !window.fetch) return;
+    fetch(inboxEndpoint() + '/' + encodeURIComponent(id), {
+      method: 'DELETE', headers: { 'X-Inbox-Key': key }
+    }).catch(function () {});
+    if (INBOX.last && INBOX.last.items) {
+      INBOX.last.items = INBOX.last.items.filter(function (x) { return x.id !== id; });
+      INBOX.last.count = INBOX.last.items.length;
+    }
+    setInboxBadge((INBOX.last && INBOX.last.items.length) || 0);
+    renderInboxDlg(INBOX.last);
+    toast('已忽略这条收件');
+  }
+  function inboxFeedback(res) {
+    if (res.state === 'ok') {
+      if (!res.items.length) { toast('收件箱：没有新截图'); return; }
+      toast('收件箱有 ' + res.count + ' 条待确认 · ' + inboxPreview(res.items[res.items.length - 1].text, 34),
+        '现在导入', function () { openInbox(); }, 8000);
+      return;
+    }
+    var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+    var label = (res.state === 'offline') ? '重试' : '去设置';
+    toast(st.title + ' · ' + st.text.split('。')[0], label, function () {
+      if (res.state === 'offline') inboxCheck({ feedback: true, manual: true });
+      else openInboxSetup();
+    }, 8000);
+  }
+  function inboxAutoOffer(res) {
+    var fresh = res.items.filter(function (it) { return !INBOX.seen[it.id]; });
+    if (!fresh.length) return;
+    var now = Date.now();
+    if (now - INBOX.popAt < 20000) return;
+    INBOX.popAt = now;
+    fresh.forEach(function (it) { INBOX.seen[it.id] = 1; });
+    toast('收到 ' + fresh.length + ' 条待确认 · ' + inboxPreview(fresh[fresh.length - 1].text, 34),
+      '现在导入', function () { openInbox(); }, 9000);
+    if (inboxCanPop()) {
+      window.setTimeout(function () {
+        if (inboxCanPop()) openInbox();
+      }, 600);
+    }
+  }
+  function inboxCheck(opts) {
+    opts = opts || {};
+    if (!window.fetch) return Promise.resolve({ state: 'unconfigured' });
+    if (INBOX.busy) return INBOX.pending || Promise.resolve(INBOX.last || { state: 'checking' });
+    INBOX.busy = true;
+    var job = inboxFetch().then(function (res) {
+      INBOX.last = res;
+      INBOX.at = Date.now();
+      setInboxBadge(res.state === 'ok' ? res.count : 0);
+      if ($('#inboxDlg') && !$('#inboxDlg').hidden) {
+        renderInboxDlg(res);
+      } else if (res.state === 'ok' && res.items.length) {
+        if (!opts.manual) inboxAutoOffer(res);
+      } else if (opts.feedback) {
+        inboxFeedback(res);
+      }
+      INBOX.busy = false;
+      INBOX.pending = null;
+      return res;
+    }, function (e) {
+      INBOX.busy = false;
+      INBOX.pending = null;
+      return { state: 'worker', reason: String(e && e.message || e) };
+    });
+    INBOX.pending = job;
+    return job;
+  }
+  function openInbox(force) {
+    pushLayer();
+    if ($('#inboxDlg')) {
+      $('#inboxDlg').hidden = false;
+      renderInboxDlg(INBOX.last || { state: 'checking' });
+    }
+    if (force || !INBOX.last || Date.now() - (INBOX.at || 0) > 20000) {
+      inboxStateRender({ state: 'checking' });
+      inboxCheck({ manual: true });
+    }
+  }
+  function closeInbox(keepLayer) {
+    if ($('#inboxDlg')) $('#inboxDlg').hidden = true;
+    if (!keepLayer) dropLayer();
+  }
+  function copyTextSafe(str, okMsg) {
+    str = String(str || '');
+    if (!str) { toast('没有可以复制的内容'); return; }
+    var done = function (ok) { toast(ok ? (okMsg || '已复制') : '复制失败，长按选中手动复制'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str).then(function () { done(true); }, function () {
+        done(copyToClip(str));
+      });
+    } else {
+      done(copyToClip(str));
+    }
+  }
+  var inboxShowKey = false;
+  function scStateSet(tone, text) {
+    var el = $('#scState');
+    if (!el) return;
+    el.className = 'scstate' + (tone ? ' ' + tone : '');
+    el.textContent = text;
+  }
+  function inboxSetupExample() {
+    var url = ($('#scUrl') && $('#scUrl').value ? $('#scUrl').value : inboxEndpoint()).trim();
+    var key = ($('#scKey') && $('#scKey').value ? $('#scKey').value : inboxAuthKey()).trim();
+    if (!url) url = '（这里填上传地址）';
+    if (!key) key = '（这里填 X-Inbox-Key 的值）';
+    return 'URL: ' + url + '\n' +
+      'Method: POST\n' +
+      'Headers:\n' +
+      '  X-Inbox-Key: ' + key + '\n' +
+      '  Content-Type: application/json\n' +
+      'Body (JSON):\n' +
+      '  {"text":"OCR 识别出来的文字"}';
+  }
+  function inboxSetupRender() {
+    if (!$('#inboxSetDlg')) return;
+    if ($('#scUrl')) $('#scUrl').value = inboxEndpoint();
+    if ($('#scKey')) {
+      $('#scKey').value = inboxAuthKey();
+      $('#scKey').type = inboxShowKey ? 'text' : 'password';
+    }
+    if ($('#scShowKey')) $('#scShowKey').textContent = inboxShowKey ? '隐藏' : '显示';
+    if ($('#scExample')) $('#scExample').textContent = inboxSetupExample();
+    if ($('#scReset')) $('#scReset').disabled = !inboxManualCfg();
+    var src = inboxCfgSource();
+    scStateSet('', src === 'manual'
+      ? '当前用的是这台设备上手填的地址和 key。'
+      : src === 'cloud'
+        ? '当前用的是扫码配对时下发的地址和 key。'
+        : '还没配置：先扫码连云端，或直接在上面填地址和 key。');
+  }
+  function openInboxSetup() {
+    pushLayer();
+    inboxShowKey = false;
+    if ($('#inboxSetDlg')) $('#inboxSetDlg').hidden = false;
+    inboxSetupRender();
+    scStateSet('', inboxCfgSource() === 'none'
+      ? '还没配置：先扫码连云端，或直接在上面填地址和 key。'
+      : '改完点「保存并测试」，连接成功就说明快捷指令可以用了。');
+  }
+  function closeInboxSetup() {
+    if ($('#inboxSetDlg')) $('#inboxSetDlg').hidden = true;
+    dropLayer();
+  }
+  function saveInboxCfg() {
+    var url = ($('#scUrl') ? String($('#scUrl').value) : '').trim().replace(/\/+$/, '');
+    var key = ($('#scKey') ? String($('#scKey').value) : '').trim();
+    if (!key) return 'needkey';
+    if (!/^https?:\/\/\S+/i.test(url)) return 'badurl';
+    var auto = inboxAutoCfg();
+    if (url === auto.url.replace(/\/+$/, '') && key === auto.key) {
+      try { localStorage.removeItem(INBOX_CFG_KEY); } catch (e) {}
+      return 'auto';
+    }
+    try {
+      localStorage.setItem(INBOX_CFG_KEY, JSON.stringify({ url: url, key: key }));
+    } catch (e) { return 'store'; }
+    return 'ok';
+  }
+  function testInboxConn(btn, cfg) {
+    if (btn) btn.disabled = true;
+    scStateSet('', '正在连接收件箱…');
+    return inboxProbe(cfg).then(function (res) {
+      if (btn) btn.disabled = false;
+      var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+      if (res.state === 'ok') {
+        setInboxBadge(res.count);
+        if (!cfg) { INBOX.last = res; INBOX.at = Date.now(); }
+        scStateSet('ok', (res.items.length
+          ? ('连接成功：待确认 ' + res.count + ' 条。回「更多 → 从快捷指令导入」就能看。')
+          : '连接成功：没有新截图。快捷指令跑一次后就会出现在收件箱里。') +
+          (cfg ? '（只是测试，还没保存：点「保存并测试」才会记住）' : ''));
+        toast('收件箱连接正常');
+      } else {
+        scStateSet('bad', st.title + '：' + st.text);
+      }
+      return res;
+    });
   }
   function inboxConsumeCurrent() {
     var cur = INBOX.current;
     INBOX.current = null;
-    if (!cur || !cur.id || !CLOUD || !window.fetch) return;
+    if (!cur || !cur.id || !window.fetch) return;
     var key = inboxAuthKey();
     if (!key) return;
     fetch(inboxEndpoint() + '/' + encodeURIComponent(cur.id), {
       method: 'DELETE',
       headers: { 'X-Inbox-Key': key }
     }).catch(function () {});
+    if (INBOX.last && INBOX.last.items) {
+      INBOX.last.items = INBOX.last.items.filter(function (x) { return x.id !== cur.id; });
+      INBOX.last.count = INBOX.last.items.length;
+    }
     setInboxBadge(Math.max(0, INBOX.count - 1));
-    window.setTimeout(inboxCheck, 1500);
+    window.setTimeout(function () { inboxCheck(); }, 1500);
   }
 
   function checkInboxHealth() {
     var el = $('#inboxHealth');
     if (!el) return;
-    if (!CLOUD || !inboxAuthKey()) {
-      el.textContent = '未配置（先刷新配对）';
-      return;
-    }
     el.textContent = '检查中…';
-    fetch(inboxEndpoint() + '?_=' + Date.now(), {
-      headers: { 'X-Inbox-Key': inboxAuthKey() }, cache: 'no-store'
-    }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      var ct = (r.headers && r.headers.get('content-type')) || '';
-      if (ct.indexOf('json') < 0) throw new Error('not-worker');
-      return r.json();
-    }).then(function (data) {
-      var n = data && data.count != null ? data.count : ((data && data.items && data.items.length) || 0);
-      el.textContent = '已连接 · 待确认 ' + n + ' 条';
-      setInboxBadge(n);
-    }).catch(function () {
-      el.textContent = '连接失败，检查 Worker 或收件箱 key';
+    inboxCheck({ manual: true }).then(function (res) {
+      if (!res) { el.textContent = '检查失败'; return; }
+      if (res.state === 'ok') {
+        el.textContent = res.items.length
+          ? ('已连接 · 待确认 ' + res.count + ' 条')
+          : '已连接 · 没有新截图';
+        if (res.items.length) {
+          closeHelp();
+          window.setTimeout(function () { openInbox(true); }, 120);
+        }
+        return;
+      }
+      var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+      el.textContent = (res.state === 'unconfigured')
+        ? '未配置（先扫码配对，或点右边「快捷指令设置」）'
+        : st.title;
     });
   }
+
   function cloudKey() {
     var secret = CLOUD && CLOUD.secret;
     if (!secret) return Promise.resolve(null);
@@ -5276,11 +5869,11 @@ html.intro-skip #intro{display:none !important}
       (sel ? '<input type="checkbox" class="rowcheck" data-check="1"' + (on ? ' checked' : '') + '>' : '') +
       cells +
       '<div class="lcell act c-act">' +
-        (shipPending(r) ? '<button class="icon shipico" data-act="ship" title="标记已发货">发</button>' : '') +
-        '<button class="icon sellico" data-act="sell" title="登记卖出">¥</button>' +
-        '<button class="icon" data-act="edit" title="编辑">✎</button>' +
-        '<button class="icon" data-act="dup" title="复制此条">⧉</button>' +
-        '<button class="icon danger" data-act="del" title="删除">✕</button>' +
+        (shipPending(r) ? '<button class="icon shipico" data-act="ship" title="标记已发货"><span class="aico">发</span><span class="actxt">发货</span></button>' : '') +
+        '<button class="icon sellico" data-act="sell" title="登记卖出"><span class="aico">¥</span><span class="actxt">卖出</span></button>' +
+        '<button class="icon" data-act="edit" title="编辑"><span class="aico">✎</span><span class="actxt">编辑</span></button>' +
+        '<button class="icon" data-act="dup" title="复制此条"><span class="aico">⧉</span><span class="actxt">复制</span></button>' +
+        '<button class="icon danger" data-act="del" title="删除"><span class="aico">✕</span><span class="actxt">删除</span></button>' +
       '</div></div>';
   }
 
@@ -7211,8 +7804,15 @@ html.intro-skip #intro{display:none !important}
     $('#sShotTip').textContent = '贴得物订单截图，自动填单号 / 金额 / 日期';
     if ($('#sPick')) $('#sPick').textContent = isNarrow() ? '相册识别' : '贴截图识别';
     if ($('#sQueue')) $('#sQueue').title = isNarrow()
-      ? '导入快捷指令识别出的文字，或读取剪贴板'
+      ? '从快捷指令收件箱导入卖出截图，自动匹配库存'
       : '导入快捷指令识别出的文字';
+    if ($('#sQueueBadge')) {
+      var inq = INBOX.count || 0;
+      $('#sQueueBadge').hidden = inq <= 0;
+      $('#sQueueBadge').textContent = inq > 9 ? '9+' : String(inq);
+    }
+    sellQueueTip('');
+    if ($('#sGoList')) $('#sGoList').hidden = true;
     var sold = isSold(r);
     if ($('#sReturn')) $('#sReturn').hidden = !sold;
     if ($('#sNote')) {
@@ -7907,6 +8507,7 @@ html.intro-skip #intro{display:none !important}
   function topLayerOpen() {
     return !$('#ask').hidden || !$('#mmDlg').hidden || !$('#verDlg').hidden ||
            !$('#healthDlg').hidden || !$('#shareDlg').hidden || !$('#helpDlg').hidden || !$('#ruleDlg').hidden || !$('#sellDlg').hidden || !$('#shipDlg').hidden || !$('#ocrDlg').hidden || !$('#usageDlg').hidden || !$('#settingsDlg').hidden || !$('#cloudDlg').hidden || !$('#dsDlg').hidden || !$('#qrDlg').hidden || !$('#setupDlg').hidden || !$('#pairDlg').hidden ||
+           !$('#inboxDlg').hidden || !$('#inboxSetDlg').hidden ||
            !$('#lightbox').hidden || !$('#guide').hidden || !$('#modal').hidden;
   }
   function pushLayer() {
@@ -7922,6 +8523,8 @@ html.intro-skip #intro{display:none !important}
   }
   function closeTopLayer() {
     if (!$('#ask').hidden) { closeAsk(false); return true; }
+    if (!$('#inboxSetDlg').hidden) { closeInboxSetup(); return true; }
+    if (!$('#inboxDlg').hidden) { closeInbox(); return true; }
     if (!$('#mmDlg').hidden) { closeModelDlg(); return true; }
     if (!$('#verDlg').hidden) { closeVersions(); return true; }
     if (!$('#healthDlg').hidden) { closeHealth(); return true; }
@@ -8024,6 +8627,14 @@ html.intro-skip #intro{display:none !important}
       }
     }
     if ($('#fMore')) $('#fMore').open = !!rec;
+    // 快捷指令导入只给「新增」用：编辑已有记录时用 hidden 真正隐藏，避免一键覆盖日期/单号/金额/商品
+    if ($('#fQueueWrap')) $('#fQueueWrap').hidden = !!rec;
+    if ($('#fQueueTip')) {
+      var inq = INBOX.count || 0;
+      $('#fQueueTip').textContent = inq > 0
+        ? ('收件箱有 ' + inq + ' 条待确认，点左边「从快捷指令导入」')
+        : '自动填订单号 / 日期 / 金额 / 商品，填完还能改';
+    }
     setStep(1);
     $('#modal').hidden = false;
     window.setTimeout(warmOcr, 500);
@@ -8726,36 +9337,160 @@ html.intro-skip #intro{display:none !important}
       toast('读剪贴板被拒绝，请允许权限，或让快捷指令上传后台收件箱');
     });
   }
+  function sellQueueTip(text, tone) {
+    var row = $('#sQueueTip');
+    if (!row) return;
+    row.hidden = !text;
+    row.className = 'sellqrow' + (tone ? ' ' + tone : '');
+    if ($('#sQueueMsg')) $('#sQueueMsg').textContent = text || '';
+  }
+  function sellQueueGoList(text) {
+    if (text) sellQueueTip(text, 'warn');
+    if ($('#sGoList')) $('#sGoList').hidden = false;
+  }
+  // 停止导入：提示写清楚「没改字段」，并把「去明细确认」按钮露出来
+  function sellQueueStop(text) {
+    sellQueueTip(text, 'bad');
+    if ($('#sGoList')) $('#sGoList').hidden = false;
+  }
+  function sellNorm(v) { return String(v || '').toUpperCase().replace(/\s+/g, ''); }
+  /* 判断收件箱里这条卖出文字到底是不是当前打开的这一件。
+     只有拿到正面证据（订单号 / 型号 / 尺码 / 商品名）才算匹配；
+     型号或尺码明确对不上时直接判定不匹配，绝不把金额/单号写到当前记录上。 */
+  function sellMatchInfo(p, cur) {
+    var info = { ok: false, why: 'none', evidence: '' };
+    if (!p || !cur) return info;
+    var cm = sellNorm(cur.model);
+    var pm = sellNorm(p.model);
+    var cprod = String(cur.product || '').replace(/\s+/g, '');
+    var pprod = String(p.product || '').replace(/\s+/g, '');
+    var pTok = ocrSizeToken(p.size);
+    var cTok = ocrSizeToken(cur.size);
+    var pSize = sellNorm(p.size);
+    var cSize = sellNorm(cur.size);
+    var orderHit = !!(p.orderNo && (p.orderNo === cur.sellOrder || p.orderNo === cur.buyOrder));
+
+    var modelHit = false, modelClash = false;
+    if (pm && cm) {
+      if (pm === cm || cm.indexOf(pm) >= 0 || pm.indexOf(cm) >= 0) modelHit = true;
+      else modelClash = true;
+    }
+    var sizeHit = false, sizeClash = false;
+    if (pTok && cTok) {
+      if (pTok === cTok) sizeHit = true; else sizeClash = true;
+    } else if (pSize && cSize) {
+      if (cSize.indexOf(pSize) >= 0 || pSize.indexOf(cSize) >= 0) sizeHit = true;
+      else sizeClash = true;
+    }
+    var productHit = false;
+    if (pprod && cprod && cprod.length >= 4) {
+      if (pprod.indexOf(cprod) >= 0 || cprod.indexOf(pprod) >= 0) productHit = true;
+      else {
+        var toks = cprod.split(/[\s,，、/·;；:：*]+/).filter(function (x) { return x.length >= 4; });
+        productHit = toks.some(function (x) { return pprod.indexOf(x) >= 0; });
+      }
+    }
+
+    if (orderHit) { info.ok = true; info.why = 'order'; info.evidence = '订单号一致'; return info; }
+    if (modelClash || sizeClash) { info.why = 'clash'; return info; }
+    if (modelHit) { info.ok = true; info.why = 'model'; info.evidence = '型号一致'; return info; }
+    if (sizeHit) { info.ok = true; info.why = 'size'; info.evidence = '尺码一致'; return info; }
+    if (productHit) { info.ok = true; info.why = 'product'; info.evidence = '商品名一致'; return info; }
+    return info;
+  }
   function sellShortcutImport() {
     usageTrack('action.sellQueue');
-    if (!CLOUD || !window.fetch || !inboxAuthKey()) { sellClipboardImport(); return; }
-    var key = inboxAuthKey();
-    fetch(inboxEndpoint() + '?_=' + Date.now(), {
-      headers: { 'X-Inbox-Key': key }, cache: 'no-store'
-    })
-      .then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        var ct = (r.headers && r.headers.get('content-type')) || '';
-        if (ct.indexOf('json') < 0) throw new Error('not-worker');
-        return r.json();
-      })
-      .then(function (data) {
-        var items = data && Array.isArray(data.items) ? data.items : [];
-        var item = null;
-        for (var i = items.length - 1; i >= 0; i--) {
-          if (items[i] && ocrDetectKind(items[i].text) === 'sell') { item = items[i]; break; }
-        }
-        if (item) {
-          var meta = { id: item.id, count: data.count || items.length };
-          if (item.id && fillSellFromOcr(item.text, meta)) {
-            setInboxBadge(items.length);
-            toast('已从后台收件箱导入，保存后自动清除');
-            return;
+    if (!inboxAuthKey()) {
+      sellQueueTip('收件箱还没配置：去「更多 → 快捷指令设置」填地址和 key；也可以先用「贴截图识别」。', 'warn');
+      sellQueueGoList('');
+      return;
+    }
+    sellQueueTip('正在读收件箱…');
+    if ($('#sGoList')) $('#sGoList').hidden = true;
+    inboxProbe().then(function (res) {
+      if (res.state !== 'ok') {
+        var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+        sellQueueTip(st.title + '：' + st.text, 'bad');
+        sellQueueGoList('');
+        toast(st.title, res.state === 'offline' ? '重试' : '去设置',
+          res.state === 'offline' ? sellShortcutImport : openInboxSetup, 7000);
+        return;
+      }
+      setInboxBadge(res.count);
+      var item = null;
+      for (var i = res.items.length - 1; i >= 0; i--) {
+        if (inboxKind(res.items[i].text) === 'sell') { item = res.items[i]; break; }
+      }
+      if (!item) {
+        sellQueueTip(res.items.length
+          ? ('收件箱有 ' + res.count + ' 条，但都是买入截图；卖出请重新截「订单详情」再跑快捷指令。')
+          : '没有新截图：卖出截图上传后会自动匹配库存。', 'warn');
+        sellQueueGoList('也可以点「贴截图识别」用相册，或回明细确认是哪一件。');
+        return;
+      }
+      var p = ocrParse(item.text, 'sell');
+      var cur = findRec(sellRecId);
+      if (!cur) {
+        closeSell();
+        toast('这条记录已经不在列表里了');
+        return;
+      }
+      var cands = ocrCandidateRows(p);
+      var best = cands.length ? cands[0] : null;
+      var mCur = sellMatchInfo(p, cur);
+      var mBest = (best && best.r.id !== sellRecId) ? sellMatchInfo(p, best.r) : null;
+      var meta = { id: item.id, count: res.count };
+
+      // 1) 当前这件对不上、但能明确对上另一件库存 → 自动切到那一件再填
+      if (!mCur.ok && mBest && mBest.ok) {
+        var moveId = best.r.id;
+        var moveName = modelKeyOf(best.r) + (best.r.size ? ' · ' + best.r.size : '');
+        closeSell();
+        window.setTimeout(function () {
+          openSell(moveId);
+          if (fillSellFromOcr(item.text, meta)) {
+            sellQueueTip('这条截图匹配到「' + moveName + '」（' + mBest.evidence +
+              '），已自动切到这一件；核对金额后保存。');
+            if ($('#sNote')) $('#sNote').textContent =
+              '匹配库存：' + moveName + '；保存后自动算利润、库存 -1';
+          } else {
+            sellQueueTip('已切到「' + moveName + '」，但这条文字没认出金额 / 单号，手动补一下。', 'warn');
+            if ($('#sGoList')) $('#sGoList').hidden = true;
           }
-        }
-        sellClipboardImport();
-      })
-      .catch(function () { sellClipboardImport(); });
+        }, 80);
+        return;
+      }
+
+      // 2) 匹配不了当前这件：停止导入，一个字段都不改，并给出可执行提示
+      if (!mCur.ok) {
+        var why = (mCur.why === 'clash')
+          ? '这条截图的型号 / 尺码和当前这件对不上'
+          : '这条截图没认出型号 / 尺码，无法确认是不是这一件';
+        sellQueueStop(why + '：已停止导入，原字段没有改动。');
+        toast('没有匹配到当前这件，已保留原字段', '去明细', function () {
+          closeSell();
+          setView('list');
+          toast('在明细里找到这一件，点「卖出」登记；型号 / 尺码不对就先改');
+        }, 8000);
+        return;
+      }
+
+      // 3) 匹配成功（依据：订单号 / 型号 / 尺码 / 商品名）才填入
+      if (fillSellFromOcr(item.text, meta)) {
+        var curName = modelKeyOf(cur) + (cur.size ? ' · ' + cur.size : '');
+        sellQueueTip('已匹配「' + curName + '」（' + mCur.evidence +
+          '）并填入（待确认 ' + res.count + ' 条）；核对金额后保存，保存后自动清掉这条。');
+        if ($('#sNote')) $('#sNote').textContent =
+          '匹配库存：' + curName + '；保存后自动算利润、库存 -1';
+        if ($('#sGoList')) $('#sGoList').hidden = true;
+        return;
+      }
+      sellQueueTip('这段文字里没认出金额 / 单号：手动补一下，或点「贴截图识别」。', 'warn');
+      sellQueueGoList('如果型号 / 尺码对不上，回明细确认这一件再卖。');
+    }).catch(function () {
+      sellQueueTip('读取收件箱失败：可以先用「贴截图识别」本地识别。', 'bad');
+      sellQueueGoList('');
+    });
   }
   function ocrSellShot(file) {
     usageTrack('action.sellOcr');
@@ -9310,6 +10045,7 @@ html.intro-skip #intro{display:none !important}
       html += '<div class="ocrhint">确认后打开新增记录，型号/商品/尺码识别不准可以直接改，截图不会保存到账本。</div>';
       $('#ocrCandidates').innerHTML = '';
       $('#ocrGo').hidden = false;
+      if ($('#ocrGoList')) $('#ocrGoList').hidden = true;
     } else {
       html += ocrInfoRow('类型', '卖出');
       html += ocrInfoRow('平台', p.platform || '得物');
@@ -9339,8 +10075,9 @@ html.intro-skip #intro{display:none !important}
       if (!cRows.length) ch += '<div class="ocrhint">当前没有未售库存；如果刚打开页面，等云端同步完再试。</div>';
       ch += '</div>';
       $('#ocrCandidates').innerHTML = ch;
-      html += '<div class="ocrhint">卖出需要先选一条未售库存；如果没匹配到，先在明细里确认型号/尺码。</div>';
+      html += '<div class="ocrhint">卖出需要先选一条未售库存；匹配不到时别硬卖：回明细确认这一件的型号 / 尺码（没录的话先补录），再点它的 ¥ 登记卖出。</div>';
       $('#ocrGo').hidden = false;
+      if ($('#ocrGoList')) $('#ocrGoList').hidden = !!cRows.length;
     }
     $('#ocrInfo').innerHTML = html;
     if ($('#ocrRaw')) $('#ocrRaw').textContent = OCR_STATE.text;
@@ -9375,6 +10112,28 @@ html.intro-skip #intro{display:none !important}
       if (!$('#ocrDlg').hidden && OCR_STATE.kind === 'sell') ocrRenderDlg();
     }, 4200);
   }
+  function applyBuyToForm(p) {
+    if (!p) return '';
+    var f = $('#form').elements;
+    var got = [];
+    if (p.date) { f.date.value = p.date; got.push('日期'); }
+    if (p.platform) { f.platform.value = p.platform; got.push('平台'); }
+    if (p.orderNo) { f.buyOrder.value = p.orderNo; got.push('订单号'); }
+    if (p.buyFund != null) {
+      if (f.buyAmount) f.buyAmount.value = (p.buyCash != null ? p.buyCash : p.buyTotal);
+      if (f.buyFund) f.buyFund.value = p.buyFund;
+      got.push('金额');
+    } else if (p.buyTotal != null && f.buyAmount) {
+      f.buyAmount.value = p.buyTotal;
+      got.push('金额');
+    }
+    if (p.model) { f.model.value = p.model; got.push('型号'); }
+    if (p.product) { f.product.value = p.product; got.push('商品'); }
+    if (p.size) { f.size.value = p.size; got.push('尺码'); }
+    if (f.qty) f.qty.value = Math.max(1, p.qty || 1);
+    if (f.remark && p.note) f.remark.value = p.note;
+    return got.join(' / ');
+  }
   function ocrOpenBuy() {
     var p = OCR_STATE.parsed || ocrParse(OCR_STATE.text, 'buy');
     var q = OCR_STATE.fromQueue;
@@ -9382,25 +10141,59 @@ html.intro-skip #intro{display:none !important}
     if (q) INBOX.current = q;
     window.setTimeout(function () {
       openModal(null);
-      var f = $('#form').elements;
-      if (p.date) f.date.value = p.date;
-      if (p.platform) f.platform.value = p.platform;
-      if (p.orderNo) f.buyOrder.value = p.orderNo;
-      if (p.buyFund != null) {
-        if (f.buyAmount) f.buyAmount.value = (p.buyCash != null ? p.buyCash : p.buyTotal);
-        if (f.buyFund) f.buyFund.value = p.buyFund;
-      } else if (p.buyTotal != null && f.buyAmount) {
-        f.buyAmount.value = p.buyTotal;
-      }
-      if (p.model) f.model.value = p.model;
-      if (p.product) f.product.value = p.product;
-      if (p.size) f.size.value = p.size;
-      if (f.qty) f.qty.value = Math.max(1, p.qty || 1);
-      if (f.remark && p.note) f.remark.value = p.note;
+      var filled = applyBuyToForm(p);
       setStep(p.model && p.product && p.size ? 3 : 2);
       updateDateTip('new');
-      toast('已识别填入，请核对后保存');
+      toast(filled ? ('已填入 ' + filled + '，请核对后保存') : '没认出字段，手动填一下');
     }, 60);
+  }
+  // 新增记录里点「从快捷指令导入」：直接读收件箱，填当前表单，不用等自动弹窗
+  function importBuyFromInbox() {
+    var tip = $('#fQueueTip');
+    function setTip(text) { if (tip) tip.textContent = text; }
+    // 编辑已有记录时导入会覆盖正在改的字段：入口已隐藏，这里再兜一层，防止脚本/误触
+    if (editingId || ($('#fQueueWrap') && $('#fQueueWrap').hidden)) {
+      toast('编辑已有记录时不从快捷指令导入，避免覆盖正在改的内容');
+      return;
+    }
+    if (!inboxAuthKey()) {
+      setTip('收件箱还没配置：点这里去设置，或先用上面「从相册选择」。');
+      toast('收件箱未配置', '去设置', openInboxSetup, 7000);
+      return;
+    }
+    setTip('正在读取收件箱…');
+    inboxProbe().then(function (res) {
+      if (res.state !== 'ok') {
+        var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+        setTip(st.title + '：' + st.text);
+        toast(st.title, res.state === 'offline' ? '重试' : '去设置',
+          res.state === 'offline' ? importBuyFromInbox : openInboxSetup, 7000);
+        return;
+      }
+      setInboxBadge(res.count);
+      var item = null;
+      for (var i = res.items.length - 1; i >= 0; i--) {
+        if (inboxKind(res.items[i].text) !== 'sell') { item = res.items[i]; break; }
+      }
+      if (!item) {
+        setTip(res.items.length
+          ? '收件箱里只有卖出截图；买入请重新截图上传，或从相册选图识别。'
+          : '没有新截图：截一张订单图跑一次快捷指令，或从相册选图识别。');
+        toast(res.items.length ? '收件箱里没有买入截图' : '没有新截图', '看看收件箱',
+          function () { openInbox(); }, 6000);
+        return;
+      }
+      var p = ocrParse(item.text, 'buy');
+      var filled = applyBuyToForm(p);
+      INBOX.current = { id: item.id, count: res.count };
+      if (wizMode) setStep(p.model && p.product && p.size ? 3 : 2);
+      setTip(filled
+        ? ('已填入 ' + filled + '，核对后保存（保存后自动清掉这条收件）')
+        : '识别不到字段：手动填一下，也可以点「相册识别」。');
+      toast(filled ? '已从快捷指令填入，请核对' : '没认出字段，请手动填');
+    }).catch(function () {
+      setTip('读取收件箱失败：可以先用上面「从相册选择」本地识别。');
+    });
   }
   function ocrOpenSell() {
     var p = OCR_STATE.parsed || ocrParse(OCR_STATE.text, 'sell');
@@ -9410,7 +10203,11 @@ html.intro-skip #intro{display:none !important}
       var c = ocrCandidateRows(p);
       if (c.length) id = c[0].r.id;
     }
-    if (!id) { toast('没有匹配到未售库存，先在明细里找那一件'); return; }
+    if (!id) {
+      if ($('#ocrGoList')) $('#ocrGoList').hidden = false;
+      toast('没有匹配到未售库存：先去明细确认型号 / 尺码');
+      return;
+    }
     closeOcrDlg();
     if (q) INBOX.current = q;
     window.setTimeout(function () {
@@ -10375,10 +11172,104 @@ html.intro-skip #intro{display:none !important}
     if ($('#guideHelp')) $('#guideHelp').addEventListener('click', function () { closeGuide(); openHelp(); });
     if ($('#shareBtn')) $('#shareBtn').addEventListener('click', openShare);
     if ($('#ocrBtn')) $('#ocrBtn').addEventListener('click', function () {
-      if (INBOX.count > 0) inboxCheck(true);
-      else openOcrFromClipboard();
+      if (INBOX.count > 0) {
+        inboxProbe().then(function (res) {
+          if (res.state === 'ok' && res.items.length) {
+            var it = res.items[res.items.length - 1];
+            openOcrImport(it.text, { id: it.id, count: res.count });
+            return;
+          }
+          if (res.state === 'ok') { toast('收件箱：没有新截图'); openOcrFromClipboard(); return; }
+          var st = INBOX_STATES[res.state] || INBOX_STATES.worker;
+          toast(st.title, '去设置', openInboxSetup, 8000);
+        });
+        return;
+      }
+      openOcrFromClipboard();
     });
     if ($('#inboxCheckBtn')) $('#inboxCheckBtn').addEventListener('click', checkInboxHealth);
+    if ($('#helpInboxSetup')) $('#helpInboxSetup').addEventListener('click', function () {
+      closeHelp();
+      window.setTimeout(openInboxSetup, 90);
+    });
+    if ($('#inboxDlg')) {
+      $('#inboxDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-inbox-close]')) { closeInbox(); return; }
+        var ab = e.target.closest('[data-inbox-act]');
+        if (ab) {
+          var ba = ab.getAttribute('data-inbox-act');
+          if (ba === 'setup') { closeInbox(); window.setTimeout(openInboxSetup, 90); return; }
+          if (ba === 'retry') { inboxStateRender({ state: 'checking' }); inboxCheck({ manual: true, force: true }); return; }
+        }
+        var pick = e.target.closest('[data-inbox-pick]');
+        if (pick) { inboxImportItem(pick.getAttribute('data-inbox-pick')); return; }
+        var drop = e.target.closest('[data-inbox-drop]');
+        if (drop) { inboxDropItem(drop.getAttribute('data-inbox-drop')); return; }
+      });
+      if ($('#inboxRecheck')) $('#inboxRecheck').addEventListener('click', function () {
+        inboxStateRender({ state: 'checking' });
+        inboxCheck({ manual: true, force: true });
+      });
+      if ($('#inboxSetOpen')) $('#inboxSetOpen').addEventListener('click', function () {
+        closeInbox();
+        window.setTimeout(openInboxSetup, 90);
+      });
+    }
+    if ($('#inboxSetDlg')) {
+      $('#inboxSetDlg').addEventListener('click', function (e) {
+        if (e.target.closest('[data-inbox-set-close]')) { closeInboxSetup(); return; }
+      });
+      if ($('#scSaveTest')) $('#scSaveTest').addEventListener('click', function () {
+        var r = saveInboxCfg();
+        if (r === 'needkey') { scStateSet('bad', '还差 X-Inbox-Key：第 2 步填上再保存。'); return; }
+        if (r === 'badurl') { scStateSet('bad', '上传地址要完整，以 http:// 或 https:// 开头。'); return; }
+        if (r === 'store') { scStateSet('bad', '这台设备存不了配置（浏览器禁用了本地存储），换浏览器再试。'); return; }
+        inboxSetupRender();
+        testInboxConn(this);
+      });
+      if ($('#scTest')) $('#scTest').addEventListener('click', function () {
+        var url = ($('#scUrl') ? String($('#scUrl').value) : '').trim();
+        var key = ($('#scKey') ? String($('#scKey').value) : '').trim();
+        if (!key) { scStateSet('bad', '第 2 步还差 X-Inbox-Key。'); return; }
+        testInboxConn(this, { url: url, key: key });
+      });
+      if ($('#scReset')) $('#scReset').addEventListener('click', function () {
+        try { localStorage.removeItem(INBOX_CFG_KEY); } catch (e) {}
+        inboxSetupRender();
+        scStateSet('', '已改用配对下发的配置，记得点「测试连接」。');
+      });
+      if ($('#scCopyUrl')) $('#scCopyUrl').addEventListener('click', function () {
+        copyTextSafe($('#scUrl') ? $('#scUrl').value : inboxEndpoint(), '上传地址已复制');
+      });
+      if ($('#scCopyKey')) $('#scCopyKey').addEventListener('click', function () {
+        copyTextSafe($('#scKey') ? $('#scKey').value : inboxAuthKey(), 'key 已复制，粘到请求头 X-Inbox-Key');
+      });
+      if ($('#scCopyExample')) $('#scCopyExample').addEventListener('click', function () {
+        copyTextSafe(inboxSetupExample(), '请求示例已复制');
+      });
+      if ($('#scShowKey')) $('#scShowKey').addEventListener('click', function () {
+        inboxShowKey = !inboxShowKey;
+        if ($('#scKey')) $('#scKey').type = inboxShowKey ? 'text' : 'password';
+        this.textContent = inboxShowKey ? '隐藏' : '显示';
+      });
+      ['#scUrl', '#scKey'].forEach(function (sel) {
+        if (!$(sel)) return;
+        $(sel).addEventListener('input', function () {
+          if ($('#scExample')) $('#scExample').textContent = inboxSetupExample();
+        });
+      });
+    }
+    if ($('#fQueue')) $('#fQueue').addEventListener('click', importBuyFromInbox);
+    if ($('#sGoList')) $('#sGoList').addEventListener('click', function () {
+      closeSell();
+      setView('list');
+      toast('在明细里找到那一件，点「卖出」登记；型号 / 尺码不对就先改');
+    });
+    if ($('#ocrGoList')) $('#ocrGoList').addEventListener('click', function () {
+      closeOcrDlg();
+      setView('list');
+      toast('在明细里找到那一件，点「卖出」登记；型号 / 尺码不对就先改');
+    });
     if ($('#sellDlg')) {
       $('#sellDlg').addEventListener('click', function (e) {
         if (e.target.closest('[data-sell-close]')) { closeSell(); return; }
@@ -10727,6 +11618,9 @@ html.intro-skip #intro{display:none !important}
       if (act === 'guide') openHelp();
       else if (act === 'usage') openUsage();
       else if (act === 'ocrImport') openOcrFromClipboard();
+      else if (act === 'inbox') openInbox(true);
+      else if (act === 'inboxSetup') openInboxSetup();
+      else if (act === 'share') openShare();
       else if (act === 'versions') openVersions();
       else if (act === 'health') openHealth();
       else if (act === 'rule') openRule();
@@ -10902,6 +11796,8 @@ html.intro-skip #intro{display:none !important}
       }
       if (e.key === 'Escape') {
         if (!$('#ask').hidden) { closeAsk(false); return; }
+        if (!$('#inboxSetDlg').hidden) { closeInboxSetup(); return; }
+        if (!$('#inboxDlg').hidden) { closeInbox(); return; }
         if (!$('#mmDlg').hidden) { closeModelDlg(); return; }
         if (!$('#verDlg').hidden) { closeVersions(); return; }
         if (!$('#healthDlg').hidden) { closeHealth(); return; }
@@ -11040,11 +11936,17 @@ html.intro-skip #intro{display:none !important}
     }).then(function (n) {
       if (n) { render(); toast('已把 ' + n + ' 张截图移到本地图库'); }
     }).catch(function () {});
-    if (CLOUD) {
-      window.setTimeout(inboxCheck, 2600);
-      window.setTimeout(inboxCheck, 8000);
+    // 收件箱：启动检查一次、回到前台检查一次、前台每 3 分钟一次；
+    // 有反馈（配置好了才提示），不再静默无反应
+    if (window.fetch) {
+      window.setTimeout(function () { inboxCheck({ feedback: inboxConfigured() }); }, 2600);
+      window.setTimeout(function () {
+        if (!INBOX.last || INBOX.last.state !== 'ok') inboxCheck({ feedback: inboxConfigured() });
+      }, 8000);
       document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible') window.setTimeout(inboxCheck, 900);
+        if (document.visibilityState === 'hidden') { INBOX.hiddenAt = Date.now(); return; }
+        if (Date.now() - (INBOX.hiddenAt || 0) < 20000) return;
+        window.setTimeout(function () { inboxCheck({ feedback: inboxConfigured() }); }, 900);
       });
       window.setInterval(function () {
         if (document.visibilityState === 'visible') inboxCheck();
