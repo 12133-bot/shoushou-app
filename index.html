@@ -1000,10 +1000,11 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   opacity:0;transition:.2s;pointer-events:none;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
-.toast.has-act{pointer-events:auto;display:block;text-align:center;padding:10px 18px;width:fit-content}
+.toast.has-act{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:10px 16px;width:fit-content}
+.toast-msg{display:block;min-width:0;max-width:100%;text-align:center;overflow-wrap:anywhere}
 .toast-act{
-  display:block;margin:7px auto 0;padding:3px 14px;border-radius:7px;border:0;
-  background:rgba(255,255,255,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer;
+  display:block;margin:0;padding:3px 14px;border-radius:7px;border:0;
+  background:rgba(255,255,255,.22);color:inherit;font:inherit;font-weight:700;cursor:pointer;flex:none;
 }
 
 /* ================= 细节打磨 ================= */
@@ -3062,7 +3063,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-09 18:45:45</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-11 11:18:38</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3853,7 +3854,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"djayC7GsZY62JH7G","ct":"gf6953f6ZWjATQpUykP58OKN1xCBJZm2Myl1N9AsM9X8HZOMjKBKX8LPOt6oaUI85K+MAvvkRXCDXP5I49W8Nc069Er7ggRB3NQHU4DuLq8myzsz8w2vqP2GqhcmjzJ78CO1ZsLllSsYPvvSIrRSblXxs7eUfRj9ip/sB7HL+VVPsITnf0HD45rhCE4xhrvHTpwBeifYrIEBaJJtJzjt5XoWdzfqTnbscTshRfeAvVqOl5eI3rHMKBzd2/V0orLOzVtHgx+lSV46DtJiHFbg4b4GpEhLUSt/XQnX83sAWEmR+6C6+x1o0K7cNwZTOKA7o0u8GO3rJ8VCpCnSE1IV2BRj7bA2hxWcJ3vlYsfUz+6mCjB/Yha2CdDC3is/Jw2JsieDqtTZBJjSgeskTIrk3oNSKbYX8vZ8A2GrxRmyU02RbvKIpEdIck86aUKCG4aVwPcuu0KveO6tOyShTeA7sf8cHj3FzMkfZlwG3Q=="};
+  var ENC_CONFIG = {"v":1,"iv":"anbFChDRLmRYoksL","ct":"kHIFVtdeHw0BBU6UX6E5QkEJISGrkragy9tz0nq39weY3GT8FSZzzhHjgb4ZpSajJCm1eYvew7TNIqOZmvpf9vjsEilkB8vKmoAzXt3hOwXl5dw+TQiKmEfZlf5RP+SoF0q4etYGF96JFCMerogV/ig64Sl4e4fyi7eRixnRjAEUj2EKAHUbzoOBLCz2L+z+WDKImySC6hhF6MyvwwxAsJ7cumC8ZEZ7qyO3v4fDX/ZLYbW+FNS3iLD/I59QRxvob8F+WXI5PRJWOe78PwucybYdM82Ubd4CUmOSdJWnI2u3j2C9k+7kmmov/4mGaIAjwcgqy8U+GJ66hvwi/UF9xVmIKQ2kS5GZgub6pE2ci3VVsc+J+6XJNaiKuLf/mAqQ8hhVLAKklO+H6hJhnWIWJHreS4suwQ7qDf8/RV2OMqIXEkBHMFOI8yTCO42tNcRkYmK+4mvijcrqscoF7CeYoJTtCOvFoWHHEbM2aA=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -10736,7 +10737,10 @@ html.intro-skip #intro{display:none !important}
     var hasAct = !!(actionLabel && onAction);
     toastAction = hasAct ? onAction : null;
     el.innerHTML = '';
-    el.appendChild(document.createTextNode(msg));
+    var msgEl = document.createElement('span');
+    msgEl.className = 'toast-msg';
+    msgEl.textContent = msg;
+    el.appendChild(msgEl);
     if (hasAct) {
       var b = document.createElement('button');
       b.type = 'button';
