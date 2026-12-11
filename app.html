@@ -622,6 +622,7 @@ tr.grp.open .gname{color:var(--accent)}
 
 /* 快捷卖出 */
 .sellfoot #sReturn{margin-right:auto;color:var(--red);border-color:var(--line)}
+.sellfoot #sUndoReturn{margin-right:auto;color:var(--accent);border-color:var(--line)}
 .sellnote{margin-top:10px;font-size:11.5px;color:var(--txt-3);line-height:1.6}
 .sellrow2{display:none}
 .riso{color:var(--amber);font-weight:700}
@@ -896,6 +897,13 @@ tbody tr.flash td{animation:rowFlash 2.6s ease-out}
   background:var(--accent-soft);color:var(--accent);font-size:10.5px;
   vertical-align:1px;white-space:nowrap;
 }
+.returnundo{
+  display:inline-flex;align-items:center;margin-right:5px;padding:1px 7px;
+  border:1px solid var(--red);border-radius:5px;background:var(--red-soft);
+  color:var(--red);font:inherit;font-size:10.5px;white-space:nowrap;cursor:pointer;
+  vertical-align:1px;
+}
+.returnundo:active{opacity:.7}
 #lightbox{position:fixed;inset:0;z-index:1200;background:rgba(10,14,20,.82);
   display:grid;place-items:center;padding:24px;cursor:zoom-out}
 #lightbox img{max-width:94vw;max-height:92vh;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
@@ -2844,6 +2852,7 @@ html.intro-skip #intro{display:none !important}
       <div class="sellnote" id="sNote"></div>
     </div>
     <div class="modal-foot sellfoot">
+      <button type="button" class="btn" id="sUndoReturn" hidden>撤销退货</button>
       <button type="button" class="btn" id="sReturn" hidden>标记退货</button>
       <button type="button" class="btn" data-sell-close="1">取消</button>
       <button type="button" class="btn primary" id="sSellSave">保存</button>
@@ -3063,7 +3072,7 @@ html.intro-skip #intro{display:none !important}
   <div class="modal-mask" data-help-close="1"></div>
   <div class="modal-card helpcard">
     <div class="modal-head">
-      <h2>使用说明 <span class="buildtag">2026-12-11 11:18:38</span></h2>
+      <h2>使用说明 <span class="buildtag">2026-12-11 12:36:34</span></h2>
       <button type="button" class="icon" data-help-close="1" title="关闭">✕</button>
     </div>
       <div class="help-nav" id="helpNav">
@@ -3854,7 +3863,7 @@ html.intro-skip #intro{display:none !important}
   /* ---------------- 云端模式（GitHub 私有仓库） ---------------- */
   var CLOUD_KEY = 'ss_profit_cloud';
   // 公开页面里嵌一份加密配置：手机凭配对码解密，换 token 只需重新发布页面
-  var ENC_CONFIG = {"v":1,"iv":"anbFChDRLmRYoksL","ct":"kHIFVtdeHw0BBU6UX6E5QkEJISGrkragy9tz0nq39weY3GT8FSZzzhHjgb4ZpSajJCm1eYvew7TNIqOZmvpf9vjsEilkB8vKmoAzXt3hOwXl5dw+TQiKmEfZlf5RP+SoF0q4etYGF96JFCMerogV/ig64Sl4e4fyi7eRixnRjAEUj2EKAHUbzoOBLCz2L+z+WDKImySC6hhF6MyvwwxAsJ7cumC8ZEZ7qyO3v4fDX/ZLYbW+FNS3iLD/I59QRxvob8F+WXI5PRJWOe78PwucybYdM82Ubd4CUmOSdJWnI2u3j2C9k+7kmmov/4mGaIAjwcgqy8U+GJ66hvwi/UF9xVmIKQ2kS5GZgub6pE2ci3VVsc+J+6XJNaiKuLf/mAqQ8hhVLAKklO+H6hJhnWIWJHreS4suwQ7qDf8/RV2OMqIXEkBHMFOI8yTCO42tNcRkYmK+4mvijcrqscoF7CeYoJTtCOvFoWHHEbM2aA=="};
+  var ENC_CONFIG = {"v":1,"iv":"Wjufmz/sy+hoQcYW","ct":"7ItwF1SZrpGPrMjgfnkasvtFvPpgwlcrRoPVKI5u2uUwbJDyXO77W7SS6BzEWWgfEZ3yZC94HW0PbWjqiCu7/vK3BnaynNqtnUVubMn/ucNL9YRbcjyBeyiG+9ILyEzb4KtWqIga/ldTuzBr0tBdqbWeerwGiUD8L2mVIVG3oJA9BJ26uXaFDMFgav3RcH3Hzo20btlBNDfUukjEqXlAg2HbDJ6Iq10yiFz9QQBNgpLvfWWFyf/Da29ywZhXU6vhqUxkKR+opPc7zhXbXp6zgIe/L3hPrQcFnTet/2bDdax+HiNSdbH7gpsOd+orD9b709WdY2c8OmEIgGLCf0yjupYQiUjs2HlebMMiUKpGZMF8MEE4qJQD8G3eNerUQPYmIwmVOBbb0DERqLnE2ufh4fPjyG7TnDkXl4+p4NiHIJM3/eBOQdW+09UH4jvdv+a+YjVyXDJ0J423ZUb2vKMQORNNOb07QPgwVHSm0g=="};
 
   // 网址里带 #c=<base64配置> 时自动生效（扫码打开不用手填）
   var HASH_CONF = (function () {
@@ -5603,6 +5612,9 @@ html.intro-skip #intro{display:none !important}
     if (r.sellMode && SELL_MODE_LABEL[r.sellMode]) out.sellMode = r.sellMode;
     if (typeof r.shipped === 'boolean') out.shipped = r.shipped;
     if (r.shippedAt) out.shippedAt = String(r.shippedAt);
+    if (r.returned) out.returned = true;
+    if (r.returnedAt) out.returnedAt = String(r.returnedAt);
+    if (r.returnBackup && typeof r.returnBackup === 'object') out.returnBackup = r.returnBackup;
     return out;
   }
 
@@ -5899,7 +5911,9 @@ html.intro-skip #intro{display:none !important}
       case 'remark':
         return '<div class="lcell remark c-remark' + (r.remark || hasShot(r) || r.shipFee || r.returned || r.afterSale || r.sellMode ? '' : ' is-empty') + '" data-label="备注" data-edit="remark" title="' + esc(r.remark) + '">' +
           (hasShot(r) ? '<span class="shotdot" data-shot="1" title="查看购买截图">📷</span>' : '') +
-          (r.returned ? '<span class="shotdot riso" title="退过货（' + esc(fmtDate(r.returnedAt || '')) + '）">↩</span>' : '') +
+          (r.returned ? (r.returnBackup
+            ? '<button type="button" class="returnundo" data-undo-return="1" title="恢复退货前的订单信息">↩ 撤销退货</button>'
+            : '<span class="shotdot riso" title="退过货（' + esc(fmtDate(r.returnedAt || '')) + '）">↩</span>') : '') +
           (r.shipFee ? '<span class="shotdot" title="快递费 ¥' + fmtMoney(r.shipFee) + '">🚚</span>' : '') +
           (r.sellMode ? '<span class="asbadge" title="卖出方式">' + esc(SELL_MODE_LABEL[r.sellMode] || '') + '</span>' : '') +
           (r.afterSale ? '<span class="asbadge" title="保障方式">' + esc(r.afterSale) + '</span>' : '') +
@@ -7837,7 +7851,7 @@ html.intro-skip #intro{display:none !important}
     sellRecId = id;
     pushLayer();
     $('#sellDlg').hidden = false;
-    $('#sellTitle').textContent = isSold(r) ? '修改卖出信息' : '登记卖出';
+    $('#sellTitle').textContent = r.returned ? '退货记录' : (isSold(r) ? '修改卖出信息' : '登记卖出');
     $('#sellItem').innerHTML =
       '<b>' + esc(modelKeyOf(r)) + '</b>' +
       (r.product && r.product !== modelKeyOf(r) ? ' <span class="sub">' + esc(r.product) + '</span>' : '') +
@@ -7866,11 +7880,17 @@ html.intro-skip #intro{display:none !important}
     sellQueueTip('');
     if ($('#sGoList')) $('#sGoList').hidden = true;
     var sold = isSold(r);
+    var canUndoReturn = !!(r.returned && r.returnBackup);
+    if ($('#sUndoReturn')) $('#sUndoReturn').hidden = !canUndoReturn;
     if ($('#sReturn')) $('#sReturn').hidden = !sold;
     if ($('#sNote')) {
-      $('#sNote').textContent = sold
-        ? '保存后：更新卖出信息；点左边「标记退货」则清空卖出信息，货回到库存'
-        : '保存后：自动算利润，这件货从库存移出、已售 +1';
+      $('#sNote').textContent = r.returned
+        ? (canUndoReturn
+          ? '这条已退货：点「撤销退货」恢复原订单，或重新登记卖出'
+          : '这条已退货；旧记录没有订单备份，只能重新登记卖出')
+        : (sold
+          ? '保存后：更新卖出信息；点左边「标记退货」则清空卖出信息，货回到库存'
+          : '保存后：自动算利润，这件货从库存移出、已售 +1');
     }
     setTimeout(function () { $('#s_sellAmount').focus(); }, 60);
   }
@@ -7919,7 +7939,7 @@ html.intro-skip #intro{display:none !important}
     r.afterSale = effectiveAfterSale(r.sellMode, $('#s_afterSale') ? $('#s_afterSale').value : '');
     var inc = parseAmount($('#s_income').value);
     r.income = (inc == null) ? null : inc;
-    if (r.returned) { r.returned = false; delete r.returnedAt; }
+    if (r.returned) { r.returned = false; delete r.returnedAt; delete r.returnBackup; }
     if ($('#s_paid').checked) { if (!r.paid) { r.paid = true; if (!r.paidAt) r.paidAt = todayISO(); } }
     else { r.paid = false; }
     if (!wasSold) { r.orderAt = nowISO(); r.shipped = false; r.shippedAt = ''; }
@@ -7959,6 +7979,25 @@ html.intro-skip #intro{display:none !important}
     }).then(function (ok) {
       if (!ok) return;
       var snap = snapRecords([r.id]);
+      // 保留整份卖出信息，供「撤销退货」恢复
+      r.returnBackup = {
+        sellOrder: r.sellOrder || '',
+        sellAmount: (r.sellAmount == null ? null : r.sellAmount),
+        sellDate: r.sellDate || '',
+        income: (r.income == null ? null : r.income),
+        paid: !!r.paid,
+        paidAt: r.paidAt || '',
+        paidAtAuto: !!r.paidAtAuto,
+        profit: (r.profit == null ? null : r.profit),
+        profitAuto: !!r.profitAuto,
+        afterSale: r.afterSale || '',
+        sellMode: r.sellMode || '',
+        orderAt: r.orderAt || '',
+        shipped: !!r.shipped,
+        shippedAt: r.shippedAt || '',
+        shipMode: r.shipMode || 'spot',
+        remark: r.remark || ''
+      };
       var note = '【退货 ' + fmtDate(todayISO()) + '】' +
         (r.sellAmount != null ? '原售出 ¥' + fmtMoney(r.sellAmount) + ' ' : '') +
         (r.sellDate ? fmtDate(r.sellDate) + ' ' : '');
@@ -7981,6 +8020,39 @@ html.intro-skip #intro{display:none !important}
       render();
       saveNow();
       offerUndo('已标记退货，货回到库存', snap);
+    });
+  }
+
+  // 撤销退货：恢复标记退货前的整份卖出信息
+  function undoReturn(id) {
+    var r = findRec(id);
+    if (!r || !r.returned) { toast('这条不是退货状态'); return; }
+    if (!r.returnBackup) { toast('这条没有可恢复的订单备份'); return; }
+    var b = r.returnBackup;
+    ask({
+      title: '撤销退货',
+      body: '恢复这条原来的卖出信息？<br>' +
+        (b.sellAmount != null ? '原售出 ¥' + fmtMoney(b.sellAmount) + ' ' : '') +
+        (b.sellDate ? fmtDate(b.sellDate) : ''),
+      yes: '恢复订单',
+      no: '取消'
+    }).then(function (ok) {
+      if (!ok) return;
+      var snap = snapRecords([r.id]);
+      ['sellOrder', 'sellAmount', 'sellDate', 'income', 'paid', 'paidAt', 'paidAtAuto',
+        'profit', 'profitAuto', 'afterSale', 'sellMode', 'orderAt', 'shipped', 'shippedAt',
+        'shipMode', 'remark'].forEach(function (k) {
+        if (b[k] === undefined) delete r[k];
+        else r[k] = b[k];
+      });
+      r.returned = false;
+      delete r.returnedAt;
+      delete r.returnBackup;
+      if (!$('#sellDlg').hidden) closeSell();
+      renderFilters();
+      render();
+      saveNow();
+      offerUndo('已撤销退货，原订单信息已恢复', snap);
     });
   }
 
@@ -11102,6 +11174,12 @@ html.intro-skip #intro{display:none !important}
         toggleSel(srow.getAttribute('data-id'));
         return;
       }
+      var undoBtn = e.target.closest('[data-undo-return]');
+      if (undoBtn) {
+        var urow = undoBtn.closest('[data-id]');
+        if (urow) undoReturn(urow.getAttribute('data-id'));
+        return;
+      }
       var btn = e.target.closest('button[data-act]');
       if (btn) {
         var tr0 = btn.closest('[data-id]');
@@ -11478,6 +11556,7 @@ html.intro-skip #intro{display:none !important}
         if (e.target.closest('#sPick')) { $('#sFile').click(); return; }
         if (e.target.closest('#sQueue')) { sellShortcutImport(); return; }
         if (e.target.closest('#sSellSave')) { saveSell(); return; }
+        if (e.target.closest('#sUndoReturn')) { undoReturn(sellRecId); return; }
         if (e.target.closest('#sReturn')) { markReturn(); return; }
       });
       if ($('#sFile')) {
